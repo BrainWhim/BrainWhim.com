@@ -156,6 +156,19 @@ body.pk .pk-whim-m,body.pk.pk-has-whim .pk-whim-m{display:none!important}
 body.pk.pk-has-whim .pk-stage{justify-content:center}
 body.pk.pk-has-whim .pk-mini-top,body.pk.pk-has-whim .pk-mini-bot{margin-top:0;margin-bottom:0}
 @media (min-width:1000px){ body.pk .pk-stage{justify-content:center} }
+/* Room-Ready Review (Nov 28): upright phones: the score card and cup fill the space down to the bar, so the Menu tip is one line at the top, over the tray's rim */
+@media (max-width:999px) and (orientation:portrait){
+  body.pk.seated .pk-hint.on{top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important;left:12px!important;right:auto!important;max-width:none!important;width:calc(100vw - 24px)!important;box-sizing:border-box;text-align:center;font-size:12.5px!important;line-height:1.3!important;padding:6px 12px!important}
+  body.pk.seated .pk-hint.on::after{display:none}
+}
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important;padding:6px 8px!important} }
+/* sideways phones: the score card already shows both scores, so the two score strips step aside; the tip bottom right at the rail's width */
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){
+  body.pk{--pk-landR:150px}
+  body.pk.pk-land.seated .pk-mini{display:none!important}
+  body.pk.pk-land.seated .pk-hint.on{left:auto!important;top:auto!important;right:calc(8px + env(safe-area-inset-right))!important;bottom:6px!important;max-width:calc(var(--pk-landR) - 4px)!important;font-size:12px!important;padding:8px 11px!important}
+  body.pk.pk-land.seated .pk-hint.on::after{display:none}
+}
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -427,8 +440,8 @@ function msg(){
   if(online&&room&&!room.guest){ say("Waiting for a player","Share your table code: "+(CODE||"")); return; }
   if(S.turn===mySide){
     if(S.rolls===0) say("Your turn","Tap the dice cup to roll");
-    else if(S.rolls<3) say("Roll "+S.rolls+" of 3","Tap dice to keep them, tap the cup to roll again, or score a box");
-    else say("Choose a box","Tap a gold number on the score card");
+    else if(S.rolls<3) say("Roll "+S.rolls+" of 3","Keep dice, roll, or score a box");
+    else say("Choose a box","Tap a gold number");
   } else say(online?"Your opponent's turn":"The House is rolling…","");
 }
 
@@ -630,10 +643,11 @@ async function bootOnline(){
 
 /* ---------- fit to the space ---------- */
 function fit(){
-  var wide=window.innerWidth>=1000, phone=window.innerWidth<700, availW, availH;
+  var shortL0=window.innerHeight<=540&&window.innerWidth>window.innerHeight&&window.innerWidth<1000, wide=window.innerWidth>=1000, phone=window.innerWidth<700&&!shortL0, availW, availH;
   if(wide){ var st=document.querySelector(".pk-stage"), top=st&&seatedNow()?st.getBoundingClientRect().top+window.scrollY:185; availW=(st&&st.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-top-22; }
   else { var shortL=window.innerHeight<=520&&window.innerWidth>window.innerHeight; availW=window.innerWidth-12;
-    availH=shortL?window.innerHeight-56-64-10:phone?window.innerHeight-56-(64+30)-26:window.innerHeight-56-64-34-120; }
+    if(shortL0){ availW=window.innerWidth-2*150-24; }   /* sideways phones: the kit's side rail; tray and score card side by side, full height */
+    availH=shortL0?window.innerHeight-16:phone?window.innerHeight-56-(64+30)-26:window.innerHeight-56-64-34-120; }
   /* phones: the Guided Lesson card floats over the top of the screen, so the table moves down below it and shrinks to fit (Oct 25) */
   var cOff=(!wide&&!(window.innerHeight<=520&&window.innerWidth>window.innerHeight)&&Parlor.coachHeight)?Math.max(0,Parlor.coachHeight()-56):0;
   availH-=cOff; fitEl.style.marginTop=cOff+"px";
@@ -662,14 +676,14 @@ window.addEventListener("resize",fit);
 cupEl.onclick=humanRoll;
 function newGame(){ S=newState(); seq=0; busy=false; reported=false; fresh=[]; DIE.forEach(function(o){ o.held=false; }); placeDice(true); render(); msg(); }
 Parlor.init({
-  game:"yahtzee", title:"Club Five Dice", bg:"yahtzee-parlor.jpg", home:"lobby.html", stage:stage, whim:true,
+  game:"yahtzee", title:"Club Five Dice", land:true, bg:"yahtzee-parlor.jpg", home:"lobby.html", stage:stage, whim:true,
   tagline:"Five dice. Three rolls. Thirteen boxes.", invite:"The sun's on the table and the dice are in the cup. Take a seat and roll.",
   players:[{name:"You",color:"#e7c77a"},{name:"The House",color:"#8a2c2a"}],
   setsLabel:"Boards",
   sets:[
-    {id:"marble",name:"Carved Marble",need:0,dots:["#e8e6e2","#22408e","#d9b25a"]},
-    {id:"mahogany",name:"Sunroom Mahogany",club:true,dots:["#5a2210","#1a5830","#c9a24f"]},
-    {id:"ebony",name:"Midnight Ebony",club:true,dots:["#1b1714","#141e40","#f0d28a"]}
+    {id:"marble",name:"Carved Marble",need:0,dots:["#f6f4ee","#1f3c8c"]},
+    {id:"mahogany",name:"Sunroom Mahogany",club:true,dots:["#f4ead2","#141010","#c9a24f"]},
+    {id:"ebony",name:"Midnight Ebony",club:true,dots:["#1f1916","#f0d28a"]}
   ],
   rules:{
     play:"<ol><li>Each turn, tap the dice cup to roll all five dice. You get up to three rolls.</li><li>After a roll, tap any dice you want to keep; they move to the Kept Dice rail. Tap a kept die to put it back. Tap the cup to roll again.</li><li>When you're ready (or after the third roll), tap a gold number on the score card to fill that box. Every turn must fill one box, even with a zero.</li><li>You and your opponent take turns. After 13 rounds every box is filled and the higher total wins.</li></ol>",
