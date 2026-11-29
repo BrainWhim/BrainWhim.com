@@ -239,6 +239,20 @@ body.pk.seated .pk-mini{display:none!important}
 .ctph .ce-round{background:var(--ce-photo) center/100% 100% no-repeat transparent}
 .ctph .ce-felt,.ctph .ce-bead{display:none}
 .ctph .ce-round::before{background:radial-gradient(circle at 34% 26%,rgba(255,236,200,.14),rgba(255,236,200,0) 46%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 70%,rgba(0,0,0,.22) 100%)}
+/* Room-Ready (Nov 28): playable cards glow ivory OUTSIDE the edge with a fine dark hairline; the picked card stays gold */
+.ce-table .bwc.can .fc{box-shadow:inset 0 0 0 1.5px rgba(40,26,12,.4),0 0 0 2.5px rgba(255,250,236,.95),0 0 12px 4px rgba(255,244,214,.75)}
+.ce-table .bwc.pick .fc{box-shadow:inset 0 0 0 4px #e9b949,inset 0 0 20px 5px rgba(250,205,110,.6)}
+/* Judy (Nov 28): card tables wear the BW on the cloth, like a card room's crest (placed by script in the open cloth, clear of the dummy) */
+.ce-round .ce-mono,.ce-round.sq .ce-mono{font-size:38px;opacity:.95}
+.ce-mono b,.ce-mono i{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 2px rgba(0,0,0,.45))}
+body[data-set="ivory"] .ce-mono b,body[data-set="ivory"] .ce-mono i{background:linear-gradient(170deg,#58341a,#3a200d 50%,#22120a 85%,#4a2a14);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(255,248,232,.9)) drop-shadow(0 0 3px rgba(255,244,226,.85)) drop-shadow(0 0 6px rgba(255,240,220,.6))}
+/* Room-Ready (Nov 28): the Menu tip as one wide line above the bar on upright phones (top on short phones); bottom right beside the rail sideways */
+@media (max-width:700px) and (orientation:portrait){ body.pk.seated .pk-hint.on{bottom:calc(var(--pk-bar) + 16px)!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;font-size:12.5px!important;padding:7px 12px!important;text-align:center} body.pk.seated .pk-hint.on::after{display:none} }
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important} }
+@media (max-width:700px) and (orientation:portrait) and (max-height:620px){ body.pk.seated .pk-hint.on{top:8px!important;bottom:auto!important} }
+/* Nov 28: sideways phones: the bidding box grows (its buttons were 22×8 px) */
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ .ce-table .ce-panel.bdw{top:50%!important;transform:translate(-50%,-50%) scale(1.62)} }
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ body.pk.seated{--pk-landR:150px} body.pk.seated .pk-hint.on{left:auto!important;right:8px!important;bottom:8px!important;top:auto!important;width:var(--pk-landR)!important;font-size:11.5px!important} body.pk.seated .pk-hint.on::after{display:none} }
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -786,7 +800,9 @@ function paintTable(){
     var key=JSON.stringify([who&&who!=="house"?(who.avatar||"x"):who,G.narrow]);
     if(ch._av!==key&&window.BWAvatar){ ch._av=key; ch.querySelector(".av").innerHTML=BWAvatar.html(who,{size:G.narrow?40:26,ring:false,charm:false,title:nameOf(p)}); } }
   if(G.narrow){ SHELF.style.top=G.shelf[0]+"px"; SHELF.style.height=(G.shelf[1]-G.shelf[0])+"px"; }
-  ROUND.style.height=G.tableH+"px"; MONO.style.top=(G.tableH-60)+"px";
+  ROUND.style.height=G.tableH+"px"; var dA=S&&S.phase==="play"&&S.contract&&view(dummy())===2;   /* Nov 28: the crest on the cloth, in the open space; on laptops it moves to the left of the trick when the dummy is laid out across */
+  if(G.narrow){ MONO.style.left="500px"; MONO.style.top=(Math.round((G.trick[0][1]+84*G.tsc/1.2+G.score[1]-25)/2)-4)+"px"; MONO.style.fontSize="50px"; }
+  else { MONO.style.left=(dA?262:500)+"px"; MONO.style.top=(dA?480:262)+"px"; MONO.style.fontSize="38px"; }
   var mt=myTeam(), con=S.contract&&S.phase==="play"?S.contract:null;
   var conHtml=con?bidHtml(con)+(con.dbl===2?" XX":con.dbl===1?" X":"")+" by "+esc(nameOf(con.decl))+'<small>'+(team(con.decl)===mt?"Us":"Them")+" need "+(6+con.l)+" · us "+S.tricks[mt]+", them "+S.tricks[1-mt]+'</small>':"";
   if(G.con){ CON.style.left=G.con[0]+"px"; CON.style.top=G.con[1]+"px"; CON.innerHTML=conHtml; CON.classList.toggle("on",!!con); } else CON.classList.remove("on");
@@ -877,13 +893,16 @@ function after(){
 function msg(){
   if(!S||S.phase==="handover"||S.phase==="over") return;
   if(online&&room&&!room.guest){ Parlor.status("Waiting for your partner","Share your table code: "+(CODE||"")); return; }
-  if(S.phase==="bid"){ if(S.turn===mySeat()&&mySide!==0) Parlor.status("Your call","Choose a bid, Pass, or Double"); else Parlor.status(nameOf(S.turn)+" is bidding…","Deal "+S.deal+" of "+DEALS); return; }
+  /* Nov 28: short lines on phones (≤400 / sideways the shortest); the title pill fits ~11 letters at 375, so there the title is just the name and the line under it "Bidding…"/"Playing…" so the title stays on one line */
+  var xs=window.innerWidth<=400||window.innerHeight<=540, ph=window.innerWidth<700||window.innerHeight<=540;
+  function st(a,b){ var m=xs&&a.match(/^(.+?)( is bidding\u2026| is thinking\u2026|'s turn)$/); if(m&&m[1]!=="Your"){ b=/bidding/.test(m[2])?"Bidding\u2026":"Playing\u2026"; a=m[1]; } Parlor.status(a,b); }
+  if(S.phase==="bid"){ if(S.turn===mySeat()&&mySide!==0) st("Your call",xs?"Bid or pass":ph?"Choose a bid, or Pass":"Choose a bid, Pass, or Double"); else st(nameOf(S.turn)+" is bidding…","Deal "+S.deal+" of "+DEALS); return; }
   var c=controller(S.turn);
-  if(c===mySeat()&&mySide!==0) Parlor.status(S.turn===mySeat()?"Your turn":"Play from "+(S.turn===dummy()?"the dummy":nameOf(S.turn)+"'s hand"),!S.trick.length?"Lead: tap a glowing card":"Follow suit if you can: tap a glowing card");
-  else if(S.turn===mySeat()&&c<0) Parlor.status(nameOf(S.contract.decl)+" is playing from your hand","You're the dummy this deal: "+nameOf(S.contract.decl)+" plays both hands");
-  else Parlor.status((c>=0?nameOf(c):nameOf(S.turn))+(c>=0?"'s turn":" is thinking…"),"Contract "+bidText(S.contract)+" by "+nameOf(S.contract.decl));
+  if(c===mySeat()&&mySide!==0) st(S.turn===mySeat()?"Your turn":ph?"Play the dummy":"Play from "+(S.turn===dummy()?"the dummy":nameOf(S.turn)+"'s hand"),!S.trick.length?(xs?"Lead a lit card":"Lead: tap a lit card"):(xs?"Follow suit":ph?"Follow suit: tap a lit card":"Follow suit if you can: tap a lit card"));
+  else if(S.turn===mySeat()&&c<0) st(ph?"You're the dummy":nameOf(S.contract.decl)+" is playing from your hand",xs?"Sit back and watch":ph?nameOf(S.contract.decl)+" plays both hands":"You're the dummy this deal: "+nameOf(S.contract.decl)+" plays both hands");
+  else st((c>=0?nameOf(c):nameOf(S.turn))+(c>=0?"'s turn":" is thinking…"),xs?bidText(S.contract)+" by "+nameOf(S.contract.decl):"Contract "+bidText(S.contract)+" by "+nameOf(S.contract.decl));
 }
-function showStats(){ if(!S) return; var mt=myTeam(); Parlor.info("Chicago · deal "+S.deal+" of "+DEALS+" · vulnerable: "+(S.vul[0]&&S.vul[1]?"both":S.vul[0]?"North-South":S.vul[1]?"East-West":"neither")+(S.contract&&S.phase==="play"?" · "+bidText(S.contract)+" by "+nameOf(S.contract.decl):"")); }
+function showStats(){ if(!S) return; var mt=myTeam(); Parlor.info("Chicago · Deal "+S.deal+" of "+DEALS+" · Vulnerable: "+(S.vul[0]&&S.vul[1]?"Both":S.vul[0]?"North-South":S.vul[1]?"East-West":"Neither")+(S.contract&&S.phase==="play"?" · "+bidText(S.contract)+" by "+nameOf(S.contract.decl):"")); }
 function tools(){
   TOOLS.innerHTML="";
   function b(label,cls,fn,dis){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"+(cls?" "+cls:""); x.textContent=label; x.onclick=fn; x.disabled=!!dis; TOOLS.appendChild(x); return x; }
@@ -1104,9 +1123,10 @@ function fit(noRender){
   var L=layoutFor(narrow), toolsH=(TOOLS.offsetHeight||46)+10, availW, availH;
   var st2=document.querySelector(".pk-stage"), top=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
   if(wide){ availW=(st2&&st2.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-top-22-toolsH; }
-  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6; }
+  else if(document.body.classList.contains("pk-land")&&window.innerHeight<=540){ availW=window.innerWidth-2*150-24; availH=window.innerHeight-(seatedNow()?top:12)-toolsH-10; }
+  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6-(narrow?(window.innerHeight<=620?0:44):0); }
   if(narrow){ L=layoutFor(true,availH/availW*1000-330); }
-  var s=Math.max(.2,Math.min(availW/L.W,availH/L.H,1.2));
+  var s=Math.max(.17,Math.min(availW/L.W,availH/L.H,1.2));
   var shape=G.tableH!==L.tableH; G=L; FIT._s=s; if(shape&&curDesign){ var dk=String(curDesign).split(":")[0]; curDesign=null; applyDesign(dk); }
   T.style.width=L.W+"px"; T.style.height=L.H+"px"; T.style.transform="scale("+s+")"; T.classList.toggle("narrow",narrow); T.classList.toggle("bwc-bigv",narrow);
   FIT.style.width=Math.round(L.W*s)+"px"; FIT.style.height=Math.round(L.H*s)+"px";
@@ -1122,7 +1142,7 @@ Parlor.init({
   game:"bridge", partners:true, cat:"cards", title:"Ballroom Bridge", bg:"cards-bridge.jpg", home:"lobby.html?cat=cards", stage:stage,
   tagline:"Bid the contract, then make it with your partner.", invite:"Candlelight on the gilt and a chandelier overhead. Your partner is waiting across the table.",
   players:[{name:"You & Eleanor",color:"#c9a24f"},{name:"Reginald & Vivienne",color:"#22407a"}],
-  setsLabel:"Tables",
+  setsLabel:"Tables", land:true,
   sets:[
     {id:"ebony",name:DESIGNS.ebony.name,need:0,dots:DESIGNS.ebony.dots},
     {id:"ivory",name:DESIGNS.ivory.name,club:true,dots:DESIGNS.ivory.dots},
