@@ -40,7 +40,7 @@
 .so-tool{position:absolute;inset:var(--so-t1);border:2px solid var(--so-tool);border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(0,0,0,.35);pointer-events:none}
 .so-tool.i{inset:var(--so-t2);border-width:1px;opacity:.8}
 .so-fl{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border:1.5px solid var(--so-tool);background:rgba(0,0,0,.1);pointer-events:none}
-.so-mono{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;line-height:1;font-size:22px;pointer-events:none;opacity:.75}
+.so-mono{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;line-height:1;font-size:26px;pointer-events:none;opacity:.92}
 .so-mono b,.so-mono i{display:inline-block;color:transparent;background:var(--so-toolg);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
 .so-mono b{font:700 .97em Fraunces,Georgia,serif}.so-mono i{font:400 .76em Pacifico,cursive;font-style:normal;margin-left:.05em;padding-right:.15em}
 #soSlots,#soCards{position:absolute;left:0;top:0}
@@ -73,6 +73,11 @@
 .ctph .so-desk::before{content:"";position:absolute;inset:0;border:solid transparent;border-width:calc(var(--so-r)*3.1);border-image:var(--so-photo) 150 fill / calc(var(--so-r)*3.1) stretch;filter:drop-shadow(0 0 0 transparent)}
 .ctph .so-rim,.ctph .so-tool,.ctph .so-fl{display:none}
 .ctph .so-leather{background:none;box-shadow:none}
+/* Room-Ready (Nov 28): the Menu tip as one wide line between the table and the tools on upright phones; bottom right beside the rail sideways */
+@media (max-width:700px) and (orientation:portrait){ body.pk.seated .pk-hint.on{bottom:calc(var(--pk-bar) + 20px)!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;font-size:12.5px!important;padding:7px 12px!important;text-align:center} body.pk.seated .pk-hint.on::after{display:none} }
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important} }
+@media (max-width:700px) and (orientation:portrait) and (max-height:620px){ body.pk.seated .pk-hint.on{top:8px!important;bottom:auto!important} }
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ body.pk.seated{--pk-landR:150px} body.pk.seated .pk-hint.on{left:auto!important;right:8px!important;bottom:8px!important;top:auto!important;width:var(--pk-landR)!important;font-size:11.5px!important} body.pk.seated .pk-hint.on::after{display:none} }
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -228,7 +233,7 @@ function maxRun(toEmpty){ return (freeCells()+1)*Math.pow(2,Math.max(0,emptyCols
 function isRun(col,j){ for(var k=j+1;k<col.length;k++) if(!stacks(col[k],col[k-1])) return false; return true; }
 function heightOf(s){ for(var f=0;f<4;f++){ var p=S.found[f]; if(p.length&&p[0].s===s) return p.length; } return 0; }
 /* a card is safe to send home when nothing still on the table could need it: aces and twos always; otherwise once
-   both foundations of the other colour have reached one below it */
+   both foundations of the other color have reached one below it */
 function safeHome(c){ if(foundFor(c)<0) return false; if(c.r<=1) return true; var o=K.red(c)?[0,3]:[1,2]; return heightOf(o[0])>=c.r&&heightOf(o[1])>=c.r; }
 
 function positions(){
@@ -451,7 +456,7 @@ function after(m){
 function msg(){
   if(!S) return;
   if(sorted()&&homeCount()<52) Parlor.status("Every column is in order","Tap Finish to send the cards home");
-  else Parlor.status(homeCount()?homeCount()+" of 52 cards home":"Your move","Tap a card to move it, or drag it");
+  else Parlor.status(homeCount()?homeCount()+(window.innerWidth<=400||window.innerHeight<=540?" of 52 home":" of 52 cards home"):"Your move",window.innerWidth<1000||window.innerHeight<=540?"Tap a card":"Tap a card to move it, or drag it");
 }
 /* this device's record: games played and won, the current streak, the fastest win */
 function stats(){ try{ return JSON.parse(localStorage.getItem("bwFcStats")||"{}"); }catch(e){ return {}; } }
@@ -645,7 +650,7 @@ function setPos(cols,o){
 function run(arr){ return arr.map(function(x){ return cd(x[0],x[1]); }); }   /* [[rank, suit], …]: rank 0-12 (A..K), suit 0 clubs 1 diamonds 2 hearts 3 spades */
 var LESSON=[
   {title:"The Layout", text:"<p>All 52 cards are dealt face up into <b>eight columns</b>, so nothing is hidden: every deal is a puzzle you can see.</p><p>Top left are four <b>foundations</b>, to be built from ace to king in each suit. Top right are four <b>free cells</b>, parking places for one card each.</p>"},
-  {title:"Build Down, Alternating Colours", text:"<p>As in Solitaire, a card goes on one rank higher in the <b>other colour</b>.</p><p>Tap the glowing <b>7 of hearts</b>, or drag it onto the 8 of spades.</p>", sub:"Move the 7 of hearts onto the 8 of spades",
+  {title:"Build Down, Alternating Colors", text:"<p>As in Solitaire, a card goes on one rank higher in the <b>other color</b>.</p><p>Tap the glowing <b>7 of hearts</b>, or drag it onto the 8 of spades.</p>", sub:"Move the 7 of hearts onto the 8 of spades",
     done:"<p>Good. Unlike Solitaire, there's no stock: everything you need is already on the table.</p>"},
   {title:"Free Cells", text:"<p>Any single card can wait in a <b>free cell</b> while you dig underneath it. There are only four, so use them wisely.</p><p>Tap the glowing <b>king of spades</b>: with nowhere else to go, it moves to a free cell.</p>", sub:"Put the king of spades in a free cell",
     done:"<p>The king is parked, and the 5 of spades is free to play. A card in a free cell can come back down onto a column at any time.</p>"},
@@ -723,7 +728,8 @@ function fit(noRender){
   if(!wide&&!narrow&&window.innerHeight<=520){ L.Hmin=430; L.Hmax=560; L.UPMIN=15; L.UP=26; L.TY=32; L.GAP=18; }   /* phones held sideways */
   var st2=document.querySelector(".pk-stage"), top=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
   if(wide){ availW=(st2&&st2.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-top-22-toolsH; }
-  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6; }
+  else if(document.body.classList.contains("pk-land")&&window.innerHeight<=540){ availW=window.innerWidth-2*150-24; availH=window.innerHeight-(seatedNow()?top:12)-toolsH-10; }
+  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6-(narrow&&window.innerHeight>620?40:0); }
   var s=availW/L.W, H=Math.min(L.Hmax,Math.max(L.Hmin,availH/s));
   if(H*s>availH) s=availH/H;
   s=Math.max(.2,Math.min(s,1.3));
@@ -735,7 +741,7 @@ function fit(noRender){
   stage.style.setProperty("--so-r",L.R+"px"); stage.style.setProperty("--so-t1",L.T1+"px"); stage.style.setProperty("--so-t2",L.T2+"px");
   var fl=stage.querySelectorAll(".so-fl"), ins=L.T1+1, lw=L.W-2*L.R, lh=H-2*L.R;
   [[ins,ins],[lw-ins,ins],[ins,lh-ins],[lw-ins,lh-ins]].forEach(function(p,i){ fl[i].style.left=p[0]+"px"; fl[i].style.top=p[1]+"px"; });
-  var mono=stage.querySelector(".so-mono"); mono.style.bottom=(L.T2+8)+"px"; mono.style.fontSize=(narrow?18:22)+"px";
+  var mono=stage.querySelector(".so-mono"); mono.style.bottom=(L.T2+8)+"px"; mono.style.fontSize=(narrow?30:26)+"px";
   toastEl.style.fontSize=(narrow?26:16)+"px";
   document.body.style.setProperty("--pk-size",Math.round(L.W*s)+"px");
   if(changed){ buildSlots(); drawDeco(); }
@@ -749,14 +755,14 @@ Parlor.init({
   soloLabel:"FreeCell", dealLabel:"Deal a Game",
   tagline:"Every card face up. Four free cells. Nearly every deal can be won.", invite:"The dome is open to the stars. Every card is face up on the table: deal a game and find the way home.",
   players:[{name:"You",color:"#c9a24f"}],
-  setsLabel:"Tables",
+  setsLabel:"Tables", land:true,
   sets:[
     {id:"rosewood",name:DESIGNS.rosewood.name,need:0,dots:DESIGNS.rosewood.dots},
     {id:"brass",name:DESIGNS.brass.name,club:true,dots:DESIGNS.brass.dots},
     {id:"ebony",name:DESIGNS.ebony.name,club:true,dots:DESIGNS.ebony.dots}
   ],
   rules:{
-    play:"<ol><li><b>The goal:</b> move all 52 cards to the four foundations at the top left, each built up in one suit from ace to king.</li><li><b>The columns:</b> every card is dealt face up into eight columns. Build down in alternating colours (a red 6 on a black 7).</li><li><b>Free cells:</b> the four places at the top right each hold one card while you work underneath it.</li><li><b>Empty columns</b> take any card.</li><li><b>Runs:</b> a run of cards in order moves together when there's room: up to one more than your open free cells, doubled for each empty column.</li><li>Cards that are no longer needed on the table (aces, twos, and cards whose lower partners are home) fly home by themselves.</li><li><b>Moving cards:</b> tap a card to send it to its best place, or drag it where you want it. <b>Hint</b> works out a winning line from where you are; <b>Undo</b> takes back a move; <b>Restart Deal</b> starts the same deal again.</li><li>When every column is in order, tap <b>Finish</b> and the cards fly home.</li></ol>",
+    play:"<ol><li><b>The goal:</b> move all 52 cards to the four foundations at the top left, each built up in one suit from ace to king.</li><li><b>The columns:</b> every card is dealt face up into eight columns. Build down in alternating colors (a red 6 on a black 7).</li><li><b>Free cells:</b> the four places at the top right each hold one card while you work underneath it.</li><li><b>Empty columns</b> take any card.</li><li><b>Runs:</b> a run of cards in order moves together when there's room: up to one more than your open free cells, doubled for each empty column.</li><li>Cards that are no longer needed on the table (aces, twos, and cards whose lower partners are home) fly home by themselves.</li><li><b>Moving cards:</b> tap a card to send it to its best place, or drag it where you want it. <b>Hint</b> works out a winning line from where you are; <b>Undo</b> takes back a move; <b>Restart Deal</b> starts the same deal again.</li><li>When every column is in order, tap <b>Finish</b> and the cards fly home.</li></ol>",
     score:"<ul><li>FreeCell has no points on the table: the goal is to solve the deal. Your time and moves are shown, and this device keeps your games won, your winning streak and your fastest win.</li><li>Each deal has a number (1 to 32,000, the same deals as Windows FreeCell). All of them can be won except deal 11982, which you'll never be dealt here.</li></ul>"
   },
   onNew:function(){ inLesson=false; practice=false; lessonOnly=null; Parlor.coach(null); deal(); },
