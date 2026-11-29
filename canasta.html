@@ -203,6 +203,17 @@ body.pk.seated .pk-mini{display:none!important}
 .ctph .ce-round.oct{clip-path:polygon(31.5% 0,68.5% 0,100% 31.5%,100% 68.5%,68.5% 100%,31.5% 100%,0 68.5%,0 31.5%)!important}
 .ctph .ce-felt,.ctph .ce-bead{display:none}
 .ctph .ce-round::before{background:radial-gradient(circle at 34% 26%,rgba(255,236,200,.14),rgba(255,236,200,0) 46%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 70%,rgba(0,0,0,.22) 100%)}
+/* Room-Ready (Nov 28): melds you can add to glow ivory OUTSIDE the edge with a fine dark hairline; picked cards stay gold */
+.ce-table .bwc.target .fc{box-shadow:inset 0 0 0 1.5px rgba(40,26,12,.4),0 0 0 2.5px rgba(255,250,236,.95),0 0 12px 4px rgba(255,244,214,.75)}
+.cn-mhit.can{box-shadow:inset 0 0 0 1.5px rgba(40,26,12,.4),0 0 0 2.5px rgba(255,250,236,.95),0 0 12px 4px rgba(255,244,214,.75)}
+/* Judy (Nov 28): card tables wear the BW on the cloth, like a card room's crest (placed by script in the open middle between the stock and the pile) */
+.ce-round .ce-mono,.ce-round.sq .ce-mono{font-size:38px;opacity:.95}
+.ce-mono b,.ce-mono i{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 2px rgba(0,0,0,.45))}
+/* Room-Ready (Nov 28): the Menu tip as one wide line above the bar on upright phones (top on short phones); bottom right beside the rail sideways */
+@media (max-width:700px) and (orientation:portrait){ body.pk.seated .pk-hint.on{bottom:calc(var(--pk-bar) + 16px)!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;font-size:12.5px!important;padding:7px 12px!important;text-align:center} body.pk.seated .pk-hint.on::after{display:none} }
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important} }
+@media (max-width:700px) and (orientation:portrait) and (max-height:620px){ body.pk.seated .pk-hint.on{top:8px!important;bottom:auto!important} }
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ body.pk.seated{--pk-landR:150px} body.pk.seated .pk-hint.on{left:auto!important;right:8px!important;bottom:8px!important;top:auto!important;width:var(--pk-landR)!important;font-size:11.5px!important} body.pk.seated .pk-hint.on::after{display:none} }
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -692,7 +703,7 @@ function paintTable(){
     var key=JSON.stringify([who&&who!=="house"?(who.avatar||"x"):who,G.narrow]);
     if(ch._av!==key&&window.BWAvatar){ ch._av=key; ch.querySelector(".av").innerHTML=BWAvatar.html(who,{size:G.narrow?40:26,ring:false,charm:false,title:nameOf(p)}); }
   }
-  var TH=G.tableH; ROUND.style.height=TH+"px"; SHADOW.style.height=TH+"px"; MONO.style.top=(TH-80)+"px";
+  var TH=G.tableH; ROUND.style.height=TH+"px"; SHADOW.style.height=TH+"px"; MONO.style.top=G.stock[1]+"px"; MONO.style.left=Math.round((G.stock[0]+G.pile[0])/2)+"px"; MONO.style.fontSize=(G.narrow?64:38)+"px";   /* Nov 28: the crest on the cloth, in the open middle between the stock and the pile */
   if(G.narrow){ SHELF.style.top=G.shelf[0]+"px"; SHELF.style.height=(G.shelf[1]-G.shelf[0])+"px"; }
   toastEl.style.top=G.toast+"px";
   /* trays, labels and tap targets for the stock and the pile */
@@ -828,11 +839,12 @@ function msg(){
   if(!S||S.phase==="handover"||S.phase==="over") return;
   if(online&&room&&!room.guest){ Parlor.status("Waiting for a player","Share your table code: "+(CODE||"")); return; }
   var mine=S.turn===mySeat()&&mySide!==0, mt=myTeam();
-  if(mine&&S.phase==="draw") Parlor.status("Your turn","Tap the stock to draw"+(takePlan(mySeat(),null).err?"":", or tap the pile to take it"));
-  else if(mine) Parlor.status("Meld, then discard",melded(mt)?"Choose cards, then tap one of your melds or Meld; choose one card and tap the pile to discard":"Your team's first meld needs "+minNeed(mt)+" points");
+  var ph=window.innerWidth<700||window.innerHeight<=540, xs=window.innerWidth<=400||window.innerHeight<=540;
+  if(mine&&S.phase==="draw") Parlor.status("Your turn",xs?"Tap the stock":ph?"Tap the stock to draw":"Tap the stock to draw"+(takePlan(mySeat(),null).err?"":", or tap the pile to take it"));
+  else if(mine) Parlor.status("Meld, then discard",melded(mt)?(xs?"Meld or discard":ph?"Meld, or discard one card":"Choose cards, then tap one of your melds or Meld; choose one card and tap the pile to discard"):(xs?"Need "+minNeed(mt)+" to meld":ph?"First meld needs "+minNeed(mt)+" points":"Your team's first meld needs "+minNeed(mt)+" points"));
   else Parlor.status(nameOf(S.turn)+(isHouse(S.turn)?" is playing…":"'s turn"),S.phase==="draw"?"Drawing":"Melding");
 }
-function showStats(){ if(!S) return; var mt=myTeam(); Parlor.info("Hand "+S.hand+" · first to "+TARGET+" · first meld: us "+(melded(mt)?"done":minNeed(mt))+", them "+(melded(1-mt)?"done":minNeed(1-mt))); }
+function showStats(){ if(!S) return; var mt=myTeam(); Parlor.info("Hand "+S.hand+" · First to "+TARGET.toLocaleString("en-US")+" · First Meld: Us "+(melded(mt)?"Made":minNeed(mt))+", Them "+(melded(1-mt)?"Made":minNeed(1-mt))); }
 function tools(){
   TOOLS.innerHTML=""; var my=myTurnNow()&&!busy;
   function b(label,cls,fn,dis){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"+(cls?" "+cls:""); x.textContent=label; x.onclick=fn; x.disabled=!!dis; TOOLS.appendChild(x); return x; }
@@ -1054,9 +1066,10 @@ function fit(noRender){
   var L=layoutFor(narrow), toolsH=(TOOLS.offsetHeight||46)+10, availW, availH;
   var st2=document.querySelector(".pk-stage"), tp=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
   if(wide){ availW=(st2&&st2.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-tp-22-toolsH; }
-  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?tp:56)-88-toolsH-6; }
+  else if(document.body.classList.contains("pk-land")&&window.innerHeight<=540){ availW=window.innerWidth-2*150-24; availH=window.innerHeight-(seatedNow()?tp:12)-toolsH-10; }
+  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?tp:56)-88-toolsH-6-(narrow?(window.innerHeight<=620?0:44):0); }
   if(narrow){ L=layoutFor(true,availH/availW*1000-440); }
-  var s=Math.max(.2,Math.min(availW/L.W,availH/L.H,1.2));
+  var s=Math.max(.17,Math.min(availW/L.W,availH/L.H,1.2));
   var shape=G.tableH!==L.tableH; G=L; FIT._s=s; if(shape&&curDesign){ var dk=String(curDesign).split(":")[0]; curDesign=null; applyDesign(dk); }
   T.style.width=L.W+"px"; T.style.height=L.H+"px"; T.style.transform="scale("+s+")"; T.classList.toggle("narrow",narrow); T.classList.toggle("bwc-bigv",narrow);
   FIT.style.width=Math.round(L.W*s)+"px"; FIT.style.height=Math.round(L.H*s)+"px";
@@ -1072,7 +1085,7 @@ Parlor.init({
   game:"canasta", partners:true, cat:"cards", title:"Club Room Canasta", bg:"cards-canasta.jpg", home:"lobby.html?cat=cards", stage:stage,
   tagline:"Meld, build canastas, and go out with your partner.", invite:"Leather chairs round the octagonal table and the lamp turned low. Take your seat across from your partner.",
   players:[{name:"You & Margaret",color:"#c9a24f"},{name:"Walter & Beatrice",color:"#8e2a36"}],
-  setsLabel:"Tables",
+  setsLabel:"Tables", land:true,
   sets:[
     {id:"walnut",name:DESIGNS.walnut.name,need:0,dots:DESIGNS.walnut.dots},
     {id:"claret",name:DESIGNS.claret.name,club:true,dots:DESIGNS.claret.dots},
