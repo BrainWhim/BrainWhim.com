@@ -98,6 +98,14 @@
 .ctph .ce-round{background:var(--ce-photo) center/100% 100% no-repeat transparent}
 .ctph .ce-felt,.ctph .ce-bead{display:none}
 .ctph .ce-round::before{background:radial-gradient(circle at 34% 26%,rgba(255,236,200,.14),rgba(255,236,200,0) 46%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 70%,rgba(0,0,0,.22) 100%)}
+/* Room-Ready (Nov 28, Judy): card tables wear the BW on the cloth, like a card room's crest: in the open middle between The House's cards and the stock */
+.ce-mono{top:305px;font-size:40px;opacity:.9}
+.ce-mono b,.ce-mono i{filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(60,40,10,.35))}
+/* Room-Ready (Nov 28): the Menu tip as one wide line just above the bar on upright phones (top on short phones); bottom right beside the rail sideways */
+@media (max-width:700px) and (orientation:portrait){ body.pk.seated .pk-hint.on{bottom:calc(var(--pk-bar) + 16px)!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;font-size:12.5px!important;padding:7px 12px!important;text-align:center} body.pk.seated .pk-hint.on::after{display:none} }
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important} }
+@media (max-width:700px) and (orientation:portrait) and (max-height:620px){ body.pk.seated .pk-hint.on{top:8px!important;bottom:auto!important} }
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ body.pk.seated{--pk-landR:150px} body.pk.seated .pk-hint.on{left:auto!important;right:8px!important;bottom:8px!important;top:auto!important;width:var(--pk-landR)!important;font-size:11.5px!important} body.pk.seated .pk-hint.on::after{display:none} }
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -466,8 +474,8 @@ function msg(){
   if(!S||S.phase==="handover"||S.phase==="over") return;
   if(online&&room&&!room.guest){ Parlor.status("Waiting for a player","Share your table code: "+(CODE||"")); return; }
   if(S.turn===mySide){
-    if(S.phase==="draw") Parlor.status("Your turn","Draw from the stock, or take the "+K.name(C(topId())));
-    else { var best=bestThrow(mySide,true); Parlor.status(pick?"Discard the "+K.name(C(pick))+"?":"Choose a card to discard",pick?(canKnock(pick)?"Tap it again to discard, or Knock":"Tap it again to discard it"):"Tap a card: it stands up. Tap it again to throw it"); }
+    if(S.phase==="draw") Parlor.status("Your turn","Draw, or take the discard");
+    else { var best=bestThrow(mySide,true); Parlor.status(pick?(window.innerWidth<700?"Discard it?":"Discard the "+K.name(C(pick))+"?"):"Choose a card to discard",pick?(canKnock(pick)?"Tap again, or Knock":"Tap it again"):"Tap one, then tap again"); }
   } else Parlor.status(online?P_opp()+"'s turn":"The House is thinking…","");
   Parlor.turn(S.turn-1);
 }
@@ -722,8 +730,9 @@ function fit(noRender){
   var st2=document.querySelector(".pk-stage"), top=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
   var miniH=0; if(!wide){ [].forEach.call(document.querySelectorAll(".pk-mini"),function(m){ miniH+=(m.offsetHeight||0)+10; }); }
   if(wide){ availW=(st2&&st2.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-top-22-toolsH; }
-  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6-miniH; }
-  var s=Math.max(.2,Math.min(availW/L.W,availH/L.H,1.2));
+  else if(document.body.classList.contains("pk-land")&&window.innerHeight<=540){ availW=window.innerWidth-2*150-24; availH=window.innerHeight-(seatedNow()?top:12)-toolsH-miniH-10; }
+  else { availW=window.innerWidth-12; availH=window.innerHeight-(seatedNow()?top:56)-88-toolsH-6-miniH-(narrow?(window.innerHeight<=620?30:44):0); }
+  var s=Math.max(.17,Math.min(availW/L.W,availH/L.H,1.2));
   G=L; FIT._s=s;
   T.style.width=L.W+"px"; T.style.height=L.H+"px"; T.style.transform="scale("+s+")"; T.classList.toggle("narrow",narrow); T.classList.toggle("bwc-bigv",narrow);
   FIT.style.width=Math.round(L.W*s)+"px"; FIT.style.height=Math.round(L.H*s)+"px";
@@ -737,7 +746,7 @@ Parlor.init({
   game:"ginrummy", cat:"cards", title:"Porch Gin Rummy", bg:"cards-gin-rummy.jpg", home:"lobby.html?cat=cards", stage:stage,
   tagline:"Make your melds. Knock low. Go gin.", invite:"Lemonade on the wicker table and a breeze through the screens. Sit down and deal ten.",
   players:[{name:"You",color:"#c9a24f"},{name:"The House",color:"#93384c"}],
-  setsLabel:"Tables",
+  setsLabel:"Tables", land:true,
   sets:[
     {id:"wicker",name:DESIGNS.wicker.name,need:0,dots:DESIGNS.wicker.dots},
     {id:"sage",name:DESIGNS.sage.name,club:true,dots:DESIGNS.sage.dots},
