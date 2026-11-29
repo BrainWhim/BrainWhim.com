@@ -33,7 +33,7 @@
 .so-tool{position:absolute;inset:var(--so-t1);border:2px solid var(--so-tool);border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(0,0,0,.35);pointer-events:none}
 .so-tool.i{inset:var(--so-t2);border-width:1px;opacity:.8}
 .so-fl{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border:1.5px solid var(--so-tool);background:rgba(0,0,0,.1);pointer-events:none}
-.so-mono{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;line-height:1;font-size:22px;pointer-events:none;opacity:.75}
+.so-mono{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;line-height:1;font-size:26px;pointer-events:none;opacity:.92}
 .so-mono b,.so-mono i{display:inline-block;color:transparent;background:var(--so-toolg);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
 .so-mono b{font:700 .97em Fraunces,Georgia,serif}.so-mono i{font:400 .76em Pacifico,cursive;font-style:normal;margin-left:.05em;padding-right:.15em}
 #soSlots,#soCards{position:absolute;left:0;top:0}
@@ -71,6 +71,10 @@
 .ctph .so-desk::before{content:"";position:absolute;inset:0;border:solid transparent;border-width:calc(var(--so-r)*3.1);border-image:var(--so-photo) 150 fill / calc(var(--so-r)*3.1) stretch;filter:drop-shadow(0 0 0 transparent)}
 .ctph .so-rim,.ctph .so-tool,.ctph .so-fl{display:none}
 .ctph .so-leather{background:none;box-shadow:none}
+/* Room-Ready (Nov 28): the Menu tip as one wide line between the desk and the tools on upright phones; bottom right beside the rail sideways */
+@media (max-width:700px) and (orientation:portrait){ body.pk.seated .pk-hint.on{bottom:calc(var(--pk-bar) + 20px)!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;font-size:12.5px!important;padding:7px 12px!important;text-align:center} body.pk.seated .pk-hint.on::after{display:none} }
+@media (max-width:370px) and (orientation:portrait){ body.pk.seated .pk-hint.on{font-size:11.5px!important} }
+@media (max-width:999px) and (orientation:landscape) and (max-height:540px){ body.pk.seated{--pk-landR:150px} body.pk.seated .pk-hint.on{left:auto!important;right:8px!important;bottom:8px!important;top:auto!important;width:var(--pk-landR)!important;font-size:11.5px!important} body.pk.seated .pk-hint.on::after{display:none} }
 </style>
 <script src="bw-auth.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -405,7 +409,7 @@ function after(m){
 function msg(){
   if(!S) return;
   if(allUp()) Parlor.status("Every card is face up","Tap Finish to send them home");
-  else Parlor.status(homeCount()?homeCount()+" of 52 cards home":"Your move", S.draw===3?"Tap the stock to turn three cards":"Tap a card to move it, or drag it");
+  else Parlor.status(homeCount()?homeCount()+" of 52 cards home":"Your move", "Tap a card");
 }
 function hasMove(){
   if(hint(true)) return true;
@@ -570,7 +574,7 @@ function setPos(cols,o){
 function hid(n){ var a=[]; for(var i=0;i<n;i++) a.push([null,0]); return a; }   /* hidden cards, filled from the spare cards */
 var LESSON=[
   {title:"The Layout", text:"<p>Seven <b>columns</b> are dealt across the desk. Only the bottom card of each is face up.</p><p>Top right is the <b>stock</b>, the cards still to come. Top left are four <b>foundations</b>: the goal is to build every suit there from ace to king.</p>"},
-  {title:"Build Down, Alternating Colours", text:"<p>In the columns, a card goes on one rank higher in the <b>other colour</b>: a red 6 on a black 7.</p><p>Tap the glowing <b>6 of hearts</b>, or drag it onto the 7 of spades.</p>", sub:"Move the 6 of hearts onto the 7 of spades",
+  {title:"Build Down, Alternating Colors", text:"<p>In the columns, a card goes on one rank higher in the <b>other color</b>: a red 6 on a black 7.</p><p>Tap the glowing <b>6 of hearts</b>, or drag it onto the 7 of spades.</p>", sub:"Move the 6 of hearts onto the 7 of spades",
     done:"<p>Well played. The hidden card underneath turned face up by itself, worth 5 points. Turning up hidden cards is how you win.</p>"},
   {title:"Aces Go Home", text:"<p>An <b>ace</b> starts each foundation. Whenever one shows, send it home.</p><p>Tap the <b>ace of diamonds</b>.</p>", sub:"Send the ace of diamonds home",
     done:"<p>The ace is home. That's 10 points for every card you send to a foundation.</p>"},
@@ -656,7 +660,8 @@ function fit(noRender){
   if(!wide&&!narrow&&window.innerHeight<=520){ L.Hmin=430; L.Hmax=560; L.DOWN=9; L.UPMIN=17; L.UP=28; L.TY=34; L.GAP=20; }   /* phones held sideways: a shallower desk */
   var st2=document.querySelector(".pk-stage"), top=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
   if(wide){ availW=(st2&&st2.clientWidth)||(window.innerWidth-560); availH=window.innerHeight-top-22-toolsH; }
-  else { availW=window.innerWidth-12; var bar=64+24; availH=window.innerHeight-(seatedNow()?top:56)-bar-toolsH-6; }
+  else if(document.body.classList.contains("pk-land")&&window.innerHeight<=540){ availW=window.innerWidth-2*150-24; availH=window.innerHeight-(seatedNow()?top:12)-toolsH-10; }
+  else { availW=window.innerWidth-12; var bar=64+24; availH=window.innerHeight-(seatedNow()?top:56)-bar-toolsH-6-(narrow?40:0); }
   var s=availW/L.W, H=Math.min(L.Hmax,Math.max(L.Hmin,availH/s));
   if(H*s>availH){ s=availH/H; }
   s=Math.max(.2,Math.min(s,1.3));
@@ -668,7 +673,7 @@ function fit(noRender){
   stage.style.setProperty("--so-r",L.R+"px"); stage.style.setProperty("--so-t1",L.T1+"px"); stage.style.setProperty("--so-t2",L.T2+"px");
   var fl=stage.querySelectorAll(".so-fl"), ins=L.T1+1; var lw=L.W-2*L.R, lh=H-2*L.R;
   [[ins,ins],[lw-ins,ins],[ins,lh-ins],[lw-ins,lh-ins]].forEach(function(p,i){ fl[i].style.left=p[0]+"px"; fl[i].style.top=p[1]+"px"; });
-  var mono=stage.querySelector(".so-mono"); mono.style.bottom=(L.T2+8)+"px"; mono.style.fontSize=(narrow?18:22)+"px";
+  var mono=stage.querySelector(".so-mono"); mono.style.bottom=(L.T2+8)+"px"; mono.style.fontSize=(narrow?30:26)+"px";
   toastEl.style.fontSize=(narrow?26:16)+"px";
   document.body.style.setProperty("--pk-size",Math.round(L.W*s)+"px");
   TOOLS.style.maxWidth=wide?"none":"";
@@ -683,14 +688,14 @@ Parlor.init({
   soloLabel:"Klondike Solitaire", dealLabel:"Deal a Game",
   tagline:"Build every suit from ace to king.", invite:"The lamp is lit and the cards are laid out on the leather. Pull up the chair and deal a game.",
   players:[{name:"You",color:"#c9a24f"}],
-  setsLabel:"Desks",
+  setsLabel:"Desks", seatHead:"Your Desk", land:true,
   sets:[
     {id:"mahogany",name:DESIGNS.mahogany.name,need:0,dots:DESIGNS.mahogany.dots},
     {id:"satinwood",name:DESIGNS.satinwood.name,club:true,dots:DESIGNS.satinwood.dots},
     {id:"ebony",name:DESIGNS.ebony.name,club:true,dots:DESIGNS.ebony.dots}
   ],
   rules:{
-    play:"<ol><li><b>The goal:</b> move all 52 cards to the four foundations at the top left, each built up in one suit from ace to king.</li><li><b>The columns:</b> build down in alternating colours (a red 6 on a black 7). You can move a whole run of face-up cards together. Only a king (with any cards on it) can fill an empty column.</li><li><b>Hidden cards:</b> when you move the last face-up card off a column, the card underneath turns face up.</li><li><b>The stock:</b> tap it to turn one card (Draw One) or three (Draw Three); only the top card of the turned pile can be played. When the stock is empty, tap its place to turn the pile over again, as often as you like.</li><li><b>Moving cards:</b> tap a card to send it to its best place (home when it can go there), or drag it where you want it. <b>Undo</b> takes back a move and <b>Hint</b> suggests one.</li><li>When every card is face up, tap <b>Finish</b> and they fly home.</li></ol>",
+    play:"<ol><li><b>The goal:</b> move all 52 cards to the four foundations at the top left, each built up in one suit from ace to king.</li><li><b>The columns:</b> build down in alternating colors (a red 6 on a black 7). You can move a whole run of face-up cards together. Only a king (with any cards on it) can fill an empty column.</li><li><b>Hidden cards:</b> when you move the last face-up card off a column, the card underneath turns face up.</li><li><b>The stock:</b> tap it to turn one card (Draw One) or three (Draw Three); only the top card of the turned pile can be played. When the stock is empty, tap its place to turn the pile over again, as often as you like.</li><li><b>Moving cards:</b> tap a card to send it to its best place (home when it can go there), or drag it where you want it. <b>Undo</b> takes back a move and <b>Hint</b> suggests one.</li><li>When every card is face up, tap <b>Finish</b> and they fly home.</li></ol>",
     score:"<ul><li><b>+10</b> for every card sent to a foundation; <b>+5</b> for a card played from the turned pile onto a column; <b>+5</b> for each hidden card turned up.</li><li><b>−15</b> for taking a card back off a foundation; turning the stock over costs <b>−100</b> in Draw One and <b>−20</b> in Draw Three. The score never drops below 0.</li><li>A win adds a <b>time bonus</b>: the faster, the bigger (up to 5,000).</li><li>Your best score is kept on this device.</li></ul>"
   },
   onNew:function(){ inLesson=false; practice=false; lessonOnly=null; Parlor.coach(null); deal(); },
