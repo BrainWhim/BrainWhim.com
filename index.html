@@ -207,8 +207,8 @@ header.top .bw-bell{width:36px;height:36px;padding:0!important;margin-left:18px!
 .room .tag.ok{border-color:rgba(143,209,138,.8);color:#a8e3a3}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-/* Learn/Live/Create cards: three across only when the middle lane is wide enough (~1600px screens); stacked below that (Judy, Nov 11: Create slid under the right sidebar) */
-@media (max-width:1600px) and (min-width:901px){ .three{grid-template-columns:minmax(0,1fr)} }
+/* Learn/Live/Create cards: three across since Home lost its right sidebar (Nov 29); stacked only on narrow laptops */
+@media (max-width:1100px) and (min-width:901px){ .three{grid-template-columns:minmax(0,1fr)} }
 .box{padding:20px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .box h2{margin:0 0 6px;font-size:20px}
 .box p{margin:0 0 12px;font-size:13px;color:rgba(255,255,255,.78);line-height:1.55}
@@ -226,6 +226,8 @@ a.chip.open{color:inherit;border-color:rgba(229,193,88,.45)}a.chip.open em{color
 .chip i.ph{width:44px;height:30px;background:center/cover;border-color:rgba(229,193,88,.45)}
 .chip.soon:has(i.ph){opacity:.8}
 .chip em{margin-left:auto;font-style:normal;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#pillarBoxes .chips{grid-template-columns:minmax(0,1fr);gap:6px}
+#pillarBoxes .chip{padding:7px 10px;font-size:12.5px}
 .kids{display:grid;grid-template-columns:1.1fr 1fr;gap:0;padding:0;overflow:hidden;border-color:rgba(214,190,255,.35)}
 .kids img{display:block;width:100%;height:100%;min-height:240px;object-fit:cover}
 .kids .kb{padding:22px}
@@ -251,7 +253,7 @@ footer a{color:rgba(255,255,255,.75);margin:0 8px}
 .pbar{display:none}
 
 /* ---------- laptops: one sidebar less room ---------- */
-@media (max-width:1180px) and (min-width:901px){ .three{grid-template-columns:1fr} .kids{grid-template-columns:1fr} .kids img{min-height:0;aspect-ratio:3/2} }
+@media (max-width:1180px) and (min-width:901px){ .kids{grid-template-columns:1fr} .kids img{min-height:0;aspect-ratio:3/2} }
 
 /* ---------- phones and narrow tablets ---------- */
 @media (max-width:900px){
@@ -429,7 +431,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     <div id="seatActs" style="width:100%"></div>
   </section>
   <section class="panel" id="pToday">
-    <h3 class="gold">Your Day at BrainWhim</h3>
+    <h3 class="gold" id="dayHead">Your Day at BrainWhim</h3>
     <p class="tday" id="tDay"></p>
     <ul class="dayl" id="dayList"></ul>
   </section>
@@ -503,13 +505,13 @@ $("rowPlay").innerHTML=PLAY.map(function(r){ return '<a class="room" href="'+r[1
 /* Learn, Live and Create: their planned rooms (Pillars note, Nov 3), cards only, nothing working yet */
 var PILLARS=[
   {name:"Learn",wing:"The Library Wing",href:"learn.html",img:"planet-learn-word.jpg",glow:"rgba(120,190,255,.55)",
-   line:"Short lessons that stick. The Reading Room is open: a fascinating fact a day, in a five-minute lesson. Flashcards and more are on the way.",
+   line:"Short lessons that stick, and a book for every shelf.",
    rooms:[["📖","The Reading Room","learn-reading","reading.html"],["📚","The Book Club","learn-book","bookclub.html"],["🗂️","The Card Catalog","learn-catalog"],["🔬","Cabinet of Curiosities","learn-curio"],["🗺️","The Atlas Room","learn-atlas"]]},
   {name:"Live",wing:"The Household",href:"live.html",img:"planet-live-word.jpg",glow:"rgba(120,220,170,.55)",
-   line:"Habits that grow: the Habit Garden is open, where every habit you keep is a plant you water. A daybook, gentle routines and a pantry that writes your grocery list are on the way.",
+   line:"Habits that grow, and routines that keep the day on track.",
    rooms:[["🌱","The Habit Garden","live-garden","habits.html"],["📔","The Daybook","live-daybook"],["🔔","The Morning Bell","live-bell"],["🧺","The Pantry","live-pantry"]]},
   {name:"Create",wing:"The Studio",href:"create.html",img:"planet-create-word.jpg",glow:"rgba(220,150,255,.55)",
-   line:"Hone your writing skills: the Writing Desk is open, with a prompt and a short writing lesson every day. Mood boards, idea cards and type specimens are on the way.",
+   line:"Hone your writing skills, a page a day, with more tools on the way.",
    rooms:[["✒️","The Writing Desk","create-desk","writing.html"],["🎨","The Mood Board","create-mood"],["💡","The Brainstorm Table","create-brainstorm"],["🔤","The Type Case","create-type"]]}];
 $("pillarBoxes").innerHTML=PILLARS.map(function(p){
   return '<div class="box"><div class="pill-ic"><span style="--img:url(\''+p.img+'\');--glow:'+p.glow+'"></span><div><small>'+esc(p.wing)+'</small><h2>'+p.name+'</h2></div></div>'+
@@ -535,8 +537,10 @@ function todayPanel(){
     gardenDone=!!localStorage.getItem("bwHabits:"+gk);
     if(gardenDone) gardenTxt="Today's garden: tended"; else if(gps.length) gardenTxt=gps.some(function(p){ return !p.days||!p.days.length||p.days.indexOf(gd.getDay())>=0; })?"Water today's habits":"A rest day in the garden"; }catch(e){}
   var mapDone=false; try{ var tm=JSON.parse(localStorage.getItem("bwk.tmap")||"{}"), dd=new Date(); mapDone=!!(tm&&tm.done&&tm.done[dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0")]); }catch(e){}
+  var signedIn=!!(window.BW&&BW.user&&BW.user());
+  $("dayHead").textContent=signedIn?"Your Day at BrainWhim":"Start Here Today";
   var DAY=[
-    ["play","Play",n===10?"All ten puzzles solved":n+" of 10 puzzles solved","puzzles.html",(best?"🔥 "+best:"")+(n===10?" ✓":""),n===10],
+    ["play","Play",n===10?"All ten puzzles solved":(n||signedIn)?n+" of 10 puzzles solved":"10 fresh puzzles today","puzzles.html",(best?"🔥 "+best:"")+(n===10?" ✓":""),n===10],
     ["learn","Learn",readDone?"Today's fact: read":"Today's fascinating fact","reading.html",readDone?"\u2713":"",readDone],
     ["live","Live",gardenTxt,"habits.html",gardenDone?"\u2713":"",gardenDone],
     ["create","Create",writeDone?"Today's page: written":"Today's writing prompt","writing.html",writeDone?"\u2713":"",writeDone],
@@ -732,6 +736,7 @@ function seat(st){
     $("pClub").style.display=""; $("pbClub").style.display="";
   }
   $("pbAv").innerHTML=avHtml(signed?p:null,24)||"👤";
+  todayPanel();
   ladder(signed?p:null);
 }
 
