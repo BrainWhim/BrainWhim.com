@@ -140,8 +140,10 @@ s = s[:a] + """  <section class="panel" id="pNext">
     </ul>
   </section>
 """ + s[b:]
-R('<button type="button" data-open="pNew"><span class="ico">✦</span>New</button>', '<button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>')
-R('var SIDES={L:["pSeat","pWhim","pClub"], R:["pToday","pNew"]}', 'var SIDES={L:["pSeat","pWhim","pClub"], R:["pToday","pNext"]}')
+# Home has no Today/New tabs since the two-column Home (Nov 29); the pillar pages keep Today + their own Next
+R('  <button type="button" data-open="pWhim">', '  <button type="button" data-open="pToday"><span class="ico">☀</span>Today</button>\n  <button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>\n  <button type="button" data-open="pWhim">')
+R('var SIDES={L:["pSeat","pWhim","pClub"], R:[]}', 'var SIDES={L:["pSeat","pWhim","pClub"], R:["pToday","pNext"]}')
+R('  $("dayStrip").appendChild($("pToday"));\n', '')   # Home's Your Day strip; pillar pages keep Your Day in the right sidebar
 
 # ---- the script: rooms, try-now, families ----
 a = s.index('/* ---------- the rooms ---------- */'); b = s.index('/* ---------- today\'s puzzles (this device) ---------- */')
@@ -208,5 +210,6 @@ R('$("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,b
   '$("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };\ndocument.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest(\'a[href^="#r-"]\'); if(!a||a.classList.contains("orb")) return; e.preventDefault(); closeWin(); goRoom(a.getAttribute("href").slice(1)); });')
 for k,v in C.items(): s=s.replace("@@"+k+"@@",v)
 assert "@@" not in s, s[s.index("@@")-60:s.index("@@")+60]
-open(C["OUT"], "w", encoding="utf-8").write(s)
+import os
+open(os.environ.get("BWOUT") or C["OUT"], "w", encoding="utf-8").write(s)   # BWOUT: test builds
 print("ok", len(s))
