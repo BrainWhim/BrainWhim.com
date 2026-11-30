@@ -131,19 +131,12 @@ s = s[:a] + BODY + s[b:]
 R('<footer><nav class="pillars" aria-label="The four pillars"><a href="learn.html">Learn</a>',
   '<footer><nav class="pillars" aria-label="The four pillars"><a href="index.html">Home</a><a href="learn.html">Learn</a>')
 
-# ---- side panels: Learn's own Opening Next; no What's New here ----
+# ---- side panels (Nov 29): two columns like Home. Left = Your Seat, Tap for a Whim, Club;
+#      Your Day = the strip right after the page's intro; no What's New / Opening Next (the room windows show what's coming) ----
 a = s.index('  <section class="panel" id="pNew">'); b = s.index('  <section class="panel" id="pLadder">')
-s = s[:a] + """  <section class="panel" id="pNext">
-    @@NEXTH@@
-    <ul class="nextl">
-@@NEXTLI@@
-    </ul>
-  </section>
-""" + s[b:]
-# Home has no Today/New tabs since the two-column Home (Nov 29); the pillar pages keep Today + their own Next
-R('  <button type="button" data-open="pWhim">', '  <button type="button" data-open="pToday"><span class="ico">☀</span>Today</button>\n  <button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>\n  <button type="button" data-open="pWhim">')
-R('var SIDES={L:["pSeat","pWhim","pClub"], R:[]}', 'var SIDES={L:["pSeat","pWhim","pClub"], R:["pToday","pNext"]}')
-R('  $("dayStrip").appendChild($("pToday"));\n', '')   # Home's Your Day strip; pillar pages keep Your Day in the right sidebar
+s = s[:a] + s[b:]
+_i = s.index('      <section class="sec intro">'); _j = s.index('      </section>\n', _i) + len('      </section>\n')
+s = s[:_j] + '      <div class="daystrip" id="dayStrip"></div>\n' + s[_j:]
 
 # ---- the script: rooms, try-now, families ----
 a = s.index('/* ---------- the rooms ---------- */'); b = s.index('/* ---------- today\'s puzzles (this device) ---------- */')
