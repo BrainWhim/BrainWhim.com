@@ -174,6 +174,23 @@ header{height:64px;padding:0 10px}
 .ecl{filter:saturate(.7) brightness(.8)}
 .ec{max-width:min(300px,48vh)}
 @media (max-width:480px){.games{gap:5px}.games button{padding:5px 9px;font-size:11.5px}}
+
+/* Nov 30 (Judy): the header matches Home's bar (80 px desktop, 64 px phones; same logo, link size and spacing);
+   the game pills run in one row across the top on a computer; a game taller than the window shrinks to fit (computers only) */
+header{height:80px;padding:0 40px;background:rgba(6,12,28,.18);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);border-bottom:1px solid rgba(186,214,232,.16)}
+.brand{font-size:26px;font-weight:600}
+.brand img{width:56px;height:56px;margin-right:-4px}
+.brand .whim{font-size:1em}
+.hdr{gap:8px}
+.hdr button,.hdr a{font-size:15px;letter-spacing:0;margin-left:8px;opacity:1}
+.hdr a:hover{color:var(--whim)}
+.modes button.st{background:transparent;color:var(--muted);border-style:dashed}
+@media (max-width:900px){header{height:64px;padding:0 12px}.brand{font-size:22px}.brand img{width:44px;height:44px}}
+@media (min-width:901px){
+  .shell{padding-top:14px}
+  .games{flex-wrap:nowrap;gap:8px;width:max-content;max-width:calc(100vw - 40px);position:relative;left:50%;transform:translateX(-50%);margin-bottom:14px}
+  .games button{padding:7px 14px;font-size:13px;white-space:nowrap}
+}
 </style>
 <link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@144,700,100,0&display=swap">
@@ -195,7 +212,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <body>
 <header>
 <a class="brand" href="index.html" aria-label="BrainWhim"><img src="bw-emblem.png?v=1111a" alt=""><span class="brain">Brain</span><span class="whim">Whim</span></a>
-<div class="hdr"><button type="button" id="btnStats">Stats</button><a href="index.html">Home</a><a href="play.html">Play</a><a class="up" href="puzzles.html">Puzzles</a><a href="learn.html">Learn</a><a href="live.html">Live</a><a href="create.html">Create</a><a href="kids.html">Kids' Corner</a></div>
+<div class="hdr"><a href="index.html">Home</a><a href="play.html">Play</a><a class="up" href="puzzles.html">Puzzles</a><a href="learn.html">Learn</a><a href="live.html">Live</a><a href="create.html">Create</a><a href="kids.html">Kids' Corner</a></div>
 </header>
 <div class="toast" id="toast"></div>
 <main class="shell">
@@ -215,6 +232,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <div class="modes">
 <button class="on" id="mDaily" type="button">Daily</button>
 <button id="mPractice" type="button">Practice</button>
+<button id="btnStats" type="button" class="st">Stats</button>
 </div>
 <div class="board" id="board"></div>
 <div class="keys" id="keys"></div>
@@ -968,6 +986,23 @@ document.addEventListener("keydown",e=>{
 
 startDaily();
 /* quickplays.html#match opens Star Match, etc. (links from puzzles.html) */
+
+/* ---------- fit a tall game to a computer's window (Nov 30, Judy): only shrinks, never grows; phones scroll as before ---------- */
+(function(){
+  const card=document.querySelector(".playcard"); if(!card||!("zoom" in card.style)) return;
+  let raf=0;
+  function fit(){ raf=0;
+    if(innerWidth<=900||matchMedia("(hover:none)").matches){ card.style.zoom=""; return; }
+    card.style.zoom="";
+    const r=card.getBoundingClientRect(), top=r.top+scrollY, room=innerHeight-top-14;
+    const z=r.height>room?Math.max(.62,room/r.height):1;
+    card.style.zoom=z<1?z.toFixed(3):"";
+  }
+  const ask=()=>{ if(!raf) raf=requestAnimationFrame(fit); };
+  addEventListener("resize",ask);
+  new MutationObserver(ask).observe(card,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  ask();
+})();
 function openHash(){ const g=location.hash.slice(1), b=g&&document.querySelector('#gameNav [data-g="'+g+'"]'); if(b&&g!==room) b.click(); }
 openHash(); addEventListener("hashchange",openHash);
 
