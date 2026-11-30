@@ -92,22 +92,21 @@ header.top .bw-bell{width:36px;height:36px;padding:0!important;margin-left:18px!
 .tlist .done span{color:rgba(255,255,255,.7)}
 .tlist small{margin-left:auto;font-size:11px;color:var(--gold-b)}
 .tcount{margin:10px 0 0;text-align:center;font-size:12px;color:rgba(255,255,255,.7)}
-.dayl,.nextl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.dayl a,.nextl li{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;text-decoration:none;font-size:12.5px;line-height:1.35;color:#fff}
-.dayl a:hover{background:rgba(255,255,255,.07)}
+.dayl,.nextl,.news{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dayl a,.nextl li,.news a{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;text-decoration:none;font-size:12.5px;line-height:1.35;color:#fff}
+.dayl a:hover,.news a:hover{background:rgba(255,255,255,.07)}
 .dayl .pd,.nextl .pd,.news .pd{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.dayl span,.nextl span{display:flex;flex-direction:column;min-width:0}
-.dayl b,.nextl b{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:700}
-.dayl em,.nextl em{font-style:normal;color:rgba(255,255,255,.88)}
+.dayl span,.nextl span,.news span{display:flex;flex-direction:column;min-width:0}
+.dayl b,.nextl b,.news b{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:700}
+.dayl em,.nextl em,.news em{font-style:normal;color:rgba(255,255,255,.88)}
 .dayl small{margin-left:auto;font-size:11px;color:var(--gold-b);white-space:nowrap}
 .dayl .soon em{color:rgba(255,255,255,.6)}
 .dayl .ok small{color:#a8e3a3}
-.news .pd{display:inline-block;margin-right:6px;vertical-align:1px}
 .c-play{--c:#f5b13d}.c-learn{--c:#8cc6ff}.c-live{--c:#86e0b4}.c-create{--c:#e3a6ff}.c-kids{--c:#d8c4ff}
-.news{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.news li{font-size:12px;line-height:1.45;color:rgba(255,255,255,.82);padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
-.news li b{display:block;color:#fff;font-size:12.5px}
-.news li a{color:var(--gold-b);text-decoration:none;font-weight:700}
+.news li a .go{margin-left:auto;font-size:11px;color:var(--gold-b);white-space:nowrap}
+.club-on{margin:2px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.85)}
+.club-on a{color:var(--gold-b);font-weight:700;text-decoration:none}
+.club-on a:hover{text-decoration:underline}
 
 /* ---------- hero: the BrainWhim system ---------- */
 .hero{position:relative;height:calc(100dvh - var(--hdr-h) - 64px);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
@@ -453,9 +452,11 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     <ul class="dayl" id="dayList"></ul>
   </section>
   <section class="panel" id="pClub">
-    <h3 class="gold">✨ Club Membership</h3>
-    <p class="center">One membership for all of BrainWhim: every game table and puzzle perk in Play, and the Club rooms in Learn, Live and Create as each one opens.</p>
-    <a class="btn gold" href="member.html">Join the Club</a>
+    <div id="clubPitch"><h3 class="gold">✨ Club Membership</h3>
+    <p class="center">Every table, every room, one membership.</p>
+    <a class="btn gold" href="member.html">Join the Club</a></div>
+    <div id="clubOn" hidden><h3 class="gold">✨ Club Member</h3>
+    <p class="club-on">Active · <a href="member.html">Manage Membership</a></p></div>
   </section>
   <section class="panel" id="pMail">
     <h3>Mailbox</h3>
@@ -484,7 +485,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
   <button type="button" data-open="pToday"><span class="ico">☀</span>Today</button>
   <button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>
   <button type="button" data-open="pClub"><span class="ico">✨</span>Club</button>
-  <button type="button" data-open="pMail"><span class="ico">✉</span>Mailbox</button>
+  <button type="button" data-open="pMail" id="pbMail"><span class="ico">✉</span>Mailbox</button>
 </nav>
 
 <script>
@@ -735,6 +736,8 @@ function seat(st){
     $("seatOut").onclick=function(){ if(window.BW) BW.signOut(); };
     $("seatAv").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
     $("mailLine").textContent="Invites from friends land here.";
+    $("pMail").style.display=""; $("pbMail").style.display="";
+    var cm=!!st.member; $("clubPitch").hidden=cm; $("clubOn").hidden=!cm;
   } else {
     var left=window.BW&&BW.guestMatchesLeft?BW.guestMatchesLeft():10;
     $("seatName").textContent="Playing as a Visitor";
@@ -744,6 +747,8 @@ function seat(st){
     $("seatIn").onclick=function(){ closeWin(); if(window.BW) BW.openAuth(); };
     $("seatAv").onclick=null;
     $("mailLine").textContent="Sign in to see invites from friends.";
+    $("pMail").style.display="none"; $("pbMail").style.display="none";
+    $("clubPitch").hidden=false; $("clubOn").hidden=true;
   }
   $("pbAv").innerHTML=avHtml(signed?p:null,24)||"👤";
   ladder(signed?p:null);

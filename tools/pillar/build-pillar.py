@@ -141,8 +141,7 @@ s = s[:a] + """  <section class="panel" id="pNext">
   </section>
 """ + s[b:]
 R('<button type="button" data-open="pNew"><span class="ico">✦</span>New</button>', '<button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>')
-R('var SIDES={L:["pSeat","pToday","pClub"], R:["pNew","pNext","pMail"]}', 'var SIDES={L:["pSeat","pToday","pClub"], R:["pNext","pMail","pLadder"]}')
-R(' if(id==="pNew") $("winBody").appendChild($("pNext"));', '')
+R('var SIDES={L:["pSeat","pToday","pClub"], R:["pNew","pMail"]}', 'var SIDES={L:["pSeat","pToday","pClub"], R:["pNext","pMail","pLadder"]}')
 
 # ---- the script: rooms, try-now, families ----
 a = s.index('/* ---------- the rooms ---------- */'); b = s.index('/* ---------- today\'s puzzles (this device) ---------- */')
