@@ -130,6 +130,9 @@ BODY = r"""    <div class="rooms" id="rooms">
 s = s[:a] + BODY + s[b:]
 R('<footer><nav class="pillars" aria-label="The four pillars"><a href="learn.html">Learn</a>',
   '<footer><nav class="pillars" aria-label="The four pillars"><a href="index.html">Home</a><a href="learn.html">Learn</a>')
+# the footer leaves out the page's own link, as Home's does (Judy, Nov 30)
+_fn = re.search(r'<footer><nav class="pillars"[^>]*>.*?</nav>', s).group(0)
+s = s.replace(_fn, re.sub(r'<a href="%s">[^<]*</a>' % re.escape(C["OUT"]), '', _fn))
 
 # ---- side panels (Nov 29): two columns like Home. Left = Your Seat, Tap for a Whim, Club;
 #      Your Day = the strip right after the page's intro; no What's New / Opening Next (the room windows show what's coming) ----
