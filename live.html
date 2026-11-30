@@ -104,9 +104,24 @@ header.top .bw-bell{width:36px;height:36px;padding:0!important;margin-left:18px!
 .dayl .ok small{color:#a8e3a3}
 .c-play{--c:#f5b13d}.c-learn{--c:#8cc6ff}.c-live{--c:#86e0b4}.c-create{--c:#e3a6ff}.c-kids{--c:#d8c4ff}
 .news li a .go{margin-left:auto;font-size:11px;color:var(--gold-b);white-space:nowrap}
-.club-on{margin:2px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.85)}
-.club-on a{color:var(--gold-b);font-weight:700;text-decoration:none}
-.club-on a:hover{text-decoration:underline}
+.seat-club a{display:block;margin-top:2px;font-size:11.5px;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:2px;font-weight:600;letter-spacing:0}
+.seat-club a:hover{color:var(--gold-b)}
+.whim-q{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;margin:0;padding:0;border:0;background:none;cursor:pointer;font:italic 500 13.5px/1.5 Montserrat,sans-serif;color:#fff;text-align:center;transition:opacity .22s}
+.whim-q.fade{opacity:0}
+.whim-q:focus-visible{outline:2px solid var(--gold-b);outline-offset:4px;border-radius:8px}
+#pWhim{cursor:pointer}
+.side{gap:14px;padding-top:24px;padding-bottom:24px}
+.side .panel{padding:16px}
+.side .panel h3{margin-bottom:10px}
+.side .btn{padding:9px 12px}
+@media (max-height:820px){
+  .side{gap:12px;padding-top:16px;padding-bottom:16px}
+  .side .panel{padding:14px}
+  .side .panel h3{margin-bottom:8px}
+  .side .seat-rank{margin-bottom:6px}
+  .side .seat-av{margin-bottom:4px}
+  .whim-q{min-height:58px}
+}
 
 /* ---------- hero: the BrainWhim system ---------- */
 .hero{position:relative;height:calc(100dvh - var(--hdr-h) - 64px);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
@@ -453,16 +468,13 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     <ul class="dayl" id="dayList"></ul>
   </section>
   <section class="panel" id="pClub">
-    <div id="clubPitch"><h3 class="gold">✨ Club Membership</h3>
-    <p class="center">Every table, every room, one membership.</p>
-    <a class="btn gold" href="member.html">Join the Club</a></div>
-    <div id="clubOn" hidden><h3 class="gold">✨ Club Member</h3>
-    <p class="club-on">Active · <a href="member.html">Manage Membership</a></p></div>
+    <h3 class="gold">✨ Club Membership</h3>
+    <p class="center">One membership, every room.</p>
+    <a class="btn gold" href="member.html">Join the Club</a>
   </section>
-  <section class="panel" id="pMail">
-    <h3>Mailbox</h3>
-    <p class="center" id="mailLine">Sign in to see invites from friends.</p>
-    <button class="btn" type="button" id="mailOpen">Open Mailbox</button>
+  <section class="panel" id="pWhim">
+    <h3 class="gold">Tap for a Whim</h3>
+    <button class="whim-q" type="button" id="whimQ" aria-live="polite"></button>
   </section>
   <section class="panel" id="pNext">
     <h3>Opening Next in Live</h3>
@@ -485,8 +497,8 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
   <button type="button" data-open="pSeat"><span class="ico" id="pbAv">👤</span>Seat</button>
   <button type="button" data-open="pToday"><span class="ico">☀</span>Today</button>
   <button type="button" data-open="pNext"><span class="ico">✦</span>Next</button>
-  <button type="button" data-open="pClub"><span class="ico">✨</span>Club</button>
-  <button type="button" data-open="pMail" id="pbMail"><span class="ico">✉</span>Mailbox</button>
+  <button type="button" data-open="pWhim"><span class="ico">☄</span>Whim</button>
+  <button type="button" data-open="pClub" id="pbClub"><span class="ico">✨</span>Club</button>
 </nav>
 
 <script>
@@ -677,7 +689,7 @@ function hideTip(){ tipEl=null; $("tip").classList.remove("on"); }
 function placeTip(){ var r=tipEl.getBoundingClientRect(), s=$("stage").getBoundingClientRect(), t=$("tip"); t.style.left=(r.left+r.width/2-s.left)+"px"; t.style.top=(r.top-s.top)+"px"; }
 
 /* ---------- panels: sidebars on desktop, bottom sheets on phones ---------- */
-var SIDES={L:["pSeat","pToday","pClub"], R:["pNext","pMail","pLadder"]}, ALL=SIDES.L.concat(SIDES.R);
+var SIDES={L:["pSeat","pWhim","pClub"], R:["pToday","pNext"]}, ALL=SIDES.L.concat(SIDES.R);
 function place(){
   var store=$("panelStore"); closeWin();
   ALL.forEach(function(id){ store.appendChild($(id)); });
@@ -712,7 +724,14 @@ $("menuBtn").onclick=function(){ var m=$("phoneMenu"), on=!m.classList.contains(
   m.addEventListener("touchend",function(e){ if(y0!==null&&e.changedTouches[0].clientY-y0<-30) shut(); y0=null; },{passive:true});
 })();
 [].forEach.call(document.querySelectorAll("[data-jump]"),function(a){ a.onclick=function(e){ e.preventDefault(); $("phoneMenu").classList.remove("on"); $("lane").scrollTo({top:$(a.dataset.jump).offsetTop+$("rooms").offsetTop-8,behavior:"smooth"}); }; });
-$("mailOpen").onclick=function(){ closeWin(); var b=document.getElementById("bellBtn"); if(b) setTimeout(function(){ b.click(); },0); else location.href="lobby.html"; };  /* after this click finishes: the mailbox closes on any outside click (Nov 20) */
+/* the whim generator (back from the old Home, Nov 29) */
+var WHIMS=["Build something light enough to finish and strong enough to keep.","Catch the idea before it gets polite.","Some days need a system. Some days need a spark.","Your imagination called. It wants one small real step today.","Error 404: Overthinking not found. Proceed with curiosity.","A balanced life is part calculation, part daydream, part showing up.","Turn the raw thought into a tool someone can actually use.","Play is not the opposite of progress. Sometimes it is the path."];
+var whimI=Math.floor(Math.random()*WHIMS.length);
+$("whimQ").textContent=WHIMS[whimI];
+function nextWhim(){ var q=$("whimQ"), n=whimI; while(n===whimI) n=Math.floor(Math.random()*WHIMS.length); whimI=n;
+  if(RM.matches){ q.textContent=WHIMS[n]; return; }
+  q.classList.add("fade"); setTimeout(function(){ q.textContent=WHIMS[n]; q.classList.remove("fade"); },220); }
+$("pWhim").addEventListener("click",function(e){ if(e.target.closest&&e.target.closest(".x")) return; nextWhim(); });
 
 /* ---------- seat and ladder ---------- */
 function avHtml(p,size){ return window.BWAvatar?BWAvatar.html(p,{size:size}):""; }
@@ -723,33 +742,29 @@ function ladder(prof){
 }
 function seat(st){
   var signed=st&&st.user, p=(st&&st.profile)||{};
-  $("seatAv").innerHTML=avHtml(signed?p:null,84);
+  $("seatAv").innerHTML=avHtml(signed?p:null,72);
   if(signed){
     var name=p.username||p.display_name||"friend", pts=Number(p.skill_points)||0, rk=window.BWAvatar?BWAvatar.rank(pts):null;
     $("seatName").textContent="Welcome back, "+name;
     var srk=$("seatRank"); srk.textContent=(rk?rk.name+" · ":"")+pts+" points";
     /* Club Members get their own line, no stray dot (Judy, Nov 24) */
-    if(st.member){ var scm=document.createElement("span"); scm.textContent="Club Member"; scm.style.cssText="display:block;margin-top:3px;color:#F2BE45;font-weight:700"; srk.appendChild(scm); }
+    if(st.member){ var scm=document.createElement("span"); scm.className="seat-club"; scm.innerHTML='Club Member<a href="member.html">Manage Membership</a>'; scm.style.cssText="display:block;margin-top:3px;color:#F2BE45;font-weight:700"; srk.appendChild(scm); }
     if(rk&&rk.next){ $("seatBar").hidden=false; $("seatFill").style.width=Math.max(4,Math.round((pts-rk.min)/(rk.next-rk.min)*100))+"%"; $("seatNext").textContent=(rk.next-pts)+" more to "+rk.nextName; }
     else { $("seatBar").hidden=true; $("seatNext").textContent=rk?"The top of the ladder":""; }
     $("seatActs").innerHTML='<a class="btn" href="lobby.html">Go to the Lobby</a><div class="btns"><button class="btn" type="button" id="seatAvBtn">Avatar</button><button class="btn" type="button" id="seatOut">Sign Out</button></div>';
     $("seatAvBtn").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
     $("seatOut").onclick=function(){ if(window.BW) BW.signOut(); };
     $("seatAv").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
-    $("mailLine").textContent="Invites from friends land here.";
-    $("pMail").style.display=""; $("pbMail").style.display="";
-    var cm=!!st.member; $("clubPitch").hidden=cm; $("clubOn").hidden=!cm;
+    var cm=!!st.member; $("pClub").style.display=cm?"none":""; $("pbClub").style.display=cm?"none":"";
   } else {
     var left=window.BW&&BW.guestMatchesLeft?BW.guestMatchesLeft():10;
     $("seatName").textContent="Playing as a Visitor";
     $("seatRank").textContent=left+" of 10 free games left";
     $("seatBar").hidden=true; $("seatNext").textContent="";
-    $("seatActs").innerHTML='<p class="center" style="font-size:12px">Become a House Guest with a free account: your points and streaks are saved, you can play online, and there&rsquo;s no limit.</p><button class="btn" type="button" id="seatIn">Sign In or Create Account</button>';
+    $("seatActs").innerHTML='<p class="center" style="font-size:12px">A free account saves your points and streaks, with no game limit.</p><button class="btn" type="button" id="seatIn">Sign In or Create Account</button>';
     $("seatIn").onclick=function(){ closeWin(); if(window.BW) BW.openAuth(); };
     $("seatAv").onclick=null;
-    $("mailLine").textContent="Sign in to see invites from friends.";
-    $("pMail").style.display="none"; $("pbMail").style.display="none";
-    $("clubPitch").hidden=false; $("clubOn").hidden=true;
+    $("pClub").style.display=""; $("pbClub").style.display="";
   }
   $("pbAv").innerHTML=avHtml(signed?p:null,24)||"👤";
   ladder(signed?p:null);
