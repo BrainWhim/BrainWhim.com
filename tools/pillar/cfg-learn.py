@@ -26,7 +26,7 @@ def li(n,e): return '      <li class="c-learn"><i class="pd"></i><span><b>%s</b>
 C = dict(META="Learn at BrainWhim: short lessons that stick. The Reading Room is open, with a fascinating fact a day. The Card Catalog, a Cabinet of Curiosities and the Atlas Room are on the way, with learning games for kids ready now.", OUT="learn.html", TITLE="Learn · The Library Wing · BrainWhim", PLANET='url("planet-learn-word.jpg")',
   GLOW="0 0 36px rgba(120,190,255,.45),0 0 100px rgba(80,140,255,.22)", KC="color:#a9d2ff",
   KICK="The Library Wing · Now Open: The Reading Room", H1="<h1>Learn</h1>",
-  INTRO="Short lessons that stick. The first room in this wing of the house is open: the Reading Room, with a fascinating fact a day. Three more are being furnished: flashcards that come back when you need them, small working models you can poke, and maps that tell stories. Each opens on its own, and a letter from the studio will say when.",
+  INTRO="Short lessons that stick. The Reading Room brings a fascinating fact a day, and the Book Club has a book for every shelf. Still being furnished: flashcards that come back just when you need them, small working models you can poke, and maps that tell stories. A letter from the studio will say when each one opens.",
   TRYLINE="Alongside the Reading Room, these daily puzzle rooms work the same muscles: words, numbers, maps and the night sky.",
   FAMH2="Learning in the Kids' Corner",
   FAMLINE="Ready now for young learners: no ads, no chat, nothing sent anywhere. Open one here, or on your child's own tablet with the QR code.",

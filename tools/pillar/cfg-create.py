@@ -23,7 +23,7 @@ def li(n,e): return '      <li class="c-create"><i class="pd"></i><span><b>%s</b
 C = dict(META="Create at BrainWhim: aids for writers, makers and designers. The Writing Desk is open: hone your writing skills, a page a day. The Mood Board, the Brainstorm Table and the Type Case are on the way, with making games for kids ready now.", OUT="create.html", TITLE="Create · The Studio · BrainWhim", PLANET='url("planet-create-word.jpg")',
   GLOW="0 0 36px rgba(220,150,255,.45),0 0 100px rgba(160,90,255,.22)", KC="color:#e2b8ff",
   KICK="The Studio · Now Open: The Writing Desk", H1="<h1>Create</h1>",
-  INTRO="Aids for writers, makers and designers. The first room in this wing of the house is open: the Writing Desk, where you hone your writing skills a page a day. Three more are being furnished: a mood board for colors and layouts, a table of idea cards to shuffle and pin, and a case of real type for pairing fonts. Each opens on its own, and a letter from the studio will say when.",
+  INTRO="Aids for writers, makers and designers. At the Writing Desk, you hone your writing skills a page a day. Still being furnished: a mood board for colors and layouts, a table of idea cards to shuffle and pin, and a case of real type for pairing fonts. A letter from the studio will say when each one opens.",
   TRYLINE="Alongside the Writing Desk, these daily puzzle rooms stretch the same muscles: words, patterns, and watching a plan come together.",
   FAMH2="Making Things in the Kids' Corner",
   FAMLINE="Ready now for young makers: fashion, slime, paint and stickers. No ads, no chat, nothing sent anywhere. Open one here, or on your child's own tablet with the QR code.",

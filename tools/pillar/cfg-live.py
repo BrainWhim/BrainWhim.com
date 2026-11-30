@@ -23,7 +23,7 @@ def li(n,e): return '      <li class="c-live"><i class="pd"></i><span><b>%s</b><
 C = dict(META="Live at BrainWhim: habits that grow. The Habit Garden is open: every habit you keep is a plant you water. The Daybook, the Morning Bell and the Pantry are on the way, with chore charts and bedtime helpers for kids ready now.", OUT="live.html", TITLE="Live · The Household · BrainWhim", PLANET='url("planet-live-word.jpg")',
   GLOW="0 0 36px rgba(120,220,170,.45),0 0 100px rgba(60,200,140,.22)", KC="color:#9fe3c0",
   KICK="The Household · Now Open: The Habit Garden", H1="<h1>Live</h1>",
-  INTRO="Habits that grow. The first room in this wing of the house is open: the Habit Garden, where every habit you keep is a plant you water, and nothing ever wilts. Three more are being furnished: a daybook for plans and one line a day, a bell that walks you through your routines, and a pantry that writes your grocery list. Each opens on its own, and a letter from the studio will say when.",
+  INTRO="Habits that grow. In the Habit Garden, every habit you keep is a plant you water, and nothing ever wilts. Still being furnished: a daybook for plans and one line a day, a bell that walks you through your routines, and a pantry that writes your grocery list. A letter from the studio will say when each one opens.",
   TRYLINE="A puzzle a day is a good habit to plant in your garden. Keep a streak in any of these rooms.",
   FAMH2="Everyday Helpers in the Kids' Corner",
   FAMLINE="Ready now for families: chores, countdowns, brushing and bedtime. No ads, no chat, nothing sent anywhere. Open one here, or on your child's own tablet with the QR code.",

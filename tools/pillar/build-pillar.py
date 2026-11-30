@@ -24,7 +24,7 @@ CSS = r"""
 .orb.ph .lbl{width:auto;height:auto;padding:3px 10px;margin:0;overflow:visible;clip:auto;clip-path:none;border:1px solid rgba(255,255,255,.22);background:rgba(6,12,28,.62)}
 .orb.ph .soonb{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);padding:2px 7px;border-radius:10px;background:rgba(15,23,42,.8);border:1px solid rgba(229,193,88,.6);
   font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-b);white-space:nowrap;pointer-events:none;z-index:3}
-.intro{max-width:760px;margin:0 0 26px}
+.intro{margin:0 0 26px}
 .intro h1{margin:0 0 6px;font-size:30px;font-weight:700}
 .intro p{margin:0;font-size:14px;line-height:1.6;color:rgba(255,255,255,.78)}
 .wing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
