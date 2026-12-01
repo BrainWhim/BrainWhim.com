@@ -272,9 +272,9 @@ footer a{color:rgba(255,255,255,.75);margin:0 8px}
   .phone-menu a:hover{background:rgba(255,255,255,.08)}
   .phone-menu hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:6px 4px}
   .side{display:none}
-  .hero{height:auto;min-height:0;padding:30px 0 0}
-  .stage{flex:none;height:var(--ph,420px)}
-  .cue{display:none}
+  .hero{height:calc(100svh - var(--hdr-h) - var(--bar-h) - 14px - env(safe-area-inset-bottom));min-height:440px;padding:0}
+  .stage{flex:1 1 0;height:auto}
+  .cue{bottom:2px}
   .daystrip{margin:10px 0 26px}
   .daystrip .dayl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .daystrip .dayl a{padding:6px 6px}
@@ -600,6 +600,11 @@ window.addEventListener("pageshow",todayPanel);
 [].forEach.call(document.querySelectorAll(".arrow"),function(b){ b.onclick=function(){ var r=$(b.dataset.row); r.scrollBy({left:+b.dataset.dir*r.clientWidth*.8,behavior:"smooth"}); }; });
 $("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };
 document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href^="#r-"]'); if(!a||a.classList.contains("orb")) return; e.preventDefault(); closeWin(); goRoom(a.getAttribute("href").slice(1)); });
+/* phones (Nov 30): the orbs fill the first screen; the cue stops at Your Day; Your Day comes before a wing's intro */
+$("cue").addEventListener("click",function(){ if(!PHONE.matches) return; var L=$("lane"), d=$("dayStrip"); L.scrollTo({top:d.getBoundingClientRect().top-L.getBoundingClientRect().top+L.scrollTop-12,behavior:"smooth"}); });
+function dayOrder(){ var d=$("dayStrip"), i=document.querySelector(".sec.intro"); if(!d||!i) return;
+  if(PHONE.matches){ if(d.nextElementSibling!==i) i.parentNode.insertBefore(d,i); } else if(i.nextElementSibling!==d) i.parentNode.insertBefore(d,i.nextSibling); }
+dayOrder(); PHONE.addEventListener("change",dayOrder);
 
 /* ---------- the BrainWhim system ---------- */
 /* The core in the middle; four tilted rings, one pillar each, its orb leading and two rooms trailing.
@@ -612,7 +617,7 @@ var CATS=ROOMS.filter(function(r){ return r.orb!==false; }).map(function(r,i){ r
   moons:(r.moon?[r.moon]:[]).concat(r.try.map(pz).filter(Boolean).map(function(p){ return [p.name,p.img,p.page,"Open now · today's puzzle"]; })).slice(0,2)}; });
 function goRoom(id){ var el=$(id); if(!el) return; $("lane").scrollTo({top:el.getBoundingClientRect().top-$("lane").getBoundingClientRect().top+$("lane").scrollTop-16,behavior:"smooth"}); el.classList.add("lit"); setTimeout(function(){ el.classList.remove("lit"); },1600); }
 var G_DESK ={bw:900,bh:630,core:168,r:[150,228,306,384],k:.66,tilt:-14,orb:90,moon:74,back:.72,font:11.5, kid:{x:-346,y:-262,size:92}};
-var G_PHONE={bw:460,bh:336,core:72, r:[76,114,152,190],  k:.66,tilt:-14,orb:58,moon:44,back:.74,font:9,    kid:{x:-162,y:-120,size:62}};
+var G_PHONE={bw:460,bh:460,core:72, r:[76,114,152,190],  k:.9,tilt:-14,orb:58,moon:44,back:.74,font:9,    kid:{x:-164,y:-186,size:62}};
 var G, items=[], hold=0, LAP=60000;
 
 function build(){
@@ -667,7 +672,7 @@ function build(){
 }
 function fit(){
   var st=$("stage"), w=st.clientWidth, h=st.clientHeight;
-  if(PHONE.matches){ var s=Math.min((w-4)/G.bw,w>600?1.7:1.1); st.style.setProperty("--ph",Math.round(G.bh*s)+"px"); $("sys").style.setProperty("--sc",s); return; }
+  if(PHONE.matches){ var s=Math.min((w-4)/G.bw,(h-30)/G.bh,w>600?1.7:1.1); $("sys").style.setProperty("--sc",s); return; }
   $("sys").style.setProperty("--sc",Math.min(w/G.bw,h/G.bh,1.25));
 }
 var spin=0, last=performance.now();

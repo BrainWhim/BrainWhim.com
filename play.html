@@ -255,9 +255,9 @@ footer a{color:rgba(255,255,255,.75);margin:0 8px}
   .phone-menu a{display:block;padding:10px 12px;border-radius:6px;text-decoration:none;font-weight:700;font-size:14px}
   .phone-menu a:hover{background:rgba(255,255,255,.08)}
   .side{display:none}
-  .hero{height:auto;min-height:0;padding:6px 0 0}
-  .stage{flex:none;height:var(--ph,420px)}
-  .cue{display:none}
+  .hero{height:calc(100svh - var(--hdr-h) - var(--bar-h) - 14px - env(safe-area-inset-bottom));min-height:440px;padding:0}
+  .stage{flex:1 1 0;height:auto}
+  .cue{bottom:2px}
   .rooms{padding:4px 16px calc(var(--bar-h) + 40px)}
   .sec-h h2{font-size:20px}
   .arrow{display:none}
@@ -535,6 +535,11 @@ function row(id,list){
 row("rowBoard",BOARD); row("rowCards",CARDS);
 [].forEach.call(document.querySelectorAll(".arrow"),function(b){ b.onclick=function(){ var r=$(b.dataset.row); r.scrollBy({left:+b.dataset.dir*r.clientWidth*.8,behavior:"smooth"}); }; });
 $("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };
+/* phones (Nov 30): the orbs fill the first screen; the cue stops at Your Day; Your Day comes before a wing's intro */
+$("cue").addEventListener("click",function(){ if(!PHONE.matches) return; var L=$("lane"), d=$("dayStrip"); L.scrollTo({top:d.getBoundingClientRect().top-L.getBoundingClientRect().top+L.scrollTop-12,behavior:"smooth"}); });
+function dayOrder(){ var d=$("dayStrip"), i=document.querySelector(".sec.intro"); if(!d||!i) return;
+  if(PHONE.matches){ if(d.nextElementSibling!==i) i.parentNode.insertBefore(d,i); } else if(i.nextElementSibling!==d) i.parentNode.insertBefore(d,i.nextSibling); }
+dayOrder(); PHONE.addEventListener("change",dayOrder);
 
 /* ---------- the orbit system ---------- */
 /* The Play planet in the middle and four tilted rings round it, like a solar system seen at an angle.
@@ -557,7 +562,7 @@ var CATS=[
 var G_DESK ={bw:860,bh:630,core:168,r:[168,264,360],k:.66,tilt:-14,orb:90,moon:74,back:.72,font:14, kid:{x:-346,y:-262,size:92}};
 /* phones (Oct 30): the same tilt and roundness as desktop, a smaller planet (Judy: it looked too big and breathed into the inner ring),
    and their own places on the rings (`atP`), checked for every pair of pieces through a full turn at 360-430px: never closer than about 13px */
-var G_PHONE={bw:444,bh:336,core:72, r:[84,130,176],  k:.66,tilt:-14,orb:58,moon:44,back:.74,font:10.5, kid:{x:-160,y:-120,size:62}};
+var G_PHONE={bw:444,bh:444,core:72, r:[84,130,176],  k:.9,tilt:-14,orb:58,moon:44,back:.74,font:10.5, kid:{x:-160,y:-178,size:62}};
 var G, items=[], hold=0, LAP=60000;
 
 function build(){
@@ -620,7 +625,7 @@ function build(){
 }
 function fit(){
   var st=$("stage"), w=st.clientWidth, h=st.clientHeight;
-  if(PHONE.matches){ var s=Math.min((w-4)/G.bw,1.1); st.style.setProperty("--ph",Math.round(G.bh*s)+"px"); $("sys").style.setProperty("--sc",s); return; }
+  if(PHONE.matches){ var s=Math.min((w-4)/G.bw,(h-30)/G.bh,1.1); $("sys").style.setProperty("--sc",s); return; }
   $("sys").style.setProperty("--sc",Math.min(w/G.bw,h/G.bh,1.25));
 }
 var spin=0, last=performance.now();
