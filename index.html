@@ -314,6 +314,7 @@ footer a{color:rgba(255,255,255,.75);margin:0 8px}
 @keyframes skyGlow{0%,100%{opacity:.9}50%{opacity:1;filter:brightness(1.08)}}
 @media (max-width:900px){ .skyw{top:14px;right:12px;width:min(46vw,230px)} }
 @media (max-width:900px) and (max-height:540px){ .skyw{top:10px;width:170px} }
+.skyw.bykids{transform:translateY(-58%)}
 @media (prefers-reduced-motion:reduce){ .skyw.bwsky-done svg{animation:none} }
 @media (prefers-reduced-motion:reduce){ .cue span,.core,.core::before,.kmoon .sp,.korb .body,.korb .sp{animation:none} }
 
@@ -591,7 +592,14 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden) to
 window.addEventListener("pageshow",todayPanel);
 
 [].forEach.call(document.querySelectorAll(".arrow"),function(b){ b.onclick=function(){ var r=$(b.dataset.row); r.scrollBy({left:+b.dataset.dir*r.clientWidth*.8,behavior:"smooth"}); }; });
-var SKYWORD="wonder"; document.addEventListener("DOMContentLoaded",function(){ if(window.BWSky) BWSky.write($("skyw"),SKYWORD); });
+var SKYWORD="wonder"; /* phones: the word sits level with the Kids' Corner planet, centered in the sky to its right (Judy, Dec 2) */
+function skyPlace(){ var w=$("skyw"), k=document.querySelector('#hero a[href="kids.html"]'), hr=$("hero").getBoundingClientRect();
+  if(innerWidth>900||!k){ w.style.left=w.style.top=w.style.width=w.style.right=""; w.classList.remove("bykids"); return; }
+  var kr=k.getBoundingClientRect(), room=hr.right-kr.right-12, ww=Math.min(230,Math.max(140,room-24));
+  w.classList.add("bykids"); w.style.width=ww+"px"; w.style.right="auto";
+  w.style.left=(kr.right-hr.left+Math.max(8,(room-ww)/2))+"px"; w.style.top=(kr.top-hr.top+kr.height/2)+"px"; }
+document.addEventListener("DOMContentLoaded",function(){ skyPlace(); if(window.BWSky) BWSky.write($("skyw"),SKYWORD); });
+window.addEventListener("resize",function(){ clearTimeout(skyPlace.t); skyPlace.t=setTimeout(skyPlace,150); });
 $("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };
 /* phones (Nov 30): the orbs fill the first screen; the cue stops at Your Day; Your Day comes before a wing's intro */
 $("cue").addEventListener("click",function(){ if(!PHONE.matches) return; var L=$("lane"), d=$("dayStrip"); L.scrollTo({top:d.getBoundingClientRect().top-L.getBoundingClientRect().top+L.scrollTop-12,behavior:"smooth"}); });
@@ -831,6 +839,6 @@ window.addEventListener("bw-avatar",function(){ if(window.BW&&BW.user&&BW.user()
 <script src="play-rooms.js?v=1120a"></script>
 <script src="bw-avatars.js?v=1120a"></script>
 <script src="bw-social.js?v=1124c" defer></script>
-<script src="bw-skywrite.js?v=1202a"></script>
+<script src="bw-skywrite.js?v=1202b"></script>
 </body>
 </html>

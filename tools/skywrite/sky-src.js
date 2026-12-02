@@ -1,7 +1,9 @@
 /* bw-skywrite.js: a little comet writes one word across the hero sky (Judy, Dec 2).
    BWSky.write(host, word): host is an empty positioned box; the word fills its width.
+   The letters are the real Pacifico word (the font the page already loads), uncovered in
+   writing order by a mask that follows each word's centerline; the comet rides that line.
    Writes once per visit (sessionStorage "bwSky:<word>"), then the word stays softly glowing.
-   Reduced motion: the word is simply there. Paths: Pacifico centerlines (tools: _to_delete/comet-1202). */
+   Reduced motion: the word is simply there. Paths: tools/skywrite (Pacifico centerlines). */
 (function(){
 var P=__PATHS__;
 var NS="http://www.w3.org/2000/svg";
@@ -9,7 +11,19 @@ function el(t,a,p){ var e=document.createElementNS(NS,t); for(var k in a) e.setA
 function write(host,word){
   var o=P[word]; if(!host||!o) return;
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var seen=false; try{ seen=sessionStorage.getItem("bwSky:"+word)==="1"; sessionStorage.setItem("bwSky:"+word,"1"); }catch(e){}
+  var seen=false; try{ seen=sessionStorage.getItem("bwSky:"+word)==="1"; }catch(e){}
+  var fontP=(document.fonts&&document.fonts.load)?document.fonts.load('160px "Pacifico"',word):Promise.resolve();
+  var started=false;
+  function go(){
+    if(started) return; started=true;
+    /* is Pacifico really here? (fonts.check says yes when no @font-face loaded at all) */
+    var hasFont=false; try{ var cx=document.createElement("canvas").getContext("2d"); cx.font='80px "Pacifico", monospace'; var a=cx.measureText(word).width; cx.font="80px monospace"; hasFont=Math.abs(a-cx.measureText(word).width)>2; }catch(e){}
+    try{ sessionStorage.setItem("bwSky:"+word,"1"); }catch(e){}
+    build(host,word,o,RM||seen,hasFont);
+  }
+  fontP.then(go,go); setTimeout(go,2500);   /* never wait forever for the font */
+}
+function build(host,word,o,still,hasFont){
   var id="bwsk"+Math.random().toString(36).slice(2,7);
   host.innerHTML=""; host.setAttribute("aria-label",word); host.setAttribute("role","img");
   var svg=el("svg",{viewBox:"-20 -20 "+(o.w+40)+" "+(o.h+40),width:"100%",preserveAspectRatio:"xMidYMid meet","aria-hidden":"true"},host);
@@ -19,22 +33,33 @@ function write(host,word){
   el("stop",{offset:"0","stop-color":"#fff1c4"},lg); el("stop",{offset:".55","stop-color":"#f6cd62"},lg); el("stop",{offset:"1","stop-color":"#e7a93a"},lg);
   var rg=el("radialGradient",{id:id+"h"},df);
   el("stop",{offset:"0","stop-color":"#fff"},rg); el("stop",{offset:".35","stop-color":"#fff4cf"},rg); el("stop",{offset:".7","stop-color":"#f2be45","stop-opacity":".55"},rg); el("stop",{offset:"1","stop-color":"#f2be45","stop-opacity":"0"},rg);
-  var gw=el("g",{"class":"bwsky-word"},svg);
-  var glow=el("path",{d:o.d,fill:"none",stroke:"#f2be45","stroke-width":"20","stroke-linecap":"round","stroke-linejoin":"round",opacity:".09"},gw);
-  var segs=o.d.split("M").filter(function(s){return s.trim();}).map(function(s){
-    var q=el("path",{d:"M"+s,fill:"none",stroke:"url(#"+id+"g)","stroke-width":"11","stroke-linecap":"round","stroke-linejoin":"round"},gw);
-    if(q.getTotalLength()<4) q.setAttribute("stroke-width","15"); /* i-dots */
-    return q; });
+  var parts=o.d.split("M").filter(function(s){return s.trim();});
+  var segs, gw=el("g",{"class":"bwsky-word"},svg), txt=null, mk=null;
+  if(hasFont){
+    /* the real word, in the page's Pacifico, uncovered through a mask */
+    mk=el("mask",{id:id+"m",maskUnits:"userSpaceOnUse",x:"-40",y:"-40",width:String(o.w+80),height:String(o.h+80)},df);
+    el("rect",{x:"-40",y:"-40",width:String(o.w+80),height:String(o.h+80),fill:"#000"},mk);
+    segs=parts.map(function(s){ return el("path",{d:"M"+s,fill:"none",stroke:"#fff","stroke-width":"40","stroke-linecap":"round","stroke-linejoin":"round"},mk); });
+    txt=el("text",{x:String(o.tx),y:String(o.ty),fill:"url(#"+id+"g)","font-family":"Pacifico, cursive","font-size":"160"},gw);
+    txt.textContent=word;
+    txt.style.fontKerning="normal";
+  } else {
+    /* no Pacifico (blocked font): draw the centerline itself */
+    segs=parts.map(function(s){ var q=el("path",{d:"M"+s,fill:"none",stroke:"url(#"+id+"g)","stroke-width":"11","stroke-linecap":"round","stroke-linejoin":"round"},gw);
+      if(q.getTotalLength()<4) q.setAttribute("stroke-width","15"); return q; });
+  }
   host.classList.add("bwsky-on");
-  if(RM||seen){ host.classList.add("bwsky-done"); return; }
+  function finish(){ if(txt) txt.removeAttribute("mask"); host.classList.add("bwsky-done"); }
+  if(still){ finish(); return; }
+  if(txt) txt.setAttribute("mask","url(#"+id+"m)");
   /* lengths and timeline: write at a steady speed, fly gaps faster */
   var L=segs.map(function(p){ return Math.max(1,p.getTotalLength()); }), T=[], t=0, SP=0.62, GS=1.8, i;
   for(i=0;i<segs.length;i++){
     if(i){ var a=segs[i-1].getPointAtLength(L[i-1]), b=segs[i].getPointAtLength(0); t+=Math.hypot(b.x-a.x,b.y-a.y)/GS; }
     T.push([t,t+L[i]/SP]); t+=L[i]/SP;
     segs[i].style.strokeDasharray=L[i]+" "+(L[i]+2); segs[i].style.strokeDashoffset=L[i];
+    if(txt&&L[i]<4) segs[i].style.opacity="0";   /* i-dots appear when the comet taps them */
   }
-  glow.style.opacity="0";
   var total=t, FLY=650;
   var tail=el("g",{},svg), spark=el("g",{},svg), head=el("g",{},svg);
   el("circle",{r:"15",fill:"url(#"+id+"h)"},head); el("circle",{r:"3.6",fill:"#fff"},head);
@@ -45,20 +70,19 @@ function write(host,word){
     for(var k=0;k<segs.length;k++){
       var s=T[k];
       if(tt<s[0]){ var a=k?segs[k-1].getPointAtLength(L[k-1]):segs[0].getPointAtLength(0), b=segs[k].getPointAtLength(0), pr=k?(tt-T[k-1][1])/(s[0]-T[k-1][1]):1;
-        return {x:a.x+(b.x-a.x)*pr, y:a.y+(b.y-a.y)*pr, draw:false}; }
-      if(tt<=s[1]){ segs[k].style.strokeDashoffset=L[k]*(1-(tt-s[0])/(s[1]-s[0])); var q=segs[k].getPointAtLength(L[k]*(tt-s[0])/(s[1]-s[0])); return {x:q.x,y:q.y,draw:true}; }
-      segs[k].style.strokeDashoffset=0;
+        return {x:a.x+(b.x-a.x)*pr, y:a.y+(b.y-a.y)*pr}; }
+      if(tt<=s[1]){ var f=(tt-s[0])/(s[1]-s[0]); segs[k].style.opacity=""; segs[k].style.strokeDashoffset=L[k]*(1-f); var q=segs[k].getPointAtLength(L[k]*f); return {x:q.x,y:q.y}; }
+      segs[k].style.opacity=""; segs[k].style.strokeDashoffset=0;
     }
     return null;
   }
   function frame(now){
     if(!t0) t0=now; var tt=now-t0, p=at(tt), fade=1;
     if(!p){ /* fly off up and to the right, fading */
-      if(!endPt) endPt=segs[segs.length-1].getPointAtLength(L[L.length-1]);
+      if(!endPt){ endPt=segs[segs.length-1].getPointAtLength(L[L.length-1]); finish(); }
       var f=Math.min(1,(tt-total)/FLY); fade=1-f;
-      p={x:endPt.x+f*f*160, y:endPt.y-f*f*120, draw:false};
-      glow.style.transition="opacity 1.2s"; glow.style.opacity=".09";
-      if(f>=1){ svg.removeChild(head); svg.removeChild(tail); setTimeout(function(){ if(spark.parentNode) svg.removeChild(spark); },900); host.classList.add("bwsky-done"); return; }
+      p={x:endPt.x+f*f*160, y:endPt.y-f*f*120};
+      if(f>=1){ svg.removeChild(head); svg.removeChild(tail); setTimeout(function(){ if(spark.parentNode) svg.removeChild(spark); },900); return; }
     }
     head.setAttribute("transform","translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")"); head.setAttribute("opacity",fade.toFixed(2));
     hist.unshift(p); if(hist.length>N*2) hist.pop();

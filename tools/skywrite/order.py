@@ -84,6 +84,6 @@ for w,segs in S.items():
         res.append(p)
     allp=[q for s in res for q in s];x0=min(q[0] for q in allp);y0=92
     x1=max(q[0] for q in allp);y1=328
-    OUT[w]={'w':round(x1-x0+12),'h':round(y1-y0+12),'d':' '.join('M'+' '.join('%g,%g'%(round(q[0]-x0+6,1),round(q[1]-y0+6,1)) for q in s) for s in res)}
+    OUT[w]={'tx':round(40-x0+6,1),'ty':250-y0+6,'w':round(x1-x0+12),'h':round(y1-y0+12),'d':' '.join('M'+' '.join('%g,%g'%(round(q[0]-x0+6,1),round(q[1]-y0+6,1)) for q in s) for s in res)}
     print(w,len(strokes),[len(s) for s in res],OUT[w]['w'],OUT[w]['h'],len(OUT[w]['d']))
 json.dump(OUT,open('paths.json','w'))
