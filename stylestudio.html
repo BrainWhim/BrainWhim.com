@@ -520,7 +520,8 @@ function lvOf(wd){ return (wd+6)%7; }
 var P=null, S=null, gen=0, busy=false, said={}, drawN=0;
 function O(){ return P.looks[P.i]; }
 function msg(t){ $("#cmsg").textContent=t||""; }
-function talk(t){ BWK.say(String(t).replace(/★ /g,"")); }
+function talk(t){ BWK.sayQ(String(t).replace(/★ /g,"")); }  // waits for the line before it (Dec 2)
+function talkNow(t){ BWK.say(String(t).replace(/★ /g,"")); }  // a tap asked for it: speak right away
 function teach(){ return ST.n<9; }
 function sayOnce(key,t){ var k=(P?P.i:0)+":"+key; if(said[k]) return; said[k]=1; talk(t); }
 function start(mode){
@@ -554,10 +555,10 @@ function ticket(fresh){ var t=$("#ticket");
       h+='<button class="cl'+(r.k==="not"?" neg":"")+(st?" "+st:"")+'" data-i="'+i+'"><span class="ck"></span><span class="tx">'+r.t+'</span></button>'; });
     t.innerHTML=h+'</div></div>'; }
   t.classList.remove("new"); if(fresh){ void t.offsetWidth; t.classList.add("new"); }
-  t.querySelectorAll(".cl").forEach(function(e){ e.onclick=function(){ BWK.sfx("tap"); var r=O().rules[+e.dataset.i]; talk(r.t);
+  t.querySelectorAll(".cl").forEach(function(e){ e.onclick=function(){ BWK.sfx("tap"); var r=O().rules[+e.dataset.i]; talkNow(r.t);
     /* Judy, Nov 15: "statement piece" was a puzzle until she asked for a hint: say which pieces they are and make their stars twinkle */
     if(r.id==="statement"){ msg(STMSG); document.querySelectorAll(".ing .stb").forEach(function(s){ s.classList.remove("tw"); void s.offsetWidth; s.classList.add("tw"); }); } }; });
-  var w=t.querySelector(".wants"); if(w) w.onclick=function(){ BWK.sfx("tap"); talk(P.free?SAY.free:SAY.card); }; }
+  var w=t.querySelector(".wants"); if(w) w.onclick=function(){ BWK.sfx("tap"); talkNow(P.free?SAY.free:SAY.card); }; }
 function ruleState(r){ if(!S) return ""; if(live()) return complete(S.sel)||r.k!=="not"?(r.f(S.sel)?"ok":""):""; if(!S.checked) return ""; return r.f(S.sel)?"ok":"no"; }
 function tabs(){ var h=""; if(S) TABS.forEach(function(tb){ var has=tb[2].some(function(s){ return S.sel[s]; }), any=tb[2].some(function(s){ return ofSlot(s).length; });
     if(any) h+='<button class="tab'+(S.tab===tb[0]?" on":has?" done":"")+'" data-t="'+tb[0]+'">'+tb[1]+'</button>'; });
@@ -715,7 +716,7 @@ $("#bHow").onclick=function(){
   BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+INTRO+'</p><p>'+HOW+'</p>'+
    '<p><b>Reading the brief:</b> the <b>vibe</b> line needs 2 or more pieces with that vibe (preppy, sporty, summer and so on). <b>Pop colors</b> are sage, butter yellow, cherry red, blush pink, lilac and sky blue. <b>Neutrals</b> are white, cream, black, navy, denim, camel, tan, brown, straw and champagne. Jewelry and sunglasses don\'t count as colors.</p>'+
    '<p><b>Statement pieces:</b> the tiered maxi, the satin slip dress, the varsity jacket, the straw sun hat and the cat-eye sunglasses. On Thursday to Sunday the brief is only checked when you tap Runway.</p>'+
-   '<p>Tap a white piece again to change its color. Tap an extra again to take it off. Tap any line on the brief to hear it. On a computer, press 1-9 to pick, the arrow keys to switch tabs, H for a hint and R for the runway.</p></div>'); talk(HOW); };
+   '<p>Tap a white piece again to change its color. Tap an extra again to take it off. Tap any line on the brief to hear it. On a computer, press 1-9 to pick, the arrow keys to switch tabs, H for a hint and R for the runway.</p></div>'); talkNow(HOW); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
 $("#tHint").onclick=hint;

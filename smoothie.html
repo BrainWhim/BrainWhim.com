@@ -263,15 +263,15 @@ function start(bonus){
   newCustomer(true);
   layout(); saveCur();
   if(P.done){ msg("All done for today! Tap Menu for a Bonus Smoothie, or come back tomorrow."); return; }
-  if(bonus) BWK.say(BONUS);
+  if(bonus) BWK.sayQ(BONUS);
   orderHello();
 }
 function saveCur(){ if(!P||P.bonus) return; ST.day=today().n; ST.cur={lv:P.lv,seed:P.seed,oi:P.oi,hints:P.hints,done:P.done,pl:P.pl,tp:P.tp}; save(); }
 function orderHello(){ var o=O(), cu=CUST[o.cu];
   $("#cnum").textContent=P.bonus?cu.n+"'s order":("Order "+(P.oi+1)+" of "+P.orders.length);
   if(P.pl===0&&!P.tp.length){
-    if(LV[P.lv].m==="mem"){ msg("Remember "+cu.n+"'s order! The card turns over when you start."); BWK.say(MEM); }
-    else if(ST.n<2){ msg("Start with the bottom layer: put its fruit in the blender."); BWK.say(FIRST); }
+    if(LV[P.lv].m==="mem"){ msg("Remember "+cu.n+"'s order! The card turns over when you start."); BWK.sayQ(MEM); }
+    else if(ST.n<2){ msg("Start with the bottom layer: put its fruit in the blender."); BWK.sayQ(FIRST); }
     else msg(cu.n+" would like this smoothie!"); }
   else msg(P.pl<O().L.length?"Next layer!":"Now the toppings!"); }
 function newCustomer(first){ var o=O(), im=$("#custImg"); im.src="sl/c-"+CUST[o.cu].id+".webp?v="+AV; im.alt=CUST[o.cu].n;
@@ -499,7 +499,7 @@ function tapIng(id,el){ var x=IG[id], o=O(), top=P.pl>=o.L.length; clearHint();
 function bad(el){ sWrong(); if(el){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); } }
 function blend(){ if(!P||busy||!P.bl.length||P.blended) return; clearHint(); busy=true; var b=$("#blender"), g=gen; sWhir(); b.classList.add("shake");
   setTimeout(function(){ if(g!==gen) return; b.classList.remove("shake"); busy=false; P.blended=true; drawBlender(); drawTray();
-    var L=blendLayer(); msg("Blended! That's "+layerName(L)+". Now tap Pour."); if(!said.pour){ said.pour=1; BWK.say(POUR); } },1300); }
+    var L=blendLayer(); msg("Blended! That's "+layerName(L)+". Now tap Pour."); if(!said.pour){ said.pour=1; BWK.sayQ(POUR); } },1300); }
 function empty(){ if(!P||busy||!P.bl.length) return; clearHint(); BWK.sfx("whoosh"); P.bl=[]; P.blended=false; drawBlender(); drawTray(); msg("Empty! Try that layer again."); }
 function pourOrServe(){ if(!P||busy) return; var o=O(); if(P.pl>=o.L.length){ serve(); return; } if(!P.blended) return; clearHint();
   var L=o.L[P.pl];
@@ -520,8 +520,8 @@ function pourOrServe(){ if(!P||busy) return; var o=O(); if(P.pl>=o.L.length){ se
       setTimeout(function(){ if(g!==gen) return; st.remove(); bl.style.zIndex=""; busy=false; saveCur(); drawTray(); drawTicket(); afterPour(); },560); },820);
   },560);
 }
-function afterPour(){ var o=O(); if(P.pl<o.L.length){ msg("Yum! Now the next layer up."); if(!said.next){ said.next=1; BWK.say(NEXT); } }
-  else { TAB=2; drawTray(); msg("All the layers are in! Now add the toppings."); BWK.say(TOPS); } }
+function afterPour(){ var o=O(); if(P.pl<o.L.length){ msg("Yum! Now the next layer up."); if(!said.next){ said.next=1; BWK.sayQ(NEXT); } }
+  else { TAB=2; drawTray(); msg("All the layers are in! Now add the toppings."); BWK.sayQ(TOPS); } }
 function nudge(L,items){ if(P.lv>3) return "Not quite. Check the order card for this layer.";
   var f=items.filter(function(id){ return IG[id].g===0; }), need=L.f.concat(L.a?[L.a]:[]);
   for(var i=0;i<need.length;i++) if(items.indexOf(need[i])<0) return "Close! This layer needs "+IG[need[i]].n.toLowerCase()+". Tap Empty and try again.";
@@ -596,7 +596,7 @@ function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patc
       '<div class="k-row"><button class="k-btn" data-a="more">Bonus Smoothie</button><button class="k-btn k-ghost" data-a="out">The Outpost</button></div>');
     box.querySelector('[data-a=more]').onclick=function(){ BWK.closeSheet(true); start(true); };
     box.querySelector('[data-a=out]').onclick=BWG.toOutpost;
-    BWK.say(fresh?WINP:(P.bonus?WINB:WIN)); },700); }
+    BWK.sayQ(fresh?WINP:(P.bonus?WINB:WIN)); },700); }
 
 /* ---------- hints ---------- */
 var HR=[];
