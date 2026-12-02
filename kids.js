@@ -106,19 +106,42 @@
     stopSay(); if("speechSynthesis" in window) speechSynthesis.cancel();
     clip = clip || LINES[norm(text)];
     if(!clip){ return sayDevice(text); }
-    var my=sayN, v=cfg.voice||"finn", dirs=[VDIR[v]||VDIR.finn]; if(v!=="finn") dirs.push(VDIR.finn);
+    var my=sayN, v=cfg.voice||"finn", dirs=[VDIR[v]||VDIR.finn]; if(v!=="finn") dirs.push(VDIR.finn); sayBusyN=my;
     (function tryDir(i){
       if(my!==sayN) return;
-      if(i>=dirs.length){ sayDevice(text); return; }
+      if(i>=dirs.length){ sayBusyN=-1; sayDevice(text); return; }
       loadClip(dirs[i]+clip+".mp3", function(c){
         if(my!==sayN) return;
         if(!c){ tryDir(i+1); return; }
         var a=playOn(c.url, finnRate()/0.95); sayA=a;
         a.onerror=function(){ if(sayA===a){ sayA=null; tryDir(i+1); } };
         var pr=a.play(); if(pr&&pr.catch) pr.catch(function(err){ if(sayA===a){ sayA=null;
-          if(blocked && err && err.name==="NotAllowedError") blocked(); else sayDevice(text); } });
+          sayBusyN=-1; if(blocked && err && err.name==="NotAllowedError") blocked(); else sayDevice(text); } });
       });
     })(0);
+    return true;
+  }
+  /* BWK.sayQ (Dec 2): like say(), but waits its turn: if a recorded line (or the device voice) is still talking,
+     this line starts when it ends instead of cutting it off. Only the newest waiting line is kept; any plain say()
+     in the meantime drops it. Use it for lines that come by themselves (next customer, next step); a line a tap
+     asks for can still use say() and cut in. Gives up waiting after 15 s. */
+  var sayBusyN=-1, sayWait=null;
+  function saying(){
+    if("speechSynthesis" in window && speechSynthesis.speaking) return true;
+    if(sayBusyN!==sayN) return false;
+    if(!sayA) return true;                       // still loading the clip
+    return !sayA.ended && !sayA.paused;
+  }
+  function sayQ(text, force, clip){
+    if(!(readOn||force) || !text) return false;
+    if(!saying()) return say(text, force, clip);
+    var w={t:text,f:force,c:clip,n:sayN,t0:Date.now()}; sayWait=w;
+    (function poll(){ setTimeout(function(){
+      if(sayWait!==w) return;
+      if(w.n!==sayN){ sayWait=null; return; }      // someone else spoke meanwhile: this line is stale
+      if(saying() && Date.now()-w.t0<15000){ poll(); return; }
+      sayWait=null; say(w.t, w.f, w.c);
+    },120); })();
     return true;
   }
   // the kit's own lines (recorded in each guide voice; same file names in finn/ and outpost-voice/)
@@ -576,7 +599,7 @@
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
     init:function(o){ cfg=o||{}; head(); breakClock(); setTimeout(function(){hello(false);},700); },
-    sfx:sfx, say:say, lines:lines, finn:finn, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
+    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
     reading:function(){return readOn;}
   };
 })();
