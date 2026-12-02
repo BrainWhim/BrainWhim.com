@@ -130,6 +130,7 @@ html.szw .board{background:url("sz/wood.webp?v=1116a") center/360px repeat,#e2c7
   top.innerHTML='<div class="k-finn k-finn-in">'+face("szS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
+  function sayQ(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finnQ(t,o); }  // lines that come by themselves wait for Finn (Dec 2)
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(HI,"sz-hi"); });
   ["sz-hi","sz-try","sz-next","bg-on","bg-off"].forEach(BWK.preload);
   var S=BWK.store.get("shapes",null)||{}; S.games=S.games||0;
@@ -203,7 +204,7 @@ html.szw .board{background:url("sz/wood.webp?v=1116a") center/360px repeat,#e2c7
 
   function callNext(){ var left=G.P.filter(function(p){return !p.in;}); if(!left.length) return; var p=left[Math.floor(Math.random()*left.length)]; G.call=p.s;
     document.querySelectorAll(".pc.call").forEach(function(e){ e.classList.remove("call"); });
-    setTimeout(function(){ say("Find the "+p.s.n+"!","sz-f-"+p.s.id); },400); }
+    setTimeout(function(){ sayQ("Find the "+p.s.n+"!","sz-f-"+p.s.id); },400); }
 
   var off={x:0,y:0};
   $("play").addEventListener("pointerdown",function(e){ var el=e.target.closest(".pc"); if(!el||!G||G.done) return; var p=G.P[+el.dataset.p]; if(p.in) return;
@@ -227,10 +228,10 @@ html.szw .board{background:url("sz/wood.webp?v=1116a") center/360px repeat,#e2c7
   function fit(p,h){ h.full=true; p.in=true; p.el.classList.add("home","in"); var k=G.S/p.ps; p.x=h.x-p.ps/2; p.y=h.y-p.ps/2; put(p);
     var hs=document.querySelector('.hole[data-h="'+G.H.indexOf(h)+'"] .hs'); hs&&(hs.style.visibility="hidden");
     G.placed++; SND.thunk(G.placed);
-    if(G.placed>=G.P.length){ G.b++; prog(); if(G.b>=3){ setTimeout(finish,700); return; } setTimeout(function(){ say(NEXT,"sz-next"); },500); setTimeout(newBoard,2200); }
+    if(G.placed>=G.P.length){ G.b++; prog(); if(G.b>=3){ setTimeout(finish,700); return; } setTimeout(function(){ sayQ(NEXT,"sz-next"); },500); setTimeout(newBoard,2200); }
     else if(big) callNext(); }
   function finish(){ G.done=true; S.games++; save(); SND.win(); BWK.played&&BWK.played("shapes"); prog();
-    say(big?BIGWIN:WIN,big?"sz-bigwin":"sz-win");
+    sayQ(big?BIGWIN:WIN,big?"sz-bigwin":"sz-win");
     $("play").innerHTML='<div class="done"><b>★★★</b><p>Every shape sorted!</p></div>'; bar(); }
   window.addEventListener("resize",function(){ if(G&&!G.done&&!dragging){ var keep=G.P.map(function(p){return p.in;}); build(); G.P.forEach(function(p,i){ if(keep[i]){ var h=G.H.filter(function(h){return h.s===p.s;})[0]; fit(p,h); G.placed--; } }); } });
 

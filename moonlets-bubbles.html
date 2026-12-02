@@ -138,6 +138,7 @@ html.bpb .bb .sk{background:url("bp/bubble.webp?v=1116a") center/100% 100% no-re
   top.innerHTML='<div class="k-finn k-finn-in">'+face("bpS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
+  function sayQ(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finnQ(t,o); }  // lines that come by themselves wait for Finn (Dec 2)
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(HI,"bp-hi"); });
   ["bp-hi","bp-oops","bp-next","bg-on","bg-off"].forEach(BWK.preload);
 
@@ -225,7 +226,7 @@ html.bpb .bb .sk{background:url("bp/bubble.webp?v=1116a") center/100% 100% no-re
   function popAt(b){ var f=$("field"), i=G.bubbles.indexOf(b); if(i<0||G.pause) return;
     var tgt=G.picks[G.r], rk=kind(), ok=rk==="col"?b.c===G.col:rk==="num"?b.n===G.want:b.a===tgt;
     if(!ok){ G.misses++; b.el.classList.remove("wob"); void b.el.offsetWidth; b.el.classList.add("wob"); SND.nope(); if(!said.oops&&G.misses>=2){ said.oops=1; if(rk==="num") say(NUMHELP,"bp-numhelp"); else say(OOPS,"bp-oops"); } return; }
-    G.bubbles.splice(i,1); b.el.remove(); G.got++; if(rk==="num") G.want++; S.pops++; SND.pop(G.got);
+    G.bubbles.splice(i,1); b.el.remove(); G.got++; if(rk==="num"){ G.want++; say(["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][b.n-1]+"!","mc-n"+b.n); }  /* Finn counts the number bubbles (Dec 2, Counting clips) */ S.pops++; SND.pop(G.got);
     var x=b.x+Math.sin(b.ph)*b.d*.12, y=b.y;
     for(var k=0;k<10;k++){ var dd=document.createElement("i"), an=k/10*6.28; dd.className="drop"; dd.style.left=x+"px"; dd.style.top=y+"px";
       dd.style.setProperty("--dx",(Math.cos(an)*b.d*.6).toFixed(0)+"px"); dd.style.setProperty("--dy",(Math.sin(an)*b.d*.6).toFixed(0)+"px"); f.appendChild(dd); setTimeout(dd.remove.bind(dd),600); }
@@ -235,7 +236,7 @@ html.bpb .bb .sk{background:url("bp/bubble.webp?v=1116a") center/100% 100% no-re
       if(G.r>=3){ finish(); return; }
       G.pause=true; G.next=1; goal(); say(NEXT,"bp-next",{onend:function(){ if(G&&G.on&&G.pause) startRound(); }}); setTimeout(function(){ if(G&&G.on&&G.pause) startRound(); },2600); } }
   function finish(){ stop(); G.done=true; S.games++; save(); SND.win(); BWK.played&&BWK.played("bubbles");
-    say(big?BIGWIN:WIN,big?"bp-bigwin":"bp-win");
+    sayQ(big?BIGWIN:WIN,big?"bp-bigwin":"bp-win");
     var row=big?'<img src="sl/c-'+G.picks[0].id+'.webp?v=1115a" alt="'+G.picks[0].kind+'"><span class="cb" style="--t:'+G.col.rgb+'"></span><span class="nb">1-10</span>':
       G.picks.map(function(a){ return '<img src="sl/c-'+a.id+'.webp?v=1115a" alt="'+a.kind+'">'; }).join("");
     $("field").innerHTML='<div class="done"><b>★★★</b><div class="row">'+row+'</div><p>'+(big?G.c.need*2+10:G.c.need*3)+' bubbles popped!</p></div>';
