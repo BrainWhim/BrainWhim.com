@@ -151,7 +151,7 @@ function build(host,word,o,still,hasFont){
 function label(lb,px){
   if(!lb||lb.getAttribute("data-px")) return;
   var name=lb.textContent.trim(); if(!name) return;
-  var dpr=Math.min(3,window.devicePixelRatio||1), F=px*dpr, cv=document.createElement("canvas"), c=cv.getContext("2d");
+  var dpr=Math.min(4,(window.devicePixelRatio||1)*1.5), F=px*dpr, cv=document.createElement("canvas"), c=cv.getContext("2d");
   var FS=F+'px "Pacifico"'; c.font=FS; var m=c.measureText(name), asc=m.actualBoundingBoxAscent||F*.95, des=m.actualBoundingBoxDescent||F*.45;
   var pad=Math.round(F*.42), W=Math.ceil((m.actualBoundingBoxRight||m.width)+(m.actualBoundingBoxLeft||0)+pad*2), H=Math.ceil(asc+des+pad*2), x0=pad+(m.actualBoundingBoxLeft||0), y0=pad+asc;
   cv.width=W; cv.height=H; c.font=FS;   /* resizing a canvas resets its font */
@@ -160,16 +160,18 @@ function label(lb,px){
   var A=l.getImageData(0,0,W,H).data;
   function on(x,y){ x=x|0; y=y|0; return x>=0&&y>=0&&x<W&&y<H&&A[(y*W+x)*4+3]>110; }
   var R=rng(name), gr=c.createLinearGradient(0,y0-asc,0,y0+des*.4); gr.addColorStop(0,"#fff3cf"); gr.addColorStop(.55,"#f4c24f"); gr.addColorStop(1,"#d9932a");
-  c.save(); c.shadowColor="rgba(255,196,80,.75)"; c.shadowBlur=F*.32; c.fillStyle="rgba(244,194,79,.55)"; c.fillText(name,x0,y0); c.restore();   /* warm glow */
-  c.globalAlpha=.7; c.fillStyle=gr; c.fillText(name,x0,y0); c.globalAlpha=1;                                                                 /* soft gold base */
+  /* sharper for reading (Judy, Dec 2): a tight glow, a fine dark edge, solid gold letters */
+  c.save(); c.shadowColor="rgba(255,196,80,.55)"; c.shadowBlur=F*.16; c.fillStyle="rgba(244,194,79,.5)"; c.fillText(name,x0,y0); c.restore();   /* warm glow */
+  c.lineJoin="round"; c.lineWidth=F*.075; c.strokeStyle="rgba(46,26,6,.7)"; c.strokeText(name,x0,y0);                                          /* fine dark edge */
+  c.fillStyle=gr; c.fillText(name,x0,y0);                                                                                                    /* solid gold */
   var gl=document.createElement("canvas"); gl.width=W; gl.height=H; var g=gl.getContext("2d"); g.drawImage(lt,0,0); g.globalCompositeOperation="source-in";
-  var n=Math.round(W*H/(26*dpr*dpr)), cols=["#fffaf0","#fff1c0","#ffe08a","#e9ad3c"];
-  for(var i=0;i<n;i++){ g.globalAlpha=.55+R()*.45; g.fillStyle=cols[(R()*4)|0]; g.beginPath(); g.arc(R()*W,R()*H,(.45+R()*.75)*dpr,0,7); g.fill(); }
+  var n=Math.round(W*H/(60*dpr*dpr)), cols=["#fffdf6","#fff4cc"];
+  for(var i=0;i<n;i++){ g.globalAlpha=.45+R()*.5; g.fillStyle=cols[(R()*2)|0]; g.beginPath(); g.arc(R()*W,R()*H,(.3+R()*.45)*dpr,0,7); g.fill(); }
   c.drawImage(gl,0,0);                                                                                                                        /* glitter in the letters */
-  var k=0, want=Math.round((W/dpr)*1.1);
+  var k=0, want=Math.round((W/dpr)*.55);
   for(var t=0;t<want*30&&k<want;t++){ var x=R()*W, y=R()*H, a=R()*6.283, r=(2+R()*4.5)*dpr;
-    if(on(x,y)||!on(x+Math.cos(a)*r,y+Math.sin(a)*r)) continue; k++;
-    c.globalAlpha=.3+R()*.6; c.fillStyle=R()>.5?"#fff3c8":"#f5c75a"; c.beginPath(); c.arc(x,y,(.4+R()*.8)*dpr,0,7); c.fill(); }      /* stardust past the edges */
+    if(on(x,y)||on(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45)||!on(x+Math.cos(a)*r,y+Math.sin(a)*r)) continue; k++;   /* clear of the letters */
+    c.globalAlpha=.3+R()*.5; c.fillStyle=R()>.5?"#fff3c8":"#f5c75a"; c.beginPath(); c.arc(x,y,(.35+R()*.6)*dpr,0,7); c.fill(); }      /* stardust past the edges */
   c.globalAlpha=1;
   cv.style.cssText="display:block;width:"+(W/dpr)+"px;height:"+(H/dpr)+"px;pointer-events:none";
   cv.setAttribute("aria-hidden","true");
