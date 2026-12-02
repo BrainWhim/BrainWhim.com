@@ -42,15 +42,26 @@ function build(host,word,o,still,hasFont){
   el("stop",{offset:"0","stop-color":"#fff3cf"},lg); el("stop",{offset:".55","stop-color":"#f4c24f"},lg); el("stop",{offset:"1","stop-color":"#d9932a"},lg);
   var rg=el("radialGradient",{id:id+"h"},df);
   el("stop",{offset:"0","stop-color":"#fff"},rg); el("stop",{offset:".35","stop-color":"#fff4cf"},rg); el("stop",{offset:".7","stop-color":"#f2be45","stop-opacity":".55"},rg); el("stop",{offset:"1","stop-color":"#f2be45","stop-opacity":"0"},rg);
-  var bl=el("filter",{id:id+"b",x:"-30%",y:"-60%",width:"160%",height:"220%"},df); el("feGaussianBlur",{stdDeviation:"10"},bl);
+  var bl=el("filter",{id:id+"b",filterUnits:"userSpaceOnUse",x:String(X0),y:String(Y0),width:String(VW),height:String(VH)},df); el("feGaussianBlur",{stdDeviation:"10"},bl);
   /* glitter: two dot tiles of different sizes, so no repeat shows */
   function tile(n,sz,cnt){ var p=el("pattern",{id:id+n,width:String(sz),height:String(sz),patternUnits:"userSpaceOnUse"},df);
     for(var i=0;i<cnt;i++){ var b=R(); el("circle",{cx:(R()*sz).toFixed(1),cy:(R()*sz).toFixed(1),r:(.8+R()*1.6).toFixed(1),fill:b>.62?"#fffaf0":b>.25?"#ffe08a":"#e9ad3c",opacity:(.55+R()*.45).toFixed(2)},p); } }
   tile("p1",37,20); tile("p2",53,30);
   /* the letters, made as often as needed */
   var parts=o.d.split("M").filter(function(s){return s.trim();});
+  /* the word painted once in Pacifico on a canvas and placed as a picture: Safari crops SVG <text>
+     at each letter's box, which cut off Pacifico's curly ends (Judy, Dec 2) */
+  var PIC={};
+  if(hasFont){ try{ var K=1.4;
+    ["gold","white"].forEach(function(kind){ var cv=document.createElement("canvas"); cv.width=Math.ceil(VW*K); cv.height=Math.ceil(VH*K);
+      var c=cv.getContext("2d"); c.font=(160*K)+'px "Pacifico"'; c.textBaseline="alphabetic";
+      if(kind==="gold"){ var gr=c.createLinearGradient(0,(40-Y0)*K,0,(200-Y0)*K); gr.addColorStop(0,"#fff3cf"); gr.addColorStop(.55,"#f4c24f"); gr.addColorStop(1,"#d9932a"); c.fillStyle=gr; }
+      else c.fillStyle="#fff";
+      c.fillText(word,(o.tx-X0)*K,(o.ty-Y0)*K); PIC[kind]=cv.toDataURL("image/png"); }); }catch(e){ hasFont=false; } }
   function letters(parent,attrs){
-    if(hasFont){ var t=el("text",{x:String(o.tx),y:String(o.ty),"font-family":"Pacifico, cursive","font-size":"160"},parent); for(var k in attrs) t.setAttribute(k,attrs[k]); t.textContent=word; t.style.fontKerning="normal"; return t; }
+    if(hasFont){ var im=el("image",{x:String(X0),y:String(Y0),width:String(VW),height:String(VH),preserveAspectRatio:"none"},parent);
+      im.setAttributeNS("http://www.w3.org/1999/xlink","href",PIC[attrs.fill==="#fff"?"white":"gold"]); im.setAttribute("href",PIC[attrs.fill==="#fff"?"white":"gold"]);
+      for(var k in attrs) if(k!=="fill") im.setAttribute(k,attrs[k]); return im; }
     var g=el("g",{},parent); parts.forEach(function(s){ var q=el("path",{d:"M"+s,fill:"none","stroke-width":"17","stroke-linecap":"round","stroke-linejoin":"round"},g);
       q.setAttribute("stroke",attrs.fill||"#fff"); if(q.getTotalLength()<4) q.setAttribute("stroke-width","21"); });
     for(var k2 in attrs) if(k2!=="fill") g.setAttribute(k2,attrs[k2]); return g; }

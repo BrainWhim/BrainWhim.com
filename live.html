@@ -636,7 +636,11 @@ window.addEventListener("pageshow",todayPanel);
 [].forEach.call(document.querySelectorAll(".arrow"),function(b){ b.onclick=function(){ var r=$(b.dataset.row); r.scrollBy({left:+b.dataset.dir*r.clientWidth*.8,behavior:"smooth"}); }; });
 var SKYWORD="thrive"; /* phones: the word sits level with the Kids' Corner planet, centered in the sky to its right (Judy, Dec 2) */
 function skyPlace(){ var w=$("skyw"), k=document.querySelector('#hero a[href="kids.html"]'), hr=$("hero").getBoundingClientRect();
-  if(innerWidth>900||!k){ w.style.left=w.style.top=w.style.width=w.style.right=""; w.classList.remove("bykids"); return; }
+  if(!k){ w.style.left=w.style.top=w.style.width=w.style.right=""; w.classList.remove("bykids"); return; }
+  if(innerWidth>900){ /* laptops: level with the planet, as far in from the right as the planet is from the left (Judy, Dec 2) */
+    var kd=k.getBoundingClientRect(); w.style.width=""; w.classList.add("bykids");
+    w.style.left="auto"; w.style.right=Math.max(16,kd.left-hr.left)+"px";
+    w.style.top=Math.max(kd.top-hr.top+kd.height/2, 10+w.offsetHeight*.62)+"px"; return; }
   /* one letter size for every word (the longest, "discover", sets it), the same dark sky on both sides,
      and the body of the letters centered on the planet (Judy, Dec 2) */
   var kr=k.getBoundingClientRect(), side=Math.max(10,kr.left-hr.left), gap=28,
@@ -664,7 +668,7 @@ var CATS=ROOMS.filter(function(r){ return r.orb!==false; }).map(function(r,i){ r
   moons:(r.moon?[r.moon]:[]).concat(r.try.map(pz).filter(Boolean).map(function(p){ return [p.name,p.img,p.page,"Open now · today's puzzle"]; })).slice(0,2)}; });
 function goRoom(id){ var el=$(id); if(!el) return; $("lane").scrollTo({top:el.getBoundingClientRect().top-$("lane").getBoundingClientRect().top+$("lane").scrollTop-16,behavior:"smooth"}); el.classList.add("lit"); setTimeout(function(){ el.classList.remove("lit"); },1600); }
 var G_DESK ={bw:900,bh:630,core:168,r:[150,228,306,384],k:.66,tilt:-14,orb:90,moon:74,back:.72,font:11.5, kid:{x:-346,y:-262,size:92}};
-var G_PHONE={bw:460,bh:560,core:72, r:[86,122,158,192],  k:.7,tilt:-14,orb:58,moon:44,back:.74,font:9,    kid:{x:-112,y:-212,size:84}};
+var G_PHONE={bw:460,bh:560,core:72, r:[86,122,158,192],  k:.7,tilt:-14,orb:58,moon:44,back:.74,font:9,    kid:{x:-112,y:-238,size:84}};
 var G, items=[], hold=0, LAP=60000;
 
 function build(){
@@ -881,6 +885,6 @@ window.addEventListener("bw-avatar",function(){ if(window.BW&&BW.user&&BW.user()
 <script src="play-rooms.js?v=1120a"></script>
 <script src="bw-avatars.js?v=1120a"></script>
 <script src="bw-social.js?v=1124c" defer></script>
-<script src="bw-skywrite.js?v=1202d"></script>
+<script src="bw-skywrite.js?v=1202e"></script>
 </body>
 </html>
