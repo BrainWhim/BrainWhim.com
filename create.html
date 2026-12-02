@@ -316,8 +316,13 @@ footer a{color:rgba(255,255,255,.75);margin:0 8px}
 @media (max-width:900px) and (max-height:540px){ .skyw{top:10px;width:170px} }
 .skyw.bykids{transform:translateY(-50.7%)}
 .skyw .bwsky-tw{animation:skyTw 2.8s ease-in-out infinite}
+/* the room names under the moons in pixie-dust Pacifico (BWSky.labels; Judy, Dec 2); plain pills stay if Pacifico can't load */
+.orb.ph .lbl.pixie{padding:0;border:0;background:none;text-shadow:none;transform:translate(-50%,-2px)}
+.pixie-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pixie-tw{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 10 10'%3E%3Cpath d='M0-5L.9 0 0 5-.9 0zM-5 0L0 .9 5 0 0-.9z' fill='%23fff6d8'/%3E%3Ccircle r='1.1' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;animation:pxTw 2.8s ease-in-out infinite}
+@keyframes pxTw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 @keyframes skyTw{0%,100%{opacity:.3}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){ .skyw.bwsky-done svg,.skyw .bwsky-tw{animation:none} }
+@media (prefers-reduced-motion:reduce){ .skyw.bwsky-done svg,.skyw .bwsky-tw,.pixie-tw{animation:none} }
 @media (prefers-reduced-motion:reduce){ .cue span,.core,.core::before,.kmoon .sp,.korb .body,.korb .sp{animation:none} }
 
 /* the Kids' Corner orb: still, breathing, wrapped in the moon door */
@@ -646,8 +651,9 @@ function skyPlace(){ var w=$("skyw"), k=document.querySelector('#hero a[href="ki
       room=hr.right-Math.max(12,side*.45)-(kr.right+gap), sz=(window.BWSky&&BWSky.size(SKYWORD))||{w:556}, sc=Math.min(230,room)/556, ww=sz.w*sc;
   w.classList.add("bykids"); w.style.width=ww+"px"; w.style.right="auto";
   w.style.left=(kr.right-hr.left+gap+(room-ww)*.75)+"px"; w.style.top=(kr.top-hr.top+kr.height/2)+"px"; }
-document.addEventListener("DOMContentLoaded",function(){ skyPlace(); if(window.BWSky) BWSky.write($("skyw"),SKYWORD); });
-window.addEventListener("resize",function(){ clearTimeout(skyPlace.t); skyPlace.t=setTimeout(skyPlace,150); });
+function pixieLabels(){ if(window.BWSky&&BWSky.labels) BWSky.labels(".orb.ph .lbl"); }
+document.addEventListener("DOMContentLoaded",function(){ skyPlace(); if(window.BWSky) BWSky.write($("skyw"),SKYWORD); pixieLabels(); });
+window.addEventListener("resize",function(){ clearTimeout(skyPlace.t); skyPlace.t=setTimeout(function(){ skyPlace(); pixieLabels(); },150); });
 $("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };
 document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href^="#r-"]'); if(!a||a.classList.contains("orb")) return; e.preventDefault(); closeWin(); goRoom(a.getAttribute("href").slice(1)); });
 /* phones (Nov 30): the orbs fill the first screen; the cue stops at Your Day; Your Day comes before a wing's intro */
@@ -884,6 +890,6 @@ window.addEventListener("bw-avatar",function(){ if(window.BW&&BW.user&&BW.user()
 <script src="play-rooms.js?v=1120a"></script>
 <script src="bw-avatars.js?v=1120a"></script>
 <script src="bw-social.js?v=1124c" defer></script>
-<script src="bw-skywrite.js?v=1202e"></script>
+<script src="bw-skywrite.js?v=1202f"></script>
 </body>
 </html>

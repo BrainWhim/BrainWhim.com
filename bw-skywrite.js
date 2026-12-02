@@ -146,5 +146,43 @@ function build(host,word,o,still,hasFont){
   }
   setTimeout(function(){ requestAnimationFrame(frame); },700);
 }
-window.BWSky={write:write, words:Object.keys(P), size:function(w){ var o=P[w]; return o?{w:o.w+40,h:o.h+40}:null; }};
+/* pixie-dust name labels under the room moons (Judy, Dec 2): the same gold stardust as the comet's word,
+   painted once on a canvas (no writing animation). The name stays in the page for screen readers. */
+function label(lb,px){
+  if(!lb||lb.getAttribute("data-px")) return;
+  var name=lb.textContent.trim(); if(!name) return;
+  var dpr=Math.min(3,window.devicePixelRatio||1), F=px*dpr, cv=document.createElement("canvas"), c=cv.getContext("2d");
+  var FS=F+'px "Pacifico"'; c.font=FS; var m=c.measureText(name), asc=m.actualBoundingBoxAscent||F*.95, des=m.actualBoundingBoxDescent||F*.45;
+  var pad=Math.round(F*.42), W=Math.ceil((m.actualBoundingBoxRight||m.width)+(m.actualBoundingBoxLeft||0)+pad*2), H=Math.ceil(asc+des+pad*2), x0=pad+(m.actualBoundingBoxLeft||0), y0=pad+asc;
+  cv.width=W; cv.height=H; c.font=FS;   /* resizing a canvas resets its font */
+  /* the letters alone (for the glitter and the dust) */
+  var lt=document.createElement("canvas"); lt.width=W; lt.height=H; var l=lt.getContext("2d"); l.font=FS; l.fillStyle="#fff"; l.fillText(name,x0,y0);
+  var A=l.getImageData(0,0,W,H).data;
+  function on(x,y){ x=x|0; y=y|0; return x>=0&&y>=0&&x<W&&y<H&&A[(y*W+x)*4+3]>110; }
+  var R=rng(name), gr=c.createLinearGradient(0,y0-asc,0,y0+des*.4); gr.addColorStop(0,"#fff3cf"); gr.addColorStop(.55,"#f4c24f"); gr.addColorStop(1,"#d9932a");
+  c.save(); c.shadowColor="rgba(255,196,80,.75)"; c.shadowBlur=F*.32; c.fillStyle="rgba(244,194,79,.55)"; c.fillText(name,x0,y0); c.restore();   /* warm glow */
+  c.globalAlpha=.7; c.fillStyle=gr; c.fillText(name,x0,y0); c.globalAlpha=1;                                                                 /* soft gold base */
+  var gl=document.createElement("canvas"); gl.width=W; gl.height=H; var g=gl.getContext("2d"); g.drawImage(lt,0,0); g.globalCompositeOperation="source-in";
+  var n=Math.round(W*H/(26*dpr*dpr)), cols=["#fffaf0","#fff1c0","#ffe08a","#e9ad3c"];
+  for(var i=0;i<n;i++){ g.globalAlpha=.55+R()*.45; g.fillStyle=cols[(R()*4)|0]; g.beginPath(); g.arc(R()*W,R()*H,(.45+R()*.75)*dpr,0,7); g.fill(); }
+  c.drawImage(gl,0,0);                                                                                                                        /* glitter in the letters */
+  var k=0, want=Math.round((W/dpr)*1.1);
+  for(var t=0;t<want*30&&k<want;t++){ var x=R()*W, y=R()*H, a=R()*6.283, r=(2+R()*4.5)*dpr;
+    if(on(x,y)||!on(x+Math.cos(a)*r,y+Math.sin(a)*r)) continue; k++;
+    c.globalAlpha=.3+R()*.6; c.fillStyle=R()>.5?"#fff3c8":"#f5c75a"; c.beginPath(); c.arc(x,y,(.4+R()*.8)*dpr,0,7); c.fill(); }      /* stardust past the edges */
+  c.globalAlpha=1;
+  cv.style.cssText="display:block;width:"+(W/dpr)+"px;height:"+(H/dpr)+"px;pointer-events:none";
+  cv.setAttribute("aria-hidden","true");
+  lb.setAttribute("data-px","1"); lb.classList.add("pixie");
+  lb.innerHTML='<span class="pixie-sr">'+name.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>'; lb.appendChild(cv);
+  [[.08,.18],[.93,.3]].forEach(function(p,j){ var s=document.createElement("i"); s.className="pixie-tw"; s.style.left=(p[0]*100)+"%"; s.style.top=(p[1]*100)+"%"; s.style.animationDelay=(R()*2.4).toFixed(1)+"s"; lb.appendChild(s); });
+}
+function labels(sel){
+  var go=function(){ var px=innerWidth<=900?14:17;
+    if(!document.fonts||!document.fonts.check) return;
+    var cx=document.createElement("canvas").getContext("2d"); cx.font='40px "Pacifico", monospace'; var a=cx.measureText("Room").width; cx.font="40px monospace"; if(Math.abs(a-cx.measureText("Room").width)<2) return;   /* no Pacifico: keep the plain pills */
+    [].forEach.call(document.querySelectorAll(sel),function(lb){ label(lb,px); }); };
+  if(document.fonts&&document.fonts.load) document.fonts.load('17px "Pacifico"').then(go,go); else go();
+}
+window.BWSky={write:write, labels:labels, words:Object.keys(P), size:function(w){ var o=P[w]; return o?{w:o.w+40,h:o.h+40}:null; }};
 })();
