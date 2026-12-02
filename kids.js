@@ -177,6 +177,22 @@
   function nameKey(n){ return String(n||"").toLowerCase().replace(/[^a-z]/g,""); }
   function sayable(n){ var k=nameKey(n); for(var i=0;i<SAYNAMES.length;i++){ if(nameKey(SAYNAMES[i])===k) return k; } return ""; }
   function finnText(t, nm){ return String(t||"").replace(/\{name\}/g, nm||"friend"); }
+  /* BWK.finnQ (Dec 2): like finn(), but waits its turn: if Finn is still saying a line, this one starts when
+     she finishes instead of cutting her off. Only the newest waiting line is kept; any plain finn() meanwhile
+     drops it, and so does finnStop(). Use it for lines that come by themselves; a tap's line uses finn().
+     Gives up waiting after 15 s. */
+  var finnWait=null;
+  function finnTalking(){ return !!(finnRun && !finnRun.dead && !finnRun.over); }
+  function finnQ(text, o){
+    if(!finnTalking()){ finnWait=null; return finn(text, o); }
+    var w={run:finnRun, t0:Date.now()}; finnWait=w;
+    (function poll(){ setTimeout(function(){
+      if(finnWait!==w) return;
+      if(finnRun!==w.run && !(finnRun===null && w.run.over)){ finnWait=null; return; }
+      if(finnTalking() && Date.now()-w.t0<15000){ poll(); return; }
+      finnWait=null; finn(text, o);
+    },120); })();
+  }
   function finnStop(){ var r=finnRun; finnRun=null; if(!r) return; r.dead=true; clearTimeout(r.t); clearTimeout(r.t2); cancelAnimationFrame(r.raf||0);
     if(r.audio){ try{ r.audio.pause(); }catch(e){} }
     if(r.box){ r.box.classList.remove("talk"); r.home(); }
@@ -303,7 +319,7 @@
       lite(i); var len=words[i].textContent.length, end=/[.!?,]$/.test(words[i].textContent);
       run.t=setTimeout(function(){ paced(i+1, slow); }, ((150+52*len)+(end?260:0))*(slow?1.35:1)/finnRate());
     }
-    function done(){ if(run.dead) return; box.classList.remove("talk");
+    function done(){ if(run.dead) return; run.over=true; box.classList.remove("talk");
       if(o.onend){ var f=o.onend; o.onend=null; setTimeout(f,0); }
       run.t2=setTimeout(function(){ if(run.dead) return; run.home(); if(run.float) finnStop(); }, run.float?2600:700); }
     var fv = pickVoice(), useVoice = soundOn && fv && ("speechSynthesis" in window);
@@ -599,7 +615,7 @@
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
     init:function(o){ cfg=o||{}; head(); breakClock(); setTimeout(function(){hello(false);},700); },
-    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
+    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
     reading:function(){return readOn;}
   };
 })();

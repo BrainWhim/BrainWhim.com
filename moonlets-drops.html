@@ -139,7 +139,7 @@
   <div class="bar" id="bar"></div>
 </main>
 
-<script src="kids.js?v=1202b"></script>
+<script src="kids.js?v=1202c"></script>
 <script>
 (function(){
   /* ---------- Finn's lines (clips md-*, Finn's voice; colors reuse the easel's ez-* clips) ---------- */
@@ -172,6 +172,7 @@
   top.innerHTML='<div class="k-finn k-finn-in">'+face("mdS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
   function say(t,clip){ talked=true; BWK.finn(t,{into:top, clip:clip}); }
+  function sayQ(t,clip){ talked=true; BWK.finnQ(t,{into:top, clip:clip}); }  // lines that come by themselves wait for Finn
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(HI,"md-hi"); });
   document.addEventListener("click",function(e){
     if(talked || e.target.closest(".brd,.chip,.pick,.k-head,.k-sheet,.k-veil")) return; say(HI,"md-hi"); });
@@ -305,11 +306,11 @@
   function clearHelp(){ clearTimeout(idleT); clearTimeout(hintT); var h=brd.querySelector(".hintc"); if(h) h.remove(); }
   function kidTurn(){
     turn=1; busy=false; showGhost();
-    if(firstTurn){ firstTurn=false; say(GO,"md-go"); }
-    else idleT=setTimeout(function(){ if(turn===1 && !over && !busy) say(TURN,"md-turn"); }, 5000);
+    if(firstTurn){ firstTurn=false; sayQ(GO,"md-go"); }
+    else idleT=setTimeout(function(){ if(turn===1 && !over && !busy) sayQ(TURN,"md-turn"); }, 5000);
     if(!big){ hintT=setTimeout(function(){ if(turn!==1||over||busy) return;
       var w=openCols(g).filter(function(c){ return winsAt(g,c,1); }); if(!w.length) return;
-      var h=document.createElement("div"); h.className="hintc"; h.style.left=(PAD+w[0]*CS+2)+"px"; brd.appendChild(h); say(HINT,"md-hint"); }, 3200); }
+      var h=document.createElement("div"); h.className="hintc"; h.style.left=(PAD+w[0]*CS+2)+"px"; brd.appendChild(h); sayQ(HINT,"md-hint"); }, 3200); }
   }
   function play(c){
     if(over||busy||turn!==1||!color) return;
@@ -326,9 +327,9 @@
   function end(who,cells){
     over={who:who,cells:cells}; busy=false; turn=0; hideGhost(); clearHelp();
     if(cells) cells.forEach(function(x){ var p=PIECE[x[0]+","+x[1]]; if(p) p.classList.add("win"); });
-    if(who===1){ S.w++; if(big) S.bw++; SND.win(); sparkle(cells); say(big?BIGWIN:WIN, big?"md-bigwin":"md-win"); }
-    else if(who===2){ S.l++; SND.lose(); say(LOSE,"md-lose"); }
-    else { S.t++; SND.tie(); say(TIE,"md-tie"); }
+    if(who===1){ S.w++; if(big) S.bw++; SND.win(); sparkle(cells); sayQ(big?BIGWIN:WIN, big?"md-bigwin":"md-win"); }
+    else if(who===2){ S.l++; SND.lose(); sayQ(LOSE,"md-lose"); }
+    else { S.t++; SND.tie(); sayQ(TIE,"md-tie"); }
     save(); score(); bar();
   }
   function newGame(talk){
