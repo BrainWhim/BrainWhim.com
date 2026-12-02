@@ -87,10 +87,10 @@
   function pickVoice(){ return rankVoices()[0] || null; }
   if("speechSynthesis" in window){ voice=pickVoice(); speechSynthesis.onvoiceschanged=function(){voice=pickVoice();}; }
   /* Read to me plays recorded lines in the page's guide voice (Nov 8): Jo on kids.html and shared Kids' Corner pages
-     (jo-voice/; BWK.init({voice:"jo"}), Judy's ElevenLabs "Jo - Read to Me"), Finn in Moonlets (finn/), the Outpost voice in The Outpost and its activities (outpost-voice/; BWK.init({voice:"outpost"})).
+     (jo-voice/; BWK.init({voice:"jo"}), Judy's ElevenLabs "Jo - Read to Me"), Finn in Moonlets (finn/), the Outpost voice in The Outpost and its activities (outpost-voice/; BWK.init({voice:"outpost"})), Sophie's host in her three games (sophie-voice/; BWK.init({voice:"sophie"}), ElevenLabs "Sophie's Host - BrainWhim", Dec 2).
      A line with no recording yet falls back to Finn's clip, then to the device voice. Pages add their lines
      with BWK.lines({clipName:"exact words", ...}); matching ignores capitals, tags and punctuation. */
-  var VDIR = {finn:"finn/", outpost:"outpost-voice/", jo:"jo-voice/"}, LINES = {}, sayA = null, sayN = 0;
+  var VDIR = {finn:"finn/", outpost:"outpost-voice/", jo:"jo-voice/", sophie:"sophie-voice/"}, LINES = {}, sayA = null, sayN = 0;
   function norm(t){ return String(t||"").replace(/<[^>]+>/g," ").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim(); }
   function lines(m){ for(var k in m){ if(m.hasOwnProperty(k)) LINES[norm(m[k])]=k; } }
   function stopSay(){ sayN++; if(sayA){ try{ sayA.pause(); }catch(e){} sayA=null; } }
