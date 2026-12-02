@@ -158,6 +158,7 @@ html.mcp .st{background:url("mc/stone.webp?v=1116a") center/100% 100% no-repeat;
   top.innerHTML='<div class="k-finn k-finn-in">'+face("mcS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
+  function sayQ(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finnQ(t,o); }  // lines that come by themselves wait for Finn (Dec 2)
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(HI,"mc-hi"); });
   ["mc-hi","mc-tap","mc-how","mc-n1","mc-n2","mc-n3","mc-n4","mc-n5","bg-on","bg-off"].forEach(BWK.preload);
 
@@ -223,9 +224,9 @@ html.mcp .st{background:url("mc/stone.webp?v=1116a") center/100% 100% no-repeat;
     else n=kind==="count"?rnd(GM.i<1?3:5,10):kind==="more"?rnd(3,9):rnd(4,10);
     R={th:th, n:n, kind:kind, counted:0, ans:n+(kind==="more"?1:kind==="less"?-1:0), miss:0, phase:"count"};
     prog(); build(); stones(false);
-    if(kind==="count"){ if(GM.i===0&&!said.tap){ said.tap=1; setTimeout(function(){ say(TAPEACH,"mc-tap"); },500); }
-      else setTimeout(function(){ say("How many "+R.th.pl+"?","mc-how-"+R.th.id); },500); }
-    else { lock=true; R.phase="twist"; setTimeout(function(){ say("Look at the "+R.th.pl+"! Watch closely!","mc-look-"+R.th.id); },400);
+    if(kind==="count"){ if(GM.i===0&&!said.tap){ said.tap=1; setTimeout(function(){ sayQ(TAPEACH,"mc-tap"); },500); }
+      else setTimeout(function(){ sayQ("How many "+R.th.pl+"?","mc-how-"+R.th.id); },500); }
+    else { lock=true; R.phase="twist"; setTimeout(function(){ sayQ("Look at the "+R.th.pl+"! Watch closely!","mc-look-"+R.th.id); },400);
       setTimeout(function(){ if(kind==="more") addOne(); else rollOne(); },2600); } }
 
   /* lay out: Little = one shelf of up to 5; Big = two shelves of 5 (a ten frame) */
@@ -250,13 +251,13 @@ html.mcp .st{background:url("mc/stone.webp?v=1116a") center/100% 100% no-repeat;
   function tapItem(el){ if(!R||lock||R.phase!=="count"||el.classList.contains("c")) return;
     R.counted++; el.classList.add("c"); el.querySelector(".tag").textContent=R.counted; SND.count(R.counted);
     say(cap(NUM[R.counted])+"!","mc-n"+R.counted);
-    if(R.counted===R.n){ R.phase="pick"; setTimeout(function(){ stones(true); if(!said.how){ said.how=1; setTimeout(function(){ say(HOWMANY,"mc-how"); },700); } },350); } }
+    if(R.counted===R.n){ R.phase="pick"; setTimeout(function(){ stones(true); if(!said.how){ said.how=1; setTimeout(function(){ sayQ(HOWMANY,"mc-how"); },700); } },350); } }
 
   /* Big Moonlet twists */
   function addOne(){ var hid=document.querySelector('.it[style*="hidden"]'); if(!hid) return; hid.style.visibility=""; hid.classList.remove("drop"); void hid.offsetWidth; hid.classList.add("drop"); SND.thud();
-    setTimeout(function(){ say(MORE,"mc-more"); lock=false; R.phase="pick"; stones(true); },700); }
+    setTimeout(function(){ sayQ(MORE,"mc-more"); lock=false; R.phase="pick"; stones(true); },700); }
   function rollOne(){ var its=items(), el=its[its.length-1]; el.classList.add("gone"); SND.roll();
-    setTimeout(function(){ say(LESS,"mc-less"); lock=false; R.phase="pick"; stones(true); },800); }
+    setTimeout(function(){ sayQ(LESS,"mc-less"); lock=false; R.phase="pick"; stones(true); },800); }
 
   function choices(a){ var max=big?10:5, set=[a], tries=0;
     while(set.length<(big?4:3)&&tries<50){ tries++; var v=a+rnd(-2,2); if(v<1||v>max||set.indexOf(v)>=0) continue; set.push(v); }
@@ -273,7 +274,7 @@ html.mcp .st{background:url("mc/stone.webp?v=1116a") center/100% 100% no-repeat;
       items().forEach(function(it,i){ setTimeout(function(){ it.classList.add("c"); it.querySelector(".tag").textContent=i+1; },i*60); });
       var yi=rnd(0,YES.length-1); say(YES[yi],"mc-yes"+(yi+1));
       if(big){ var es=document.createElement("span"); es.className="es"; es.textContent=ES[v]; btn.appendChild(es);
-        setTimeout(function(){ say("In Spanish, "+NUM[v]+" is "+ES[v]+"!","mc-es"+v); },1700); }
+        setTimeout(function(){ sayQ("In Spanish, "+NUM[v]+" is "+ES[v]+"!","mc-es"+v); },1700); }
       setTimeout(next,big?4200:2400);
     } else { R.miss++; btn.classList.remove("ready"); btn.classList.add("no"); btn.disabled=true; SND.no();
       if(R.kind==="count"&&R.miss>=1){ countTogether(); } else say(AGAINTOG,"mc-again-tog"); } }
@@ -281,7 +282,7 @@ html.mcp .st{background:url("mc/stone.webp?v=1116a") center/100% 100% no-repeat;
   function countTogether(){ lock=true; say(AGAINTOG,"mc-again-tog");
     var its=items(); its.forEach(function(it){ it.classList.remove("c"); });
     its.forEach(function(it,i){ setTimeout(function(){ it.classList.add("c"); it.querySelector(".tag").textContent=i+1; SND.count(i+1); },1800+i*750); });
-    setTimeout(function(){ say(cap(NUM[its.length])+"!","mc-n"+its.length); lock=false; },1800+its.length*750); }
+    setTimeout(function(){ sayQ(cap(NUM[its.length])+"!","mc-n"+its.length); lock=false; },1800+its.length*750); }
   function next(){ GM.i++; if(GM.i>=5){ finish(); return; } newRound(); }
   function finish(){ GM.done=true; S.games++; save(); prog(); SND.win(); BWK.played&&BWK.played("count");
     say(big?BIGWIN:WIN,big?"mc-bigwin":"mc-win"); stones(false);
