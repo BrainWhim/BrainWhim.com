@@ -264,7 +264,7 @@
     }).catch(function(){ fin(false); });
   }
   function finn(text, o){
-    o=o||{};
+    o=o||{}; var auto=finnAuto; finnAuto=null;
     finnStop(); stopSay(); if("speechSynthesis" in window) speechSynthesis.cancel();
     var s=seat(), nm=s&&s.name||"", nk=sayable(nm), raw=String(text||"");
     // with a recorded clip, the bubble shows exactly what the clip says
@@ -330,12 +330,15 @@
       var T=tries[ti]; loadClip("finn/"+T.clip+".mp3", function(c){ if(run.dead) return;
         if(c){ got=c; got.T=T; ready=true; if(waiting) go(); } else { ti++; nextTry(); } }); }
     if(o.clip && soundOn) nextTry();
+    function blocked(){ if(run.dead) return; auto.blocked=true; finnStop(); }
     function go(){ if(run.dead) return;
+      if(auto && !got){ blocked(); return; }
       if(got){ if(got.T.text!==text){ setText(got.T.text); run.home(); } playClip(got); }
       else { if(tries.length && text!==tries[tries.length-1].text){ setText(tries[tries.length-1].text); run.home(); } speak(); } }
     run.t=setTimeout(function(){
       if(run.dead) return; box.classList.add("talk");
       if(o.clip && soundOn){ if(ready) go(); else waiting=true; return; }
+      if(auto){ blocked(); return; }
       speak();
     }, 420);
     function playClip(c){
@@ -356,7 +359,7 @@
       a.onplay=function(){ cancelAnimationFrame(run.raf); run.raf=requestAnimationFrame(tick); };
       a.onended=function(){ cancelAnimationFrame(run.raf); if(run===finnRun && !fell){ lite(words.length-1); done(); } };
       a.onerror=fall;
-      var pr=a.play(); if(pr&&pr.catch) pr.catch(fall);
+      var pr=a.play(); if(pr&&pr.catch) pr.catch(function(err){ if(auto && err && err.name==="NotAllowedError" && !run.dead){ blocked(); return; } fall(); });
     }
     function speak(){
       if(run.dead) return;
@@ -372,6 +375,26 @@
     }
     box.querySelector(".k-fm").addEventListener("click",function(){ finn(raw, o); });
     return {stop:finnStop};
+  }
+  /* BWK.autoHi(fn) (Dec 2): a room's opening line plays by itself when the child arrives. fn is the room's own
+     greeting (e.g. function(){ say(HI,"dy-hi"); }). Browsers (iPhones above all) may refuse sound before the first
+     tap on a new page: then Finn stays quiet, her bubble shows the words, and the line plays on the first tap
+     anywhere (from click, never pointerdown). Only recorded clips play by themselves: no device voice. */
+  var finnAuto=null;
+  function autoHi(fn){
+    if(!soundOn) return;
+    setTimeout(function(){
+      if(finnRun) return;
+      var tok={blocked:false}; finnAuto=tok;
+      try{ fn(); }catch(e){}
+      finnAuto=null;
+      (function arm(){ document.addEventListener("click",function once(e){
+        if(!tok.blocked){ document.removeEventListener("click",once,true); return; }
+        if(e.target && e.target.closest && e.target.closest(".k-head,.k-sheet,.k-veil")) return;
+        document.removeEventListener("click",once,true); tok.blocked=false;
+        if(!finnTalking()) fn();
+      },true); })();
+    },650);
   }
   function finnRate(){ return LS.get("finnRate2",0.95); }
   // iPhones and iPads only let a page talk after a tap: say nothing, quietly, on the first tap.
@@ -615,7 +638,7 @@
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
     init:function(o){ cfg=o||{}; head(); breakClock(); setTimeout(function(){hello(false);},700); },
-    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
+    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, autoHi:autoHi, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
     reading:function(){return readOn;}
   };
 })();

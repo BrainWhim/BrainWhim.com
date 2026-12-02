@@ -111,7 +111,7 @@
   <div class="bar" id="bar"></div>
 </main>
 
-<script src="kids.js?v=1202c"></script>
+<script src="kids.js?v=1202d"></script>
 <script>
 (function(){
   "use strict";
@@ -163,11 +163,12 @@
       BHI="Big Moonlet, I have sticker challenges for you! Tap a sticker, then drag it to the right place.",
       PAGE={farm:"The farm page!",beach:"The beach page!",space:"The space page!"}, TADA="Let's count your stickers!",
       EMPTY="The page is empty! Tap a sticker to start.", YES="You did it!", ALL="You did all three! What a sticker star!", CLEAR="A fresh page!", OFF="Peeled off!";
-  function NAME(s){ return "A "+s.n+"!"; }
+  function NAME(s){ var n=s.n; if(/s$/.test(n)) return n.charAt(0).toUpperCase()+n.slice(1)+"!"; return (/^[aeio]/.test(n)?"An ":"A ")+n+"!"; }  // "An apple!", "Flowers!" (Dec 2)
   function MANY(n){ return n===1?"One sticker!":n+" stickers! Wonderful!"; }
   var LN={"sc-hi":HI,"sc-bhi":BHI,"sc-tada":TADA,"sc-empty":EMPTY,"sc-yes":YES,"sc-all":ALL,"sc-clear":CLEAR};
   ORDER.forEach(function(p){ LN["sc-p-"+p]=PAGE[p]; PAGES[p].tasks.forEach(function(t){ LN[t[2]]=t[1]; }); });
   for(var k in ST) LN["sc-n-"+k]=NAME(ST[k]);
+  for(var q=1;q<=30;q++) LN["sc-many-"+q]=MANY(q);
   BWK.lines(LN);
   BWK.init({here:"moonlets", voice:"finn", intro:HI, noHello:true});
   var $=function(id){return document.getElementById(id);};
@@ -188,6 +189,7 @@
   /* like Peekaboo: Finn's lines are said straight from a click */
   var talked=false;
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
+  function sayQ(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finnQ(t,o); }  // lines that come by themselves wait for Finn (Dec 2)
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(big?BHI:HI,big?"sc-bhi":"sc-hi"); });
   ["sc-hi","sc-bhi","sc-yes","bg-on","bg-off"].forEach(BWK.preload);
 
@@ -354,8 +356,8 @@
   function ask(){ if(!big||!T) return; var t=P().tasks[T.i]; if(t){ say(t[1],t[2]); } }
   function check(){ if(!big||!T||T.page!==cur) return; var t=P().tasks[T.i]; if(!t||!met(t[0])) return;
     T.done++; T.i++; goal(); SND.yes(); BWK.played&&BWK.played("stickers");
-    if(T.i>=P().tasks.length){ say(ALL,"sc-all"); bar(); return; }
-    say(YES,"sc-yes",{onend:function(){ setTimeout(ask,300); }}); }
+    if(T.i>=P().tasks.length){ sayQ(ALL,"sc-all"); bar(); return; }
+    sayQ(YES,"sc-yes",{onend:function(){ setTimeout(ask,300); }}); }
 
   /* ---------- Ta-da (Little): count the stickers one by one ---------- */
   var counting=false;
@@ -365,7 +367,7 @@
     say(TADA,"sc-tada",{onend:function(){ go(0); }});
     var started=false; setTimeout(function(){ if(!started) go(0); },4200);
     function go(i){ if(i===0){ if(started) return; started=true; }
-      if(i>=els.length){ counting=false; setTimeout(function(){ stage.querySelectorAll(".num").forEach(function(n){ n.remove(); }); },2200); say(MANY(els.length)); SND.yes(); return; }
+      if(i>=els.length){ counting=false; setTimeout(function(){ stage.querySelectorAll(".num").forEach(function(n){ n.remove(); }); },2200); sayQ(MANY(els.length), els.length<=30?"sc-many-"+els.length:null); SND.yes(); return; }
       var el=els[i], n=document.createElement("i"); n.className="num"; n.textContent=i+1; el.appendChild(n);
       el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); SND.count(i); setTimeout(function(){ go(i+1); },650); } }
 
@@ -388,6 +390,7 @@
   /* Finn's hello on the first tap that doesn't say something itself (like Peekaboo) */
   document.addEventListener("click",function(e){ if(talked||!e.target.isConnected||e.target.closest("#sheet,#stage .sk,#pages,.chip,.k-head,.k-sheet,.k-veil")) return;
     if(big){ say(BHI,"sc-bhi",{onend:function(){ setTimeout(ask,300); }}); } else say(HI,"sc-hi"); });
+  BWK.autoHi(function(){ if(big){ say(BHI,"sc-bhi",{onend:function(){ setTimeout(ask,300); }}); } else say(HI,"sc-hi"); });  // the opening line plays on arrival (Dec 2)
 
   document.documentElement.style.setProperty("--tw",(tw()|0)+"px");
   pages(); setBg(); drawPage(); bar(); if(big){ S.pages[cur]=S.pages[cur]||[]; startBig(); }
