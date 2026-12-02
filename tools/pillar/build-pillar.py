@@ -204,6 +204,10 @@ R("o.innerHTML='<span class=\"lbl\" style=\"font-size:'+G.font+'px\">'+c.name+'<
 R("var G_DESK ={bw:900,bh:630,core:168,", "function goRoom(id){ var el=$(id); if(!el) return; $(\"lane\").scrollTo({top:el.getBoundingClientRect().top-$(\"lane\").getBoundingClientRect().top+$(\"lane\").scrollTop-16,behavior:\"smooth\"}); el.classList.add(\"lit\"); setTimeout(function(){ el.classList.remove(\"lit\"); },1600); }\nvar G_DESK ={bw:900,bh:630,core:168,")
 R('$("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };',
   '$("cue").onclick=function(){ $("lane").scrollTo({top:$("rooms").offsetTop-8,behavior:"smooth"}); };\ndocument.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest(\'a[href^="#r-"]\'); if(!a||a.classList.contains("orb")) return; e.preventDefault(); closeWin(); goRoom(a.getAttribute("href").slice(1)); });')
+R('var PILLAR="home";', 'var PILLAR="@@PILLAR@@";')   # the pillar's own sidebar card (Dec 2)
+_w = re.findall(r'var WHIMS=\[.*?\];', s); assert len(_w)==1
+s = s.replace(_w[0], 'var WHIMS='+C.pop('WHIMS')+';')   # the pillar's own whims (Dec 2)
+R('var SKYWORD="wonder";', 'var SKYWORD="@@SKY@@";')   # the skywriting comet's companion word (Dec 2)
 for k,v in C.items(): s=s.replace("@@"+k+"@@",v)
 assert "@@" not in s, s[s.index("@@")-60:s.index("@@")+60]
 import os
