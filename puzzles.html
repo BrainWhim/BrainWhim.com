@@ -67,6 +67,15 @@ header.top .bw-bell{width:36px;height:36px;padding:0!important;margin-left:18px!
 .seat-av{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;margin:2px 0 8px}
 .seat-name{font-size:16px;font-weight:700;margin:0 0 2px}
 .seat-rank{font-size:12px;color:var(--gold-b);letter-spacing:.04em;margin:0 0 10px}
+.bar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8913f,#f0d27a);border-radius:3px}
+.seat-next{font-size:11px;color:rgba(255,255,255,.65);margin:0 0 6px}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ladder li{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:10px;font-size:12.5px}
+.ladder li small{margin-left:auto;font-size:11px;color:rgba(255,255,255,.55);font-weight:600}
+.ladder li.me{background:rgba(229,193,88,.12);color:var(--gold-b)}
+.ladder li.me small{color:var(--gold-b)}
+.ladder svg{flex:0 0 auto}
 .tiers{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
 .tiers li{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:12px;line-height:1.45;color:rgba(255,255,255,.82)}
 .tiers b{display:block;font-size:12.5px;color:#fff;margin-bottom:1px}
@@ -399,7 +408,13 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     <button class="seat-av" id="seatAv" type="button" aria-label="Choose your avatar"></button>
     <p class="seat-name" id="seatName">Visiting the Puzzles</p>
     <p class="seat-rank" id="seatRank">Every daily puzzle is free</p>
+    <div class="bar" id="seatBar" hidden><i id="seatFill"></i></div>
+    <p class="seat-next" id="seatNext"></p>
     <div id="seatActs" style="width:100%"></div>
+  </section>
+  <section class="panel" id="pLadder">
+    <h3>Celestial Standing</h3>
+    <ul class="ladder" id="ladder"></ul>
   </section>
   <section class="panel" id="pStreak">
     <h3 class="gold">Your Puzzle Streak</h3>
@@ -481,10 +496,12 @@ function place(){
 var openId=null;
 function openWin(id){
   var store=$("panelStore"); if(openId) store.appendChild($(openId));
-  openId=id; $("winBody").appendChild($(id)); $("win").classList.add("on"); $("veil").classList.add("on");
+  openId=id; $("winBody").appendChild($(id));
+  if(id==="pSeat"&&PHONE.matches&&$("pLadder")) $("winBody").appendChild($("pLadder"));   /* Celestial Standing under Your Seat on phones, every hub page (Dec 3) */
+  $("win").classList.add("on"); $("veil").classList.add("on");
   var f=$("win").querySelector("a,button:not(.x)"); if(f&&!PHONE.matches) f.focus({preventScroll:true});
 }
-function closeWin(){ if(openId){ $("panelStore").appendChild($(openId)); openId=null; } $("win").classList.remove("on"); $("veil").classList.remove("on"); }
+function closeWin(){ var b=$("winBody"); while(b.firstChild) $("panelStore").appendChild(b.firstChild); openId=null; $("win").classList.remove("on"); $("veil").classList.remove("on"); }
 [].forEach.call(document.querySelectorAll("[data-open]"),function(b){ b.onclick=function(){ openWin(b.dataset.open); }; });
 $("winX").onclick=closeWin; $("veil").onclick=closeWin;
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeWin(); });
@@ -515,6 +532,11 @@ $("pWhim").onclick=nextWhim;
 
 /* ---------- seat (signed in or a Visitor) ---------- */
 function avHtml(p,size){ return window.BWAvatar?BWAvatar.html(p,{size:size}):""; }
+function ladder(prof){
+  var R=(window.BWAvatar&&BWAvatar.RANKS)||[{name:"Baby Pawn Star",min:0},{name:"Whimsical Star",min:25},{name:"Wandering Comet",min:75},{name:"Rising Moon",min:150},{name:"Event Horizon",min:300},{name:"Quantum Brainwave",min:600},{name:"Keeper of the Cosmos",min:1000}];
+  var mine=prof&&window.BWAvatar?BWAvatar.rank(Number(prof.skill_points)||0).i:-1, av=(prof&&prof.avatar)||"sunny";
+  $("ladder").innerHTML=R.map(function(r,i){ return '<li'+(i===mine?' class="me"':'')+'>'+(window.BWAvatar?BWAvatar.svg(i===mine?av:"sunny",{size:30,ring:i}):'')+'<span>'+esc(r.name)+'</span><small>'+(i===mine?'You':r.min)+'</small></li>'; }).join("");
+}
 function seat(st){
   var signed=st&&st.user, p=(st&&st.profile)||{};
   tier=signed?(st.member?"club":"guest"):"visitor";
@@ -525,11 +547,14 @@ function seat(st){
     var srk=$("seatRank"); srk.textContent=(rk?rk.name+" · ":"")+pts+" points";
     /* Club Members get their own line with Manage Membership, as on Home and Play (Nov 30) */
     if(st.member){ var scm=document.createElement("span"); scm.className="seat-club"; scm.innerHTML='Club Member<a href="member.html">Manage Membership</a>'; scm.style.cssText="display:block;margin-top:3px;color:#F2BE45;font-weight:700"; srk.appendChild(scm); }
+    if(rk&&rk.next){ $("seatBar").hidden=false; $("seatFill").style.width=Math.max(4,Math.round((pts-rk.min)/(rk.next-rk.min)*100))+"%"; $("seatNext").textContent=(rk.next-pts)+" more to "+rk.nextName; }
+    else { $("seatBar").hidden=true; $("seatNext").textContent=rk?"The top of the ladder":""; }
     $("seatActs").innerHTML='<div class="btns"><button class="btn" type="button" id="seatAvBtn">Avatar</button><button class="btn" type="button" id="seatOut">Sign Out</button></div>';
     $("seatAvBtn").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
     $("seatOut").onclick=function(){ if(window.BW) BW.signOut(); };
     $("seatAv").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
   } else {
+    $("seatBar").hidden=true; $("seatNext").textContent="";
     $("seatName").textContent="Visiting the Puzzles";
     $("seatRank").textContent="Every daily puzzle is free";
     $("seatActs").innerHTML='<p class="center" style="font-size:12px">A free account saves your streaks on any phone or computer.</p><button class="btn" type="button" id="seatIn">Sign In or Create Account</button>';
@@ -538,6 +563,7 @@ function seat(st){
   }
   $("pbAv").innerHTML=avHtml(signed?p:null,24)||"👤";
   streaks();
+  ladder(signed?p:null);
 }
 function state(){ return window.BW&&BW.user&&BW.user()?{user:BW.user(),profile:BW.profile(),member:BW.member()}:null; }
 function paintAll(){ week(); today(); streaks(); }

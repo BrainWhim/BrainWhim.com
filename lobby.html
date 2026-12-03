@@ -628,9 +628,27 @@ body.is-member .premium-passport-card { display: none !important; }
   .dashboard-sidebar-left { padding: 14px 14px; gap: 12px; }
   .dashboard-sidebar-left .whim-box { display: none; }
   .dashboard-sidebar-left .sidebar-glass-container, .dashboard-sidebar-left .premium-passport-card { padding-top: 14px; padding-bottom: 14px; }
+  .dashboard-sidebar-left .seat-av { width: 72px; height: 72px; }   /* Dec 3: signed in, the sidebar must not scroll */
+  .dashboard-sidebar-left #ladderHint { display: none; }
 }
 .seat-rank:empty { display: none; }
-.seat-rank { margin: 2px 0 6px; font-size: 12px; color: #E5C158; letter-spacing: 0.03em; }
+.seat-rank { margin: 2px 0 6px; font-size: 12px; color: #E5C158; letter-spacing: 0.03em; text-align: center; }
+/* Dec 3: Your Seat matches the hub pages (Welcome back, gold rank, bar, next rank, buttons side by side) */
+#seatHint:empty { display: none; }
+.lb-bar { width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 0 0 2px; }
+.lb-bar[hidden] { display: none; }
+.lb-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8913f, #f0d27a); border-radius: 3px; }
+.lb-snext { margin: 0 0 4px; font-size: 11px; color: rgba(255, 255, 255, 0.65); text-align: center; }
+.lb-snext:empty { display: none; }
+#authOut:not(.closed) { display: flex; flex-wrap: wrap; gap: 8px; }
+#authOut #needName { flex-basis: 100%; }
+#authOut > .btn { flex: 1 1 0; min-width: 0; margin: 0; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.lb-ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lb-ladder li { display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 10px; font-size: 12.5px; }
+.lb-ladder li small { margin-left: auto; font-size: 11px; color: rgba(255, 255, 255, 0.55); font-weight: 600; }
+.lb-ladder li.me { background: rgba(229, 193, 88, 0.12); color: #E5C158; }
+.lb-ladder li.me small { color: #E5C158; }
+.lb-ladder svg { flex: 0 0 auto; }
 .seat-club { display: block; margin-top: 3px; color: #F2BE45; font-weight: 700; }
 .seat-club a { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(255, 255, 255, 0.75); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
 /* intro and About (Nov 30) */
@@ -928,6 +946,8 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
   <button class="seat-av" id="seatAv" type="button" onclick="window.BWAvatar&&BWAvatar.studio()" aria-label="Choose your avatar" title="Choose your avatar" hidden></button>
   <p class="who" id="who">Checking…</p>
   <p class="seat-rank" id="seatRank"></p>
+  <div class="lb-bar" id="seatBar" hidden><i id="seatFill"></i></div>
+  <p class="lb-snext" id="seatNext"></p>
   <p class="hint" id="seatHint">Sign in or create a free account. No page change.</p>
   <p class="err" id="authErr"></p>
   <div id="authForm">
@@ -944,17 +964,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 </section>
 <section class="lb-stand" id="lbStand" aria-label="Celestial Standing">
   <h4>Celestial Standing</h4>
-  <div class="lb-meter"><i id="lbMeter"></i></div>
-  <p class="lb-next" id="lbNext">Sign in and every win starts your climb.</p>
-  <ol class="lb-ranks">
-    <li id="tier0">Baby Pawn Star<span>0</span></li>
-    <li id="tier1">Whimsical Star<span>25</span></li>
-    <li id="tier2">Wandering Comet<span>75</span></li>
-    <li id="tier3">Rising Moon<span>150</span></li>
-    <li id="tier4">Event Horizon<span>300</span></li>
-    <li id="tier5">Quantum Brainwave<span>600</span></li>
-    <li id="tier6">Keeper of the Cosmos<span>1,000</span></li>
-  </ol>
+  <ul class="lb-ladder" id="lbLadder"></ul>
 </section>
 </div>
 <div class="premium-passport-card">
@@ -1402,6 +1412,19 @@ function ready(){
     paint(st.user ? {user:st.user} : null);
   });
 }
+function lbLadder(prof){   /* the hub pages' ladder() (Dec 3) */
+  var el=document.getElementById("lbLadder"); if(!el) return;
+  var R=(window.BWAvatar&&BWAvatar.RANKS)||[{name:"Baby Pawn Star",min:0},{name:"Whimsical Star",min:25},{name:"Wandering Comet",min:75},{name:"Rising Moon",min:150},{name:"Event Horizon",min:300},{name:"Quantum Brainwave",min:600},{name:"Keeper of the Cosmos",min:1000}];
+  var mine=prof&&window.BWAvatar?BWAvatar.rank(Number(prof.skill_points)||0).i:-1, av=(prof&&prof.avatar)||"sunny";
+  el.innerHTML=R.map(function(r,i){ return '<li'+(i===mine?' class="me"':'')+'>'+(window.BWAvatar?BWAvatar.svg(i===mine?av:"sunny",{size:30,ring:i}):'')+'<span>'+String(r.name).replace(/[&<>]/g,"")+'</span><small>'+(i===mine?'You':r.min.toLocaleString("en-US"))+'</small></li>'; }).join("");
+}
+document.addEventListener("DOMContentLoaded",function(){ var l=document.getElementById("lbLadder"); if(l&&!l.children.length) lbLadder(null); });
+function lbSeatBar(pts){
+  var bar=document.getElementById("seatBar"), fill=document.getElementById("seatFill"), nx=document.getElementById("seatNext");
+  var rk=pts==null||!window.BWAvatar?null:BWAvatar.rank(pts);
+  if(rk&&rk.next){ bar.hidden=false; fill.style.width=Math.max(4,Math.round((pts-rk.min)/(rk.next-rk.min)*100))+"%"; nx.textContent=(rk.next-pts)+" more to "+rk.nextName; }
+  else { bar.hidden=true; nx.textContent=rk?"The top of the ladder":""; }
+}
 async function paint(session){
   var who=document.getElementById("who");
   var form=document.getElementById("authForm");
@@ -1418,23 +1441,20 @@ async function paint(session){
     var seatBtn=document.getElementById("seatAction");
     if(seatBtn) seatBtn.textContent = sessionUser.is_anonymous ? "Sign In" : "Sign Out";
     who.textContent=handle ? ("Signed in as "+handle) : "Signed in";
-    document.getElementById("seatHint").textContent=handle
-      ? ("Friends invite you as "+handle+".")
+    document.getElementById("seatHint").textContent=(prof && prof.username)
+      ? ""
       : "Save a public username so friends can invite you.";
     form.classList.add("closed"); out.classList.remove("closed");
     document.getElementById("needName").style.display=(prof && prof.username)?"none":"flex";
     listenNotices();
     myPts=Number((prof && prof.skill_points)||0);
     var tier = window.BWAvatar ? BWAvatar.rank(myPts).i : 0;
-    for(var i=0;i<7;i++){ var el=document.getElementById("tier"+i); if(el){ el.classList.toggle("here", i===tier); el.classList.toggle("past", i<tier); } }
-    if(window.BWAvatar){ var rk=BWAvatar.rank(myPts), mt=document.getElementById("lbMeter"), nx=document.getElementById("lbNext");
-      if(mt) mt.style.width=(rk.next?Math.round(100*(myPts-rk.min)/(rk.next-rk.min)):100)+"%";
-      if(nx) nx.textContent=rk.next?((rk.next-myPts)+" points to "+rk.nextName):"The highest rank in the house."; }
+    lbSeatBar(myPts); lbLadder({skill_points:myPts, avatar:prof&&prof.avatar});
     myMember=!!(prof && prof.member);
     myGuest = handle==="Visitor";
     paintSeatAv();
     var title=window.BWAvatar ? BWAvatar.rank(myPts).name : (typeof bwTitle==="function"?bwTitle(myPts):"New");
-    who.textContent=handle||"Signed in";
+    who.textContent=handle==="Visitor"?"Welcome, Visitor":("Welcome back, "+(handle||"friend"));
     var srk=document.getElementById("seatRank"); if(srk){ srk.textContent=title+" · "+myPts+" points";
       if(myMember){ var scm=document.createElement("span"); scm.className="seat-club"; scm.innerHTML='Club Member<a href="member.html">Manage Membership</a>'; srk.appendChild(scm); } }
     document.body.classList.toggle("is-member", myMember);
@@ -1444,8 +1464,7 @@ async function paint(session){
     var yt=document.getElementById("yourTables"); if(yt) yt.hidden=true;
     stopPresence();
     myName=""; myPts=0; myMember=false; myProf=null; myGuest=true; paintSeatAv();
-    for(var k=0;k<7;k++){ var tk=document.getElementById("tier"+k); if(tk) tk.classList.remove("here","past"); }
-    var mt0=document.getElementById("lbMeter"); if(mt0) mt0.style.width="0%"; var nx0=document.getElementById("lbNext"); if(nx0) nx0.textContent="Sign in and every win starts your climb.";
+    lbSeatBar(null); lbLadder(null);
     who.textContent="Sign in to keep a seat";
     var srk0=document.getElementById("seatRank"); if(srk0) srk0.textContent=""; document.body.classList.remove("is-member");
     document.getElementById("seatHint").textContent="Sign in with your email, phone, or username. Visitors can play The House (10 free games).";
@@ -1598,8 +1617,8 @@ async function saveUsername(){
   var r=await sb.from("profiles").upsert({id:sessionUser.id, username:username, display_name:username});
   if(r.error){ bwErr(r.error); return; }
   myName=username;
-  document.getElementById("who").textContent="Signed in as "+username;
-  document.getElementById("seatHint").textContent="Friends invite you as "+username+".";
+  document.getElementById("who").textContent="Welcome back, "+username;
+  document.getElementById("seatHint").textContent="";
   document.getElementById("needName").style.display="none";
 }
 ready();
