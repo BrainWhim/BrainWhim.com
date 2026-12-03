@@ -11,10 +11,10 @@
 /* ==========================================================================
    BrainWhim · Moonlets: Letter Lights (Nov 17, 2026), a Moon Game for the ABCs. A slate in a cozy schoolhouse nook at golden hour.
    Trace each stroke of a big letter with a finger, from the green dot along the arrow: the traced part lights up gold (and hums,
-   higher as it goes). A finished letter glows, Finn says its name and sound ("B says buh, as in bunny") and its picture pops up;
+   higher as it goes). A finished letter glows, Finn says its name and word ("B is for bunny! Bunny starts with B."; Dec 2: no spelled-out sounds, Judy) and its picture pops up;
    one of 26 little lights fills. Big Moonlet: lowercase letters, and the trace must stay closer to the line.
    Strokes: our own manuscript shapes in a 100×120 box (top 10, middle 46, base 90, tails to 112), as lines, arcs and curves,
-   sampled to points. Saved: bwk.letters {up:{A:1…}, lo:{a:1…}, at, atLo}. Lines ll-*. Test hook LLO.
+   sampled to points. Saved: bwk.letters {up:{A:1…}, lo:{a:1…}, at, atLo}. Lines ll-* (letter lines ll2-a…z; "Now trace the letter A!" ll-t-a…z, little ll-tl-a…z, Dec 2). Test hook LLO.
    Judy's photos (ll/): bg, slate frame, the pictures; drawn stand-ins until then (the Slime Lab animals stand in where they fit).
    ========================================================================== */
 .bg{position:fixed;inset:-12px;z-index:-1;background:#e7c891 linear-gradient(180deg,#f5d9a6,#e2b97c 55%,#b98a58) center/cover;filter:blur(1.2px) brightness(.92)}
@@ -198,8 +198,11 @@ html.llsl .slate svg{background:none;box-shadow:inset 0 4px 10px rgba(0,0,0,.4);
   var HI="Let's light up the letters! Trace the glowing line with your finger. Start at the green dot!",
       START="Start at the green dot, and follow the arrow!", NEXT="Now the next line!", ALL="You lit up every letter! You're a letter star!", GO="Tap a little light to pick a letter!";
   var LN={"ll-hi":HI,"ll-start":START,"ll-next":NEXT,"ll-all":ALL,"ll-go":GO};
-  function line(L){ return L==="X" ? "X! X makes the sound at the end of fox." : L+"! "+L+" says "+W[L][1]+", as in "+W[L][0]+"."; }
-  ABC.forEach(function(L){ LN["ll-"+L.toLowerCase()]=line(L); });
+  /* Dec 2 (Judy): no spelled-out sounds ("ah", "huh", "zuh" read as real words); the word itself carries the sound */
+  function line(L){ var w=W[L][0]; return L==="X" ? "X is in fox! You can hear it at the end: fox!" : L==="Q" ? "Q is for queen bee! Queen starts with Q." : L+" is for "+w+"! "+w.charAt(0).toUpperCase()+w.slice(1)+" starts with "+L+"."; }
+  /* the letter to trace, said by Finn (recorded; the old device-voice name "ay" was read as "eye") */
+  function trace(L,lo){ return lo ? "Now trace the little letter "+L.toLowerCase()+"!" : "Now trace the letter "+L+"!"; }
+  ABC.forEach(function(L){ var l=L.toLowerCase(); LN["ll2-"+l]=line(L); LN["ll-t-"+l]=trace(L,false); LN["ll-tl-"+l]=trace(L,true); });
   BWK.lines(LN);
   BWK.init({here:"moonlets", voice:"finn", intro:HI, noHello:true});
   var $=function(id){return document.getElementById(id);};
@@ -274,7 +277,7 @@ html.llsl .slate svg{background:none;box-shadow:inset 0 4px 10px rgba(0,0,0,.4);
     cur.mk=el("g",{},sv); cur.spark=el("path",{d:"M0 -3.4l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z","class":"spark",opacity:0},sv);
     marker(); lights(); bar();
     /* a new letter: Finn's bubble stops showing the last letter's sound (quietly; tapping Finn still talks) */
-    if(setup.n++ && !keepFinn){ talked=true; BWK.finnStop(); top.innerHTML='<div class="k-finn k-finn-in">'+face("llS"+setup.n)+'<p class="k-fb">Now trace '+(big?'little ':'')+k+'! Start at the green dot.</p></div>'; }
+    if(setup.n++ && !keepFinn){ say(trace(cur.L,big),(big?"ll-tl-":"ll-t-")+k.toLowerCase()); }
   }
   setup.n=0;
   /* the green start dot (numbered when there's more than one line) and an arrow showing the way */
@@ -302,7 +305,7 @@ html.llsl .slate svg{background:none;box-shadow:inset 0 4px 10px rgba(0,0,0,.4);
     $("card").innerHTML='<div class="pic">'+picHTML(L)+'</div><b><u>'+shown+'</u>'+w.slice(1)+'</b>';
     sizeCard();
     var n=Object.keys(big?S.lo:S.up).length;
-    say(line(L),"ll-"+L.toLowerCase(),{onend:function(){ if(n===26&&!S[big?"allLo":"all"]){ S[big?"allLo":"all"]=1; save(); SND.all(); say(ALL,"ll-all"); } }});
+    say(line(L),"ll2-"+L.toLowerCase(),{onend:function(){ if(n===26&&!S[big?"allLo":"all"]){ S[big?"allLo":"all"]=1; save(); SND.all(); say(ALL,"ll-all"); } }});
     lights(); bar(); }
   function sizeCard(){ var st=$("stage"), r=st.getBoundingClientRect(), port=matchMedia("(orientation:portrait)").matches;
     var pc=Math.round(Math.max(70,Math.min(190, port? r.height*.24 : r.width*.22))); $("card").style.setProperty("--pc",pc+"px"); }
@@ -312,11 +315,11 @@ html.llsl .slate svg{background:none;box-shadow:inset 0 4px 10px rgba(0,0,0,.4);
   function up(e){ if(!drag||drag.id!==e.pointerId) return; var moved=drag.moved; drag=null; humOff(); if(cur) cur.spark.setAttribute("opacity",0);
     if(cur&&!cur.done&&!moved){ misses++; if(misses===2){ SND.nope(); say(START,"ll-start"); } } }
   sv.addEventListener("pointerup",up); sv.addEventListener("pointercancel",up);
-  $("card").addEventListener("click",function(){ if(cur&&cur.done) say(line(cur.L),"ll-"+cur.L.toLowerCase()); });
+  $("card").addEventListener("click",function(){ if(cur&&cur.done) say(line(cur.L),"ll2-"+cur.L.toLowerCase()); });
 
   /* ---------- the 26 little lights (tap one to pick that letter) ---------- */
   function lights(){ var h="", done=big?S.lo:S.up, at=big?S.atLo:S.at;
-    ABC.forEach(function(L,i){ var k=big?L.toLowerCase():L; h+='<button class="'+(done[k]?'on':'')+(i===at?' cur':'')+'" data-i="'+i+'" data-say="'+NAME[L]+'" aria-label="Letter '+NAME[L]+(done[k]?', lit':'')+'">'+k+'</button>'; });
+    ABC.forEach(function(L,i){ var k=big?L.toLowerCase():L; h+='<button class="'+(done[k]?'on':'')+(i===at?' cur':'')+'" data-i="'+i+'" aria-label="Letter '+NAME[L]+(done[k]?', lit':'')+'">'+k+'</button>'; });
     $("lights").innerHTML=h; }
   $("lights").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; BWK.sfx("tap"); BWK.finnStop(); humOff();
     if(big) S.atLo=+b.dataset.i; else S.at=+b.dataset.i; save(); setup(); });
@@ -324,8 +327,8 @@ html.llsl .slate svg{background:none;box-shadow:inset 0 4px 10px rgba(0,0,0,.4);
 
   /* ---------- the bottom row ---------- */
   function bar(){ var done=cur&&cur.done;
-    $("bar").innerHTML='<button class="chip" data-a="back" data-say="Back"><em>◀</em><span>Back</span></button>'+
-      '<button class="chip go'+(done?' pulse':'')+'" data-a="next" data-say="Next letter"><em>▶</em><span>Next letter</span></button>'+
+    $("bar").innerHTML='<button class="chip" data-a="back"><em>◀</em><span>Back</span></button>'+
+      '<button class="chip go'+(done?' pulse':'')+'" data-a="next"><em>▶</em><span>Next letter</span></button>'+
       '<button class="chip bigc" data-a="big" aria-pressed="'+big+'"><i class="sw"></i><span>Big Moonlet</span></button>'+
       '<button class="chip" data-a="games" data-say="More games"><em>☾</em><span>More games</span></button>'; }
   $("bar").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; BWK.sfx("tap");

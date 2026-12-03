@@ -179,6 +179,7 @@ body.big .count{display:block}
   var SONGS=[["Bubble Pop","bb-m1"],["Disco Dance","bb-m2"],["Steel Drums","bb-m3"],["Robot Boogie","bb-m4"],["Hoedown","bb-m5"],["Super Hero","bb-m6"],["Moonlight Bop","bb-m7"]];
   var LN={"bb-hi":HI,"bb-pick":PICK,"bb-paste":PASTE,"bb-good":GOOD,"bb-z1":Z[0],"bb-z2":Z[1],"bb-z3":Z[2],"bb-z4":Z[3],"bb-tongue":Z[4],"bb-rinse":RINSE,"bb-done":DONE,"bb-night":NIGHT,"bb-tip":TIP,"bb-pause":PAUSE,"bb-fairy":FAIRY,
     "bb-m1":"Bubble Pop!","bb-m2":"Disco Dance!","bb-m3":"Steel Drums!","bb-m4":"Robot Boogie!","bb-m5":"Hoedown!","bb-m6":"Super Hero!","bb-m7":"Moonlight Bop!"};
+  AN.forEach(function(a){ LN["bb-b-"+a[1]]=a[1].charAt(0).toUpperCase()+a[1].slice(1)+"! Let's brush together!"; });  /* the buddy says hi when picked (Dec 2) */
   BWK.lines(LN);
   BWK.init({here:"moonlets", voice:"finn", intro:HI, noHello:true});
   var $=function(id){return document.getElementById(id);};
@@ -471,7 +472,7 @@ body.big .count{display:block}
     $("tube").classList.remove("pulse"); $("cup").classList.remove("pulse"); $("buddy").className=""; }
   function fmt(s){ s=Math.ceil(s); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
   function partAt(t){ var P=parts(), a=0; for(var i=0;i<P.length;i++){ if(t<a+P[i]) return {i:i, t:t-a, len:P[i]}; a+=P[i]; } return {i:P.length, t:0, len:0}; }
-  function begin(){ if(S.buddy==null){ pickBuddy(true); return; } T.ph="paste"; if(!T.mus){ T.mus=true; beat=0; nextT=0; } $("tube").classList.add("pulse"); say(PASTE,"bb-paste"); bar(); }
+  function begin(){ if(S.buddy==null){ pickBuddy(true); return; } T.ph="paste"; if(!T.mus){ T.mus=true; beat=0; nextT=0; } $("tube").classList.add("pulse"); sayQ(PASTE,"bb-paste"); bar(); }
   function squeeze(){ if(T.ph!=="paste") return; var tb=$("tube"); tb.classList.remove("pulse","squeeze"); void tb.offsetWidth; tb.classList.add("squeeze"); SND.squeeze();
     T.pasted=true; $("dab").classList.add("on"); T.ph="brush"; bar();
     function go(){ if(T.ph==="brush"&&!T.run) start(); } say(GOOD,"bb-good",{onend:function(){ setTimeout(go,300); }}); setTimeout(go,7000); }
@@ -537,9 +538,9 @@ body.big .count{display:block}
 
   /* ---------- buddy picker ---------- */
   function pickBuddy(thenBegin){ var h='<h2>Pick a brushing buddy</h2><div class="pick">';
-    AN.forEach(function(a,i){ h+='<button data-i="'+i+'" data-say="'+a[1]+'" class="'+(S.buddy===i?'on':'')+'"><img src="sl/c-'+a[0]+'.webp?v=1115a" alt="">'+a[1]+'</button>'; });
+    AN.forEach(function(a,i){ h+='<button data-i="'+i+'" class="'+(S.buddy===i?'on':'')+'"><img src="sl/c-'+a[0]+'.webp?v=1115a" alt="">'+a[1]+'</button>'; });
     var box=BWK.sheet(h+'</div>'); say(PICK,"bb-pick");
-    box.querySelector(".pick").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; S.buddy=+b.dataset.i; save(); buddyPic(); BWK.sfx("yay"); BWK.closeSheet(true);
+    box.querySelector(".pick").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; S.buddy=+b.dataset.i; save(); buddyPic(); BWK.sfx("yay"); BWK.closeSheet(true); var bn=AN[S.buddy][1]; say(bn.charAt(0).toUpperCase()+bn.slice(1)+"! Let's brush together!","bb-b-"+bn);
       var bd=$("buddy"); bd.className=""; void bd.offsetWidth; bd.className="cheer"; setTimeout(function(){ bd.className=""; },800); if(thenBegin) setTimeout(begin,500); }); }
 
   /* ---------- the week chart: this week, Sunday to Saturday, and the Tooth Fairy count ---------- */
