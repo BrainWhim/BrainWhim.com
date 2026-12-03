@@ -110,7 +110,7 @@ html.phpage .book{background:url("sk/page.jpg?v=1117a") 0 0/215px 215px repeat;b
     <div id="stage"><div id="sky" role="application" aria-label="The night sky"></div><div id="stk" aria-hidden="true"></div></div>
   </section>
 </main>
-<script src="kids.js?v=1202e"></script>
+<script src="kids.js?v=1203a"></script>
 <script src="kids-games.js?v=1110b"></script>
 <script src="stickers-sky.js?v=1117a"></script>
 <script>
@@ -182,6 +182,7 @@ function bonusPick(lv){ var mx=Math.max.apply(null,LVD[lv].c), pool=SKY.filter(f
 var P=null, C=null, gen=0, busy=false, GEO=null, said={}, SEL=-1, DR={}, HR=[];
 function msg(t){ $("#cmsg").textContent=t||""; }
 function say(t){ BWK.say(t); }
+function sayQ(t){ BWK.sayQ(t); }  /* lines that come by themselves wait their turn (Dec 3) */
 function sayOnce(k,t){ if(said[k]) return; said[k]=1; say(t); }
 function ek(a,b){ return a<b?a+"-"+b:b+"-"+a; }
 function start(bonus){ gen++; busy=false; said={}; SEL=-1; var t=today(), lv=lvOf(t.wd);
@@ -191,7 +192,7 @@ function start(bonus){ gen++; busy=false; said={}; SEL=-1; var t=today(), lv=lvO
   if(P.done) P.i=P.ids.length-1;
   load(); saveCur();
   if(P.done){ C.e.forEach(function(e){ DR[ek(e[0],e[1])]=1; }); drawSky(); drawCard(true); msg("All of tonight's stars are found! Tap Menu for Bonus Stars."); return; }
-  if(bonus) say(BONUS); else if(P.i===0&&!P.dr.length){ say(ST.n<1?FIRST:START); msg(ST.n<1?"Tap a dotted line to draw it. Each star's number says how many lines it needs!":"Find the hidden picture!"); } }
+  if(bonus) sayQ(BONUS); else if(P.i===0&&!P.dr.length){ sayQ(ST.n<1?FIRST:START); msg(ST.n<1?"Tap a dotted line to draw it. Each star's number says how many lines it needs!":"Find the hidden picture!"); } }
 function saveCur(){ if(!P||P.bonus) return; ST.day=today().n; ST.cur={lv:P.lv,i:P.i,hints:P.hints,done:P.done,dr:Object.keys(DR)}; save(); }
 function load(){ C=BYID[P.ids[P.i]]; DR={}; (P.dr||[]).forEach(function(k){ DR[k]=1; }); P.dr=[]; SEL=-1; clearHint();
   puzzle(); $("#cnum").textContent=(P.bonus?"":"Constellation "+(P.i+1)+" of "+P.ids.length+" · ")+C.n.length+" stars";
@@ -314,10 +315,10 @@ function found(){ busy=true; HK=-1; drawCard(true); drawLines(); var g=gen, c=C,
   setTimeout(function(){ if(g!==gen) return; sk.classList.add("on"); sStick(); },450);
   setTimeout(function(){ if(g!==gen) return; var last=P.i+1>=P.ids.length;
     foundSheet(c,first,last?(P.bonus?"Done":"Done"):"Next constellation",function(){ if(g!==gen) return;
-      if(last){ win(); return; } busy=false; P.i++; saveCur(); load(); saveCur(); msg("Here's the next star card."); say(NEXTC); }); },1700); }
+      if(last){ win(); return; } busy=false; P.i++; saveCur(); load(); saveCur(); msg("Here's the next star card."); sayQ(NEXTC); }); },1700); }
 function foundSheet(c,first,btn,then){ var box=BWK.sheet('<div class="fnd">'+(first?'<span class="new">New sticker!</span>':'')+'<h2 style="margin:2px 0 4px">'+c.nm+'</h2><div class="pic">'+sticker(c)+'</div><p>'+c.fact+'</p>'+
     (btn?'<div class="k-row"><button class="k-btn" data-a="go">'+btn+'</button></div>':'')+'</div>',then);
-  var b=box.querySelector('[data-a=go]'); if(b) b.onclick=function(){ BWK.closeSheet(true); }; say("You found "+c.nm+"! "+c.fact); return box; }
+  var b=box.querySelector('[data-a=go]'); if(b) b.onclick=function(){ BWK.closeSheet(true); }; sayQ("You found "+c.nm+"! "+c.fact); return box; }
 function starsOf(h){ return h===0?3:h<=2?2:1; }
 function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patch("stickers"); sWin();
   setTimeout(function(){ if(g!==gen) return; var s=starsOf(P.hints), have=Object.keys(ST.book).length;
@@ -327,7 +328,7 @@ function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patc
     box.querySelector('[data-a=more]').onclick=function(){ BWK.closeSheet(true); start(true); };
     box.querySelector('[data-a=book]').onclick=function(){ book(); };
     box.querySelector('[data-a=out]').onclick=BWG.toOutpost;
-    say(fresh?WINP:(P.bonus?WINB:WIN)); },300); }
+    sayQ(fresh?WINP:(P.bonus?WINB:WIN)); },300); }
 
 /* ---------- the Sticker Book ---------- */
 function book(){ var have=Object.keys(ST.book).length, h='<h2>My Sticker Book</h2><p style="margin:0">'+have+' of '+SKY.length+' stickers. Tap one to read about it.</p><div class="book" data-bws="off">';

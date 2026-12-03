@@ -90,7 +90,7 @@
      (jo-voice/; BWK.init({voice:"jo"}), Judy's ElevenLabs "Jo - Read to Me"), Finn in Moonlets (finn/), the Outpost voice in The Outpost and its activities (outpost-voice/; BWK.init({voice:"outpost"})), Sophie's host in her three games (sophie-voice/; BWK.init({voice:"sophie"}), ElevenLabs "Sophie's Host - BrainWhim", Dec 2).
      A line with no recording yet falls back to Finn's clip, then to the device voice. Pages add their lines
      with BWK.lines({clipName:"exact words", ...}); matching ignores capitals, tags and punctuation. */
-  var VDIR = {finn:"finn/", outpost:"outpost-voice/", jo:"jo-voice/", sophie:"sophie-voice/"}, LINES = {}, sayA = null, sayN = 0;
+  var VDIR = {finn:"finn/", outpost:"outpost-voice/", jo:"jo-voice/", sophie:"sophie-voice/"}, LINES = {}, sayA = null, sayN = 0, sayVO = null;
   function norm(t){ return String(t||"").replace(/<[^>]+>/g," ").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim(); }
   function lines(m){ for(var k in m){ if(m.hasOwnProperty(k)) LINES[norm(m[k])]=k; } }
   function stopSay(){ sayN++; if(sayA){ try{ sayA.pause(); }catch(e){} sayA=null; } }
@@ -106,7 +106,7 @@
     stopSay(); if("speechSynthesis" in window) speechSynthesis.cancel();
     clip = clip || LINES[norm(text)];
     if(!clip){ return sayDevice(text); }
-    var my=sayN, v=cfg.voice||"finn", dirs=[VDIR[v]||VDIR.finn]; if(v!=="finn") dirs.push(VDIR.finn); sayBusyN=my;
+    var my=sayN, v=sayVO||cfg.voice||"finn", dirs=[VDIR[v]||VDIR.finn]; if(v!=="finn") dirs.push(VDIR.finn); sayBusyN=my;
     (function tryDir(i){
       if(my!==sayN) return;
       if(i>=dirs.length){ sayBusyN=-1; sayDevice(text); return; }
@@ -132,6 +132,9 @@
     if(!sayA) return true;                       // still loading the clip
     return !sayA.ended && !sayA.paused;
   }
+  /* joSay (Dec 3): one line in Jo's voice on any kids' page (the For Grown-ups sheet). say() builds its folder list
+     synchronously, so the override only touches this one call. */
+  function joSay(text, clip){ sayVO="jo"; try{ return say(text, true, clip); } finally { sayVO=null; } }
   function sayQ(text, force, clip){
     if(!(readOn||force) || !text) return false;
     if(!saying()) return say(text, force, clip);
@@ -501,7 +504,7 @@
       '<p class="k-small">Our promise: no accounts for children, no chat, no ads, no trackers, no links out, no uploads, no camera or microphone. A child\'s name and progress stay in this browser only. Read to me plays recorded voices (Jo in the Kids\' Corner, Finn in Moonlets, the Outpost guide in The Outpost) that come with this site; nothing is recorded or sent.</p>'+
       '<p style="margin:14px 0 6px;font-weight:700">Break reminder</p><div class="k-chips" id="kBrk"></div>'+
       '<p style="margin:16px 0 6px;font-weight:700">Voice speed <span class="k-small" style="font-weight:400">(Finn and Read to me)</span></p><div class="k-chips" id="kFr"></div>'+
-      '<p style="margin:14px 0 6px;font-weight:700">What should Finn call you?</p><div class="k-chips" id="kMon"></div>'+
+      '<p style="margin:14px 0 6px;font-weight:700">What should we call you?</p><div class="k-chips" id="kMon"></div>'+
       '<p class="k-small" style="margin-top:8px">A few lines that change every day aren\'t recorded; those use this device\'s own voice. For a more natural one, download an enhanced English voice: on iPhone, iPad or Mac, Settings, then Accessibility, then Spoken Content, then Voices.</p>'+
       '<p class="k-small" style="margin-top:12px">Coming soon here: settings, progress at a glance, printables and play-together ideas.</p>'+
       '<div class="k-row"><a class="k-btn k-ghost" href="index.html">Leave for BrainWhim home</a></div>'+
@@ -518,10 +521,12 @@
       fr.appendChild(b); });
     var hear=document.createElement("button"); hear.className="k-chip"; hear.textContent="▶ Hear Finn";
     hear.onclick=function(){ finn("Hi! I'm Finn, the guide moon. Let's play!", {into:$("#kFinnGu",box), clip:"hear-finn"}); }; fr.appendChild(hear);
-    // Finn greets the grown-up by the name they pick (each has its own recorded clip: finn/gu-hi-<key>.mp3)
+    // Jo greets the grown-up by the name they pick (Dec 3; each has its own recorded clip: jo-voice/gu-hi-<key>.mp3)
     var MON=[["mom","Mom"],["dad","Dad"],["grandma","Grandma"],["grandpa","Grandpa"],["nana","Nana"],["papa","Papa"],["mimi","Mimi"],["gigi","Gigi"],["mommom","Mom-Mom"],["poppop","Pop-Pop"],["poppy","Poppy"],["juju","JuJu"],["auntie","Auntie"],["uncle","Uncle"],["bigsister","Big Sister"],["bigbrother","Big Brother"],["grownup","Grown-up"]];
     function guHi(){ var m=LS.get("gu","grownup"), o=MON.filter(function(x){return x[0]===m;})[0]; if(!o){ m="grownup"; o=MON[MON.length-1]; } var nm=o[1];
-      finn((m==="grownup"?"Hi there, grown-up!":"Hi, "+nm+"!")+" Thanks for stopping by. Here's where you can set things up.", {into:$("#kFinnGu",box), clip:"gu-hi-"+m}); }
+      var t=(m==="grownup"?"Hi there, grown-up!":"Hi, "+nm+"!")+" Thanks for stopping by. Here's where you can set things up.", h=$("#kFinnGu",box);
+      if(h){ h.innerHTML=""; var gp=document.createElement("p"); gp.className="k-guhi"; gp.style.cssText="margin:2px 0 14px;font-weight:600;font-size:1.05em;line-height:1.45"; gp.textContent=t; h.appendChild(gp); }
+      joSay(t, "gu-hi-"+m); }
     var mr=$("#kMon",box), mc=LS.get("gu","grownup");
     MON.forEach(function(o){ var b=document.createElement("button"); b.className="k-chip"+(o[0]===mc?" on":""); b.textContent=o[1];
       b.onclick=function(){ LS.set("gu",o[0]); [].forEach.call(mr.children,function(x){x.classList.toggle("on",x===b);}); guHi(); };

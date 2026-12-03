@@ -151,7 +151,7 @@ html.ph .clue{background:url("oh/token.png?v=1116a") center/100% 100% no-repeat}
     </div>
   </section>
 </main>
-<script src="kids.js?v=1202e"></script>
+<script src="kids.js?v=1203a"></script>
 <script src="kids-games.js?v=1110b"></script>
 <script src="towers-gen.js?v=1116a"></script>
 <script>
@@ -226,6 +226,7 @@ function lvOf(wd){ return (wd+6)%7; }
 var P=null, gen=0, SEL=null, NOTES=false, said={};
 function msg(t){ $("#cmsg").textContent=t||""; }
 function say(t){ BWK.say(t); }
+function sayQ(t){ BWK.sayQ(t); }  /* lines that come by themselves wait their turn (Dec 3) */
 function sayOnce(k,t){ if(said[k]) return; said[k]=1; say(t); }
 function start(kind){ gen++; said={}; clearHint(); SEL=null; NOTES=false; BR=0; var t=today(), wk=TWG.weekOf(t.n), chal=kind==="chal";
   var key=chal?"c":"w", stamp=chal?wk:t.n, lv=chal?7:lvOf(t.wd), seed=chal?wk*7+5:t.n;
@@ -240,8 +241,8 @@ function start(kind){ gen++; said={}; clearHint(); SEL=null; NOTES=false; BR=0; 
   $("#cnum").textContent=Z.N+" by "+Z.N+(chal?" · the big one!":"");
   layout(); drawNums(); $("#aNote").classList.remove("on");
   if(P.done){ msg(chal?"You finished this week's Challenge! A new one comes on Monday.":"Today's warm-up is done! Try the Challenge, or come back tomorrow."); return; }
-  if(ST.n<1&&kind==="warm") { msg("Pick a tower below, then tap a square to build it."); say(FIRST); }
-  else if(chal){ msg("The big one! Use Notes to keep track of what each square could be."); say(CHAL); }
+  if(ST.n<1&&kind==="warm") { msg("Pick a tower below, then tap a square to build it."); sayQ(FIRST); }
+  else if(chal){ msg("The big one! Use Notes to keep track of what each square could be."); sayQ(CHAL); }
   else msg(""); }
 function saveCur(){ if(!P||P.kind==="bonus") return; ST[P.key]={stamp:P.stamp,g:P.g,notes:P.notes,hints:P.hints,done:P.done,giv:P.giv}; save(); }
 
@@ -363,7 +364,7 @@ function win(){ P.done=true; saveCur(); var g=gen; if(P.kind!=="bonus"){ ST.n++;
     var bc=box.querySelector('[data-a=chal]'); if(bc) bc.onclick=function(){ BWK.closeSheet(true); start("chal"); };
     box.querySelector('[data-a=more]').onclick=function(){ BWK.closeSheet(true); start("bonus"); };
     box.querySelector('[data-a=out]').onclick=BWG.toOutpost;
-    say(fresh?WINP:chal?WINC:WIN); },900); }
+    sayQ(fresh?WINP:chal?WINC:WIN); },900); }
 
 /* ---------- keys on a computer: arrows move, 1-6 build, N notes, Backspace erases, U undo, H hint ---------- */
 document.addEventListener("keydown",function(e){ if(!document.body.classList.contains("m-play")||document.querySelector(".k-veil.on")||!P) return; var k=e.key;

@@ -128,7 +128,7 @@ html.ph #board::before{border-image-source:url("ss/st-frame.webp?v=1116a");borde
     </div>
   </section>
 </main>
-<script src="kids.js?v=1202e"></script>
+<script src="kids.js?v=1203a"></script>
 <script src="kids-games.js?v=1110b"></script>
 <script src="marble-gen.js?v=1116a"></script>
 <script>
@@ -227,6 +227,7 @@ function lvOf(wd){ return (wd+6)%7; }
 var P=null, B=null, gen=0, busy=false, SEL="R", GEO=null, said={};
 function msg(t){ $("#cmsg").textContent=t||""; }
 function say(t,key){ BWK.say(t); }
+function sayQ(t){ BWK.sayQ(t); }  /* lines that come by themselves wait their turn (Dec 3) */
 function sayOnce(key,t){ if(said[key]) return; said[key]=1; say(t); }
 function start(bonus){ gen++; busy=false; said={}; clearHint(); var t=today(), lv=lvOf(t.wd);
   document.body.className="m-play"; $("#cday").textContent=bonus?"Bonus Run":(DAYN[t.wd]+"'s Runs");
@@ -236,7 +237,7 @@ function start(bonus){ gen++; busy=false; said={}; clearHint(); var t=today(), l
   if(P.done){ P.i=P.boards.length-1; }
   loadBoard(); saveCur();
   if(P.done){ msg("All of today's runs are done! Tap Menu for a Bonus Run."); $("#aRoll").disabled=true; return; }
-  if(bonus) say(BONUS); else if(P.i===0&&!Object.keys(P.pl).length){ var ex=P.lv>=3; say(ST.n<1?FIRST:(ex?EXTRA:START)); msg(ST.n<1?"Tap a ramp in the tray, then tap a hole on the pegboard.":ex?"There are extra ramps today. You might not need them all!":"Get every gem, then land in the cup!"); } }
+  if(bonus) sayQ(BONUS); else if(P.i===0&&!Object.keys(P.pl).length){ var ex=P.lv>=3; sayQ(ST.n<1?FIRST:(ex?EXTRA:START)); msg(ST.n<1?"Tap a ramp in the tray, then tap a hole on the pegboard.":ex?"There are extra ramps today. You might not need them all!":"Get every gem, then land in the cup!"); } }
 function saveCur(){ if(!P||P.bonus) return; ST.day=today().n; ST.cur={lv:P.lv,i:P.i,hints:P.hints,done:P.done,pl:P.pl}; save(); }
 function loadBoard(){ B=P.boards[P.i]; $("#aRoll").disabled=false; P.got={};
   $("#cnum").textContent=(P.bonus?"":"Run "+(P.i+1)+" of "+P.boards.length+" · ")+B.ngems+" gem"+(B.ngems>1?"s":"");
@@ -326,9 +327,9 @@ function roll(){ if(!P||busy||P.done) return; clearHint(); busy=true; var g=gen,
 function done(res){ var g=gen, m=$("#marble");
   if(res.end==="cup"){ sCup(); m.animate([{opacity:1},{opacity:.0}],{duration:450,fill:"forwards"}); }
   if(res.win){ var cupE=$("#board .pc.cup"); if(cupE) cupE.animate([{transform:"none"},{transform:"translateY(-6%) scale(1.06)"},{transform:"none"}],{duration:500});
-    msg("Into the cup! Great building!"); say(GOOD); ST.n++; save();
+    msg("Into the cup! Great building!"); sayQ(GOOD); ST.n++; save();
     setTimeout(function(){ if(g!==gen) return; m.getAnimations().forEach(function(a){ a.cancel(); });
-      if(P.i+1<P.boards.length){ P.i++; P.pl={}; saveCur(); busy=false; loadBoard(); msg("Here's the next marble run."); say(NEXTB); }
+      if(P.i+1<P.boards.length){ P.i++; P.pl={}; saveCur(); busy=false; loadBoard(); msg("Here's the next marble run."); sayQ(NEXTB); }
       else { busy=false; win(); } },1500); return; }
   var t=res.end==="cup"?"Into the cup! But the marble missed a gem. Every gem has to be picked up.":res.end==="off"?"Whoops! The marble rolled off the side.":
     res.end==="stuck"?"Bonk! A wooden block stopped the marble.":"Whoops! The marble missed the cup.";
@@ -346,7 +347,7 @@ function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patc
       '<div class="k-row"><button class="k-btn" data-a="more">Bonus Run</button><button class="k-btn k-ghost" data-a="out">The Outpost</button></div>');
     box.querySelector('[data-a=more]').onclick=function(){ BWK.closeSheet(true); start(true); };
     box.querySelector('[data-a=out]').onclick=BWG.toOutpost;
-    say(fresh?WINP:(P.bonus?WINB:WIN)); },900); }
+    sayQ(fresh?WINP:(P.bonus?WINB:WIN)); },900); }
 
 /* ---------- hints: Zayden's tip fixes one ramp at a time, toward the closest solution ---------- */
 var HR=[];

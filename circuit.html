@@ -110,7 +110,7 @@ html.ph .tl .plate{background:url("cb/tile.webp?v=1117a") center/100% 100%;box-s
     <div id="stage"><div id="board" role="application" aria-label="The circuit board"></div></div>
   </section>
 </main>
-<script src="kids.js?v=1202e"></script>
+<script src="kids.js?v=1203a"></script>
 <script src="kids-games.js?v=1110b"></script>
 <script src="circuit-gen.js?v=1117a"></script>
 <script>
@@ -207,6 +207,7 @@ function lvOf(wd){ return (wd+6)%7; }
 var P=null, B=null, gen=0, busy=false, GEO=null, said={}, KF=-1, LIT=null;
 function msg(t){ $("#cmsg").textContent=t||""; }
 function say(t){ BWK.say(t); }
+function sayQ(t){ BWK.sayQ(t); }  /* lines that come by themselves wait their turn (Dec 3) */
 function sayOnce(key,t){ if(said[key]) return; said[key]=1; say(t); }
 function start(bonus){ gen++; busy=false; said={}; clearHint(); KF=-1; var t=today(), lv=lvOf(t.wd);
   document.body.className="m-play"; $("#cday").textContent=bonus?"Bonus Circuit":(DAYN[t.wd]+"'s Circuits");
@@ -216,7 +217,7 @@ function start(bonus){ gen++; busy=false; said={}; clearHint(); KF=-1; var t=tod
   if(P.done) P.i=P.boards.length-1;
   loadBoard(); saveCur();
   if(P.done){ msg("All of today's circuits are done! Tap Menu for a Bonus Circuit."); return; }
-  if(bonus) say(BONUS); else if(P.i===0&&!P.turns){ say(ST.n<1?FIRST:START); msg(ST.n<1?"Tap a tile to turn it. Get power from the battery to every bulb!":"Light every bulb!"); } }
+  if(bonus) sayQ(BONUS); else if(P.i===0&&!P.turns){ sayQ(ST.n<1?FIRST:START); msg(ST.n<1?"Tap a tile to turn it. Get power from the battery to every bulb!":"Light every bulb!"); } }
 function saveCur(){ if(!P||P.bonus) return; ST.day=today().n; ST.cur={lv:P.lv,i:P.i,hints:P.hints,done:P.done,turns:B?B.turn.slice():null,locks:P.locks}; save(); }
 function loadBoard(){ B=P.boards[P.i]; if(P.turns&&P.turns.length===B.turn.length){ B.turn=P.turns.slice(); (P.locks||[]).forEach(function(c){ B.fixed[c]=true; }); }
   if(P.done) B.turn=B.turn.map(function(){ return 0; });
@@ -261,8 +262,8 @@ function nope(e){ sNope(); if(!e) return; e.classList.remove("bad"); void e.offs
 function boardDone(){ busy=true; var g=gen; $("#board").classList.add("won"); setTimeout(function(){ if(g===gen) sWin(); },200); ST.n++; save();
   msg("Power on! Every bulb is lit!");
   if(P.bonus||P.i+1>=P.boards.length){ setTimeout(function(){ if(g!==gen) return; humOff(); win(); },1500); return; }
-  say(GOOD);
-  setTimeout(function(){ if(g!==gen) return; busy=false; humOff(); P.i++; P.locks=[]; saveCur(); loadBoard(); saveCur(); msg("Here's the next board."); say(NEXTB); },2200); }
+  sayQ(GOOD);
+  setTimeout(function(){ if(g!==gen) return; busy=false; humOff(); P.i++; P.locks=[]; saveCur(); loadBoard(); saveCur(); msg("Here's the next board."); sayQ(NEXTB); },2200); }
 function starsOf(h){ return h===0?3:h<=2?2:1; }
 function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patch("circuit");
   setTimeout(function(){ if(g!==gen) return; var s=starsOf(P.hints);
@@ -272,7 +273,7 @@ function win(){ P.done=true; saveCur(); var g=gen; var fresh=P.bonus?"":BWG.patc
       '<div class="k-row"><button class="k-btn" data-a="more">Bonus Circuit</button><button class="k-btn k-ghost" data-a="out">The Outpost</button></div>');
     box.querySelector('[data-a=more]').onclick=function(){ BWK.closeSheet(true); start(true); };
     box.querySelector('[data-a=out]').onclick=BWG.toOutpost;
-    say(fresh?WINP:(P.bonus?WINB:WIN)); },300); }
+    sayQ(fresh?WINP:(P.bonus?WINB:WIN)); },300); }
 
 /* ---------- hints: Mission Control's tip turns one tile the right way and pins it (next to the power if it can) ---------- */
 var HR=[];
