@@ -39,6 +39,16 @@ body.m-plan #plan{display:flex}
 .job i{font-style:normal;font-size:11.5px;font-weight:700;color:#8a6a3a}
 .job.on{background:#fff;box-shadow:0 0 0 3px #109a6e,0 2px 0 rgba(150,110,50,.35)}
 .job:active{transform:translateY(2px)}
+.job{position:relative}
+.job.add b{color:#2f6a3a}
+.pen{position:absolute;top:-4px;left:calc(50% - 40px);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#5aa6e8,#2f6fb8);box-shadow:0 2px 0 #1d4f8a,0 0 0 2px #fff4dc;z-index:2}
+.pen svg{width:15px;height:15px}
+@media (max-width:700px),(orientation:portrait){.pen{left:calc(50% - 36px)}}
+.gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.gl button{appearance:none;border:0;font:inherit;cursor:pointer;border-radius:12px;padding:8px 4px;background:rgba(255,255,255,.1);color:#fff4dc;font-weight:700;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gl.ics{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.gl.ics button{padding:7px 2px}.gl.ics button svg{width:28px;height:28px}
+@media (max-width:420px){.gl.ics{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gl button.on{background:rgba(125,255,176,.18);box-shadow:0 0 0 2px #7dffb0}
 .dial{display:flex;align-items:center;justify-content:center;gap:12px}
 .dial button{appearance:none;border:0;font:inherit;font-weight:800;font-size:26px;width:52px;height:52px;border-radius:50%;cursor:pointer;color:#fff;
   background:linear-gradient(180deg,#3fc495,#109a6e);box-shadow:0 3px 0 #0a6a4b}
@@ -124,7 +134,7 @@ html.phpad #stage{background:#1e2a5c}
   <section class="scr" id="plan">
     <div class="cbar"><button class="ib gh" id="pMenu">Menu</button><div class="cday"><b>Mission Control</b><span>Plan a mission</span></div><button class="ib gh" id="pLog">Log</button></div>
     <div class="pbox" data-bws="off">
-      <div class="bsign"><b>Mission Control</b><i>Pick a job</i></div>
+      <div class="bsign"><b>Mission Control</b><i>Pick a mission</i></div>
       <div class="jobs" id="jobs"></div>
       <div class="bsign sm"><b>How many minutes?</b></div>
       <div class="dial"><button id="mDown" aria-label="Fewer minutes">−</button><div class="mn"><span id="mVal">10</span><small>minutes</small></div><button id="mUp" aria-label="More minutes">+</button></div>
@@ -161,6 +171,16 @@ var JOBS=[
  ["chores","Chores",15,'<path d="M27 5l-9 17M12 21l8 4-4 10c-3 0-7-2-9-5z"/>'],
  ["own","My own job",10,'<path d="M20 5l4.4 9 9.6 1.4-7 6.8 1.7 9.6-8.7-4.6-8.7 4.6 1.7-9.6-7-6.8 9.6-1.4z"/>']];
 var JB={}; JOBS.forEach(function(j){ JB[j[0]]={id:j[0],n:j[1],m:j[2],ic:j[3]}; });
+/* the kid's own missions (Judy, Dec 3; same as Chore Chart's own chores): typed name + a picked picture, saved on this device only.
+   A removed one stays in ST.miss (gone:1) so old Mission Log lines still show it. "My own job" is kept for old logs but no longer listed. */
+var ICS={star:JB.own.ic,heart:'<path d="M20 33S6 24 6 14a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 10-14 19-14 19z"/>',
+  home:'<path d="M6 19L20 7l14 12M10 16v16h20V16M17 32v-9h6v9"/>',leaf:'<path d="M8 32C8 16 18 8 33 7c0 15-8 25-25 25zM8 32l14-14"/>',
+  sun:'<circle cx="20" cy="20" r="6"/><path d="M20 5v5M20 30v5M5 20h5M30 20h5M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4"/>'};
+JOBS.forEach(function(j){ if(j[0]!=="own") ICS[j[0]]=j[3]; });
+ST.miss=ST.miss||[];
+function addJB(c){ JB[c.id]={id:c.id,n:c.n,m:c.m||10,ic:ICS[c.ic]||ICS.star,own:1,gone:c.gone}; }
+ST.miss.forEach(addJB);
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function icon(id,col){ return '<svg viewBox="0 0 40 40" fill="none" stroke="'+(col||"#109a6e")+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+JB[id].ic+'</svg>'; }
 
 /* ---------- photos (lt/): the launch pad and the rocket; drawn stand-ins until then ---------- */
@@ -242,11 +262,28 @@ function drawScene(){ var s='<defs><linearGradient id="ltBody" x1="0" x2="1"><st
 
 /* ---------- planning ---------- */
 var SEL=ST.last||"teeth", MIN=ST.min[SEL]||JB[SEL].m;
-function drawJobs(){ $("#jobs").innerHTML=JOBS.map(function(j){ return '<button class="job'+(j[0]===SEL?" on":"")+'" data-j="'+j[0]+'" aria-label="'+j[1]+'"><span class="tk">'+icon(j[0],"#3b2210")+'</span><b>'+j[1]+'</b><i>'+(ST.min[j[0]]||j[2])+' min</i></button>'; }).join("");
+function listJobs(){ return JOBS.filter(function(j){ return j[0]!=="own"; }).map(function(j){ return j[0]; }).concat(ST.miss.filter(function(c){ return !c.gone; }).map(function(c){ return c.id; })); }
+function drawJobs(){ var ids=listJobs(); if(ids.indexOf(SEL)<0){ SEL=ids[0]; MIN=ST.min[SEL]||JB[SEL].m; }
+  $("#jobs").innerHTML=ids.map(function(id){ var j=JB[id]; return '<button class="job'+(id===SEL?" on":"")+'" data-j="'+id+'" aria-label="'+esc(j.n)+'"><span class="tk">'+icon(id,"#3b2210")+'</span><b>'+esc(j.n)+'</b><i>'+(ST.min[id]||j.m)+' min</i>'+
+    (j.own?'<span class="pen" data-ed="'+id+'" role="button" aria-label="Fix this mission"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7l6 6-17 17-8 2 2-8z"/></svg></span>':'')+'</button>'; }).join("")+
+    '<button class="job add" id="kAdd" aria-label="Add a mission"><span class="tk"><svg viewBox="0 0 40 40" fill="none" stroke="#3b2210" stroke-width="3.2" stroke-linecap="round"><path d="M20 10v20M10 20h20"/></svg></span><b>Add a mission</b></button>';
   $("#mVal").textContent=MIN; }
-$("#jobs").addEventListener("click",function(e){ var b=e.target.closest(".job"); if(!b) return; sTap(); SEL=b.dataset.j; MIN=ST.min[SEL]||JB[SEL].m; drawJobs(); BWK.say(JB[SEL].n); });
+$("#jobs").addEventListener("click",function(e){ var ed=e.target.closest("[data-ed]"); if(ed){ addMission(ed.dataset.ed); return; }
+  var b=e.target.closest(".job"); if(!b) return; if(b.id==="kAdd"){ addMission(); return; } sTap(); SEL=b.dataset.j; MIN=ST.min[SEL]||JB[SEL].m; drawJobs(); BWK.say(JB[SEL].n); });
 function setMin(v){ MIN=Math.max(1,Math.min(60,v)); $("#mVal").textContent=MIN; sTap(); }
 $("#mDown").onclick=function(){ setMin(MIN-(MIN>10?5:1)); }; $("#mUp").onclick=function(){ setMin(MIN+(MIN>=10?5:1)); };
+function addMission(eid){ var old=eid?ST.miss.filter(function(c){ return c.id===eid; })[0]:null;
+  if(!old&&ST.miss.filter(function(c){ return !c.gone; }).length>=30){ BWK.sheet('<h2>That\'s a lot of missions!</h2><p>You can make up to 30 of your own. Fix or remove one with its pencil button.</p>'); return; }
+  var ic=old?old.ic:"star", box=BWK.sheet('<h2>'+(old?'Fix my mission':'Add a mission')+'</h2><p style="margin:0">What\'s the mission?</p><input class="k-in" id="ltName" maxlength="24" autocomplete="off" placeholder="Like: Feed the fish">'+
+    '<p style="margin:8px 0 0">Pick a picture:</p><div class="gl ics" id="ltIcs"></div><div class="k-row"><button class="k-btn" id="ltAdd">'+(old?'Save it':'Add it!')+'</button>'+(old?'<button class="k-btn k-ghost" id="ltDel">Remove it</button>':'')+'</div>');
+  if(old){ box.querySelector("#ltName").value=old.n; box.querySelector("#ltDel").onclick=function(){ BWK.closeSheet(true); old.gone=1; addJB(old); save(); sTap(); drawJobs(); }; }
+  function draw(){ box.querySelector("#ltIcs").innerHTML=Object.keys(ICS).map(function(k){ return '<button class="'+(k===ic?"on":"")+'" data-ic="'+k+'" aria-label="Picture"><svg viewBox="0 0 40 40" fill="none" stroke="#ffe7a6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+ICS[k]+'</svg></button>'; }).join(""); }
+  draw(); box.querySelector("#ltIcs").onclick=function(e){ var b=e.target.closest("[data-ic]"); if(b){ ic=b.dataset.ic; sTap(); draw(); } };
+  var inp=box.querySelector("#ltName"); setTimeout(function(){ inp.focus(); },60);
+  function go(){ var n=inp.value.replace(/\s+/g," ").trim().slice(0,24); if(!n){ inp.focus(); return; } n=n.charAt(0).toUpperCase()+n.slice(1);
+    if(old){ old.n=n; old.ic=ic; addJB(old); save(); BWK.closeSheet(true); sTap(); drawJobs(); return; }
+    var c={id:"own"+Date.now().toString(36),n:n,ic:ic,m:10}; ST.miss.push(c); addJB(c); SEL=c.id; MIN=ST.min[SEL]||10; save(); BWK.closeSheet(true); sTap(); drawJobs(); BWK.say(n); }
+  box.querySelector("#ltAdd").onclick=go; inp.addEventListener("keydown",function(e){ if(e.key==="Enter") go(); }); }
 function toPlan(){ stopTick(); document.body.className="m-plan"; drawJobs(); }
 
 /* ---------- the countdown (from an end time, so it stays right if the phone sleeps) ---------- */
@@ -307,7 +344,7 @@ function showLog(){ var n=ST.log.length, mins=ST.log.reduce(function(a,x){ retur
 
 /* ---------- menu and buttons ---------- */
 function toMenu(){ document.body.className="m-menu"; var n=ST.log.length; $("#mfoot").textContent=n?("Missions launched: "+n+"."):"Ready when you are, crew!"; }
-$("#bPlan").onclick=function(){ BWK.sfx("open"); if(P) begin(); else toPlan(); };
+$("#bPlan").onclick=function(){ BWK.sfx("open"); if(P) begin(); else { toPlan(); BWK.sayQ(PLAN); } };  /* a line on entering, like every Outpost game (Judy, Dec 3) */
 $("#bLog").onclick=showLog; $("#pLog").onclick=showLog; $("#tLog").onclick=showLog;
 $("#bGo").onclick=launch; $("#aPause").onclick=pause; $("#aDone").onclick=function(){ liftoff(true); }; $("#aStop").onclick=stopMission;
 $("#pMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
@@ -323,8 +360,8 @@ $("#bBack").onclick=BWG.toOutpost;
 var INTRO="Launch Timer! Count down any job like a rocket launch. Pick a job, tap Launch, and your work fuels the rocket.";
 var HOW="Pick a job and how many minutes it takes, then tap Launch. While you work, the rocket's fuel tank fills up. When the time is up, it's liftoff!";
 var GO="Countdown started! Get to work, crew!", HALF="Halfway there! Keep going!", TEN="Ten seconds to launch!", LIFT="Liftoff! Mission complete. Great work, crew!";
-var WINP="Liftoff! You earned a new patch for your badge wall!";
-var L={"lt-intro":INTRO,"lt-how":HOW,"lt-go":GO,"lt-half":HALF,"lt-ten":TEN,"lt-lift":LIFT,"lt-winp":WINP};
+var WINP="Liftoff! You earned a new patch for your badge wall!", PLAN="Pick a mission and how many minutes it takes, then tap Launch!";
+var L={"lt-intro":INTRO,"lt-how":HOW,"lt-go":GO,"lt-half":HALF,"lt-ten":TEN,"lt-lift":LIFT,"lt-winp":WINP,"lt-plan":PLAN};
 JOBS.forEach(function(j){ L["lt-j-"+j[0]]=j[1]; });
 BWK.lines(L);
 drawScene();
