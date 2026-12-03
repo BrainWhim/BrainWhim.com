@@ -776,7 +776,6 @@ var openId=null;
 function openWin(id){
   var store=$("panelStore"); if(openId) store.appendChild($(openId));
   openId=id; $("winBody").appendChild($(id));
-  if(id==="pSeat"&&PHONE.matches&&$("pLadder")) $("winBody").appendChild($("pLadder"));   /* Celestial Standing under Your Seat on phones, every hub page (Dec 3) */
   $("win").classList.add("on"); $("veil").classList.add("on");
 }
 function closeWin(){ var b=$("winBody"); while(b.firstChild) $("panelStore").appendChild(b.firstChild); openId=null; $("win").classList.remove("on"); $("veil").classList.remove("on"); }
@@ -857,11 +856,11 @@ function seat(st){
   if(signed){
     var name=p.username||p.display_name||"friend", pts=Number(p.skill_points)||0, rk=window.BWAvatar?BWAvatar.rank(pts):null;
     $("seatName").textContent="Welcome back, "+name;
-    var srk=$("seatRank"); srk.textContent=(rk?rk.name+" · ":"")+pts+" points";
+    /* Seat by wing (Judy, Dec 3): ranks and points belong to the game wing (Play, Puzzles, Lobby). Home shows the rank line only; Learn, Live, Create just the name + Club line */
+    var srk=$("seatRank"), PIL=PILLAR!=="home"; srk.textContent=PIL?"":(rk?rk.name+" · ":"")+pts+" points"; srk.style.display=(PIL&&!st.member)?"none":"";
     /* Club Members get their own line, no stray dot (Judy, Nov 24) */
     if(st.member){ var scm=document.createElement("span"); scm.className="seat-club"; scm.innerHTML='Club Member<a href="member.html">Manage Membership</a>'; scm.style.cssText="display:block;margin-top:3px;color:#F2BE45;font-weight:700"; srk.appendChild(scm); }
-    if(rk&&rk.next){ $("seatBar").hidden=false; $("seatFill").style.width=Math.max(4,Math.round((pts-rk.min)/(rk.next-rk.min)*100))+"%"; $("seatNext").textContent=(rk.next-pts)+" more to "+rk.nextName; }
-    else { $("seatBar").hidden=true; $("seatNext").textContent=rk?"The top of the ladder":""; }
+    $("seatBar").hidden=true; $("seatNext").textContent="";
     $("seatActs").innerHTML='<div class="btns"><button class="btn" type="button" id="seatAvBtn">Avatar</button><button class="btn" type="button" id="seatOut">Sign Out</button></div>';
     $("seatAvBtn").onclick=function(){ closeWin(); if(window.BWAvatar) BWAvatar.studio(); };
     $("seatOut").onclick=function(){ if(window.BW) BW.signOut(); };
@@ -870,7 +869,7 @@ function seat(st){
   } else {
     var left=window.BW&&BW.guestMatchesLeft?BW.guestMatchesLeft():10;
     $("seatName").textContent="Welcome, Visitor";
-    $("seatRank").textContent="Free to explore";
+    $("seatRank").textContent="Free to explore"; $("seatRank").style.display="";
     $("seatBar").hidden=true; $("seatNext").textContent="";
     $("seatActs").innerHTML='<p class="center" style="font-size:12px">A free account saves your streaks and points.</p><button class="btn" type="button" id="seatIn">Sign In or Create Account</button>';
     $("seatIn").onclick=function(){ closeWin(); if(window.BW) BW.openAuth(); };
