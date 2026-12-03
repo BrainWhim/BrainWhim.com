@@ -555,10 +555,10 @@ var HOVER=window.matchMedia("(hover: hover) and (pointer: fine)");
 
 /* ---------- Learn's rooms (Pillars note, Nov 3; photos pw/, HomeCards-Prompts) ---------- */
 var ROOMS=[
-  {id:"reading", name:"The Reading Room", kind:"A Fascinating Fact a Day", glow:"rgba(120,170,255,.5)", page:"reading.html", cta:"Read Today's Lesson", moon:["The Book Club","pw/learn-book-sm.jpg?v=1123a","bookclub.html","Open now · a book for every shelf"],
+  {id:"reading", name:"The Reading Room", kind:"A Fascinating Fact a Day", glow:"rgba(120,170,255,.5)", page:"reading.html", cta:"Read Today's Lesson",
    line:"A five-minute lesson a day on one good idea, with a new subject each weekday, then three quick questions to see if it stuck. Keep a streak, just like the puzzle rooms.",
    try:["telegraph","study"]},
-  {id:"book", orb:false, name:"The Book Club", kind:"A Book for Every Shelf", glow:"rgba(140,190,140,.5)", page:"bookclub.html", cta:"Browse This Month's Shelf",
+  {id:"book", ring:3, at:[215], atP:[70], name:"The Book Club", kind:"A Book for Every Shelf", glow:"rgba(140,190,140,.5)", page:"bookclub.html", cta:"Browse This Month's Shelf",
    line:"A bright bookshop caf\u00e9 with a fresh pick on every one of our 14 shelves each month, from Fiction to Do It Yourself. Read why we chose each one and keep track of what you've read. Comments open soon.",
    try:["study","telegraph"]},
   {id:"catalog", name:"The Card Catalog", kind:"Memory", glow:"rgba(120,200,230,.5)",
@@ -673,8 +673,10 @@ dayOrder(); PHONE.addEventListener("change",dayOrder);
 function moonBg(s){ var p=s.split("?")[0].replace(/\//g,"-"); return "url('hm/"+p+"?v=1124a'),url('"+s+"')"; }
 var AT=[[71,-12,-134],[288,188,124],[41,-30,-114],[137,79,-3]], ATP=[[80,2,-130],[296,180,136],[37,-25,-104],[211,109,5]];
 /* rooms with orb:false (the Book Club) ride as a moon of another room (its `moon`) instead of a ring of their own (Nov 23) */
-var CATS=ROOMS.filter(function(r){ return r.orb!==false; }).map(function(r,i){ return {name:r.name, sub:(r.page?"Open now · ":"Opening Soon · ")+r.kind, href:r.page||"#r-"+r.id, open:!!r.page, img:"pw/learn-"+r.id+"-sm.jpg?v=1120a", glow:r.glow, at:AT[i], atP:ATP[i], ph:1,
-  moons:(r.moon?[r.moon]:[]).concat(r.try.map(pz).filter(Boolean).map(function(p){ return [p.name,p.img,p.page,"Open now · today's puzzle"]; })).slice(0,2)}; });
+/* a room with `ring:N, at:[deg], atP:[deg]` shares ring N with another room, no moons of its own (the Book Club on Learn's outer ring, Dec 2) */
+var CATS=[], nRing=0; ROOMS.forEach(function(r){ if(r.orb===false) return; var sh=r.ring!=null, i=sh?0:nRing++;
+  CATS.push({name:r.name, sub:(r.page?"Open now · ":"Opening Soon · ")+r.kind, href:r.page||"#r-"+r.id, open:!!r.page, img:"pw/learn-"+r.id+"-sm.jpg?v=1120a", glow:r.glow, at:sh?r.at:AT[i], atP:sh?r.atP:ATP[i], ring:sh?r.ring:i, ph:1,
+  moons:sh?[]:(r.moon?[r.moon]:[]).concat(r.try.map(pz).filter(Boolean).map(function(p){ return [p.name,p.img,p.page,"Open now · today's puzzle"]; })).slice(0,2)}); });
 function goRoom(id){ var el=$(id); if(!el) return; $("lane").scrollTo({top:el.getBoundingClientRect().top-$("lane").getBoundingClientRect().top+$("lane").scrollTop-16,behavior:"smooth"}); el.classList.add("lit"); setTimeout(function(){ el.classList.remove("lit"); },1600); }
 var G_DESK ={bw:900,bh:630,core:168,r:[150,228,306,384],k:.66,tilt:-14,orb:90,moon:74,back:.72,font:11.5, kid:{x:-346,y:-262,size:106}};
 var G_PHONE={bw:460,bh:560,core:72, r:[86,122,158,192],  k:.7,tilt:-14,orb:58,moon:44,back:.74,font:9,    kid:{x:-134,y:-238,size:84}};
@@ -705,7 +707,7 @@ function build(){
     var it={el:el,sh:el.querySelector(".shade"),size:size,r:r,ox:ox||0,oy:oy||0,sp:sp||1,z:0}; items.push(it); return it;
   }
   CATS.forEach(function(c,ri){
-    var r=G.r[ri], at=(ph&&c.atP)?c.atP:c.at;
+    var r=G.r[c.ring], at=(ph&&c.atP)?c.atP:c.at;
     var o=document.createElement("a"); o.href=c.href; o.className="orb"+(c.ph?" ph":"");
     o.style.setProperty("--img",c.ph?moonBg(c.img):"url('"+c.img+"')"); o.style.setProperty("--glow",c.glow);
     o.setAttribute("aria-label",c.name+": "+c.sub);
