@@ -523,7 +523,7 @@ function O(){ return P.looks[P.i]; }
 function msg(t){ $("#cmsg").textContent=t||""; }
 function talk(t){ BWK.sayQ(String(t).replace(/★ /g,"")); }  // waits for the line before it (Dec 2)
 function talkNow(t){ BWK.say(String(t).replace(/★ /g,"")); }  // a tap asked for it: speak right away
-function teach(){ return ST.n<9; }
+function teach(){ return true; } /* Judy, Dec 3: always say the step prompts */
 function sayOnce(key,t){ var k=(P?P.i:0)+":"+key; if(said[k]) return; said[k]=1; talk(t); }
 function start(mode){
   gen++; busy=false; said={}; var t=today(), lv=lvOf(t.wd), sh=showOf(t.n);
@@ -584,19 +584,19 @@ function colorBar(){ var box=$("#cbox"), q=S&&S.cfor&&S.sel[S.cfor], p=q&&BY[q.i
     h+='<button class="ptg" data-to="0" aria-label="Colors" title="Colors" style="background:conic-gradient('+COLS.slice(2).map(function(c){ return c[2]; }).join(",")+','+COLS[2][2]+')"></button>'; }
   box.innerHTML=h+'</span>'; box.classList.add("on"); box.classList.toggle("pm",!!S.pm&&ps.length>1);
   /* short screens show one row at a time: colors, or patterns */
-  box.querySelectorAll(".ptg").forEach(function(e){ e.onclick=function(){ if(busy) return; S.pm=e.dataset.to==="1"; sTab(); sayOnce("ptg"+e.dataset.to,S.pm?"Patterns":"Colors"); colorBar(); }; });
+  box.querySelectorAll(".ptg").forEach(function(e){ e.onclick=function(){ if(busy) return; S.pm=e.dataset.to==="1"; sTab(); BWK.say(S.pm?"Patterns":"Colors"); colorBar(); }; });
   box.querySelectorAll(".sw").forEach(function(e,i){ e.onclick=function(){ if(busy) return; recolor(e.dataset.c,i); }; });
   box.querySelectorAll(".pw").forEach(function(e){ e.onclick=function(){ if(busy) return; repattern(e.dataset.p); }; }); }
 function repattern(k){ var q=S.sel[S.cfor]; if(!q) return; q.pt=k==="solid"?"":k; if(q.pt&&q.c==="white"&&PDEF[q.pt]) q.c=PDEF[q.pt];
-  sPat(); sayOnce("pt:"+k,PN[k][1]); if(S.checked) S.checked=false; after(); colorBar();
+  sPat(); BWK.say(PN[k][1]); if(S.checked) S.checked=false; after(); colorBar();
   var e=document.querySelector('.ing[data-k="'+q.id+'"]'); if(e) setIcon(e,BY[q.id]); }
-function recolor(ck,i){ var q=S.sel[S.cfor]; if(!q) return; q.c=ck; sColor(i); sayOnce("c:"+ck,CN[ck][1]); after(); colorBar();
+function recolor(ck,i){ var q=S.sel[S.cfor]; if(!q) return; q.c=ck; sColor(i); BWK.say(CN[ck][1]); after(); colorBar();
   var e=document.querySelector('.ing[data-k="'+q.id+'"]'); if(e) setIcon(e,BY[q.id]); }
 function choose(p){ unglow(); var sl=p.sl, cur=S.sel[sl], had=complete(S.sel);
   if(cur&&cur.id===p.id){ if(OPT[sl]){ delete S.sel[sl]; if(S.cfor===sl) S.cfor=""; } else { if(p.w){ S.cfor=sl; colorBar(); } return; } }
   else { S.sel[sl]={id:p.id,c:p.w?(cur&&cur.c&&BY[cur.id].w?cur.c:"white"):"",pt:p.w&&cur&&cur.pt&&patsFor(p).indexOf(cur.pt)>=0?cur.pt:""};
     if(sl==="dress"){ delete S.sel.top; delete S.sel.bottom; } if(sl==="top"||sl==="bottom") delete S.sel.dress;
-    S.cfor=p.w?sl:(S.cfor===sl?"":S.cfor); sayOnce("p:"+p.id,p.n); }
+    S.cfor=p.w?sl:(S.cfor===sl?"":S.cfor); BWK.say(p.n); }
   if(sl==="shoes") sShoe(); else if(JEWEL[sl]||sl==="eyes") sExtra(); else sSwish();
   if(S.checked) S.checked=false;
   after();

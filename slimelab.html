@@ -46,6 +46,7 @@
 .it .ok{position:absolute;right:2px;top:-4px;width:18px;height:18px;border-radius:50%;background:#2fae7a;color:#fff;font-size:12px;line-height:18px;
   box-shadow:0 1px 2px rgba(0,0,0,.35);transform:scale(0);transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
 .it.done .ok{transform:scale(1)}
+.it .ok svg{width:18px;height:18px;display:block}
 .tip{display:flex;gap:3px;align-items:center;justify-content:center;margin-top:3px;font-size:12px;font-weight:800;color:#5a4220;animation:kRise .4s}
 .tip i{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 -2px 2px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.25)}
 .cmsg{min-height:22px;max-width:640px;text-align:center;font-weight:700;font-size:16px;line-height:1.3;color:#ffe9b8;text-shadow:0 2px 6px rgba(0,0,0,.7);padding:0 6px;flex:none}
@@ -483,7 +484,7 @@ var P=null, S=null, gen=0, busy=false, idleT=0, said={};
 function O(){ return P.orders[P.i]; }
 function msg(t){ $("#cmsg").textContent=t||""; }
 function talk(t){ BWK.sayQ(t); }  // waits for the line before it (Dec 2: recorded lines run longer than the device voice)
-function teach(){ return ST.n<9; } /* step prompts are spoken for the first few days */
+function teach(){ return true; } /* Judy, Dec 3: Sophie always says the step prompts */
 function start(bonus){
   gen++; busy=false; var t=today(), lv=lvOf(t.wd);
   document.body.className="m-play"+(document.body.classList.contains("wide")?" wide":"");
@@ -508,12 +509,13 @@ function order(){
   msg(o.cust.n+" would like "+o.col.n+" slime!"); talk(o.cust.n+" has an order!");
 }
 function ticket(fresh){ var o=O(), c=mixRGB(o.col.d), h='<div class="cust"><span class="face" aria-hidden="true">'+(ART.cust[o.cust.id]?'<img src="'+ART.cust[o.cust.id].src+'" alt="">':o.cust.e)+'</span><b>'+o.cust.short+'</b></div><div class="items"><p class="wants">'+o.cust.n+' would like:</p><div class="irow">';
-  h+='<div class="it'+(S.done&&S.done.color?' done':'')+'" id="iColor">'+blobIcon(c,"tkB")+o.col.n+(S.hinted?tipHtml(o.col.d):"")+'<span class="ok">✓</span></div>';
-  if(o.glit){ var g=GLIT.filter(function(x){ return x.id===o.glit; })[0]; h+='<div class="it'+(S.glit?' done':'')+'">'+jarIcon(o.glit)+g.n+'<span class="ok">✓</span></div>'; }
-  o.bits.forEach(function(b){ var B=BITS.filter(function(x){ return x.id===b; })[0]; h+='<div class="it'+(S.bitA[b]?' done':'')+'">'+bowlIcon(b)+B.n+'<span class="ok">✓</span></div>'; });
+  h+='<div class="it'+(S.done&&S.done.color?' done':'')+'" id="iColor">'+blobIcon(c,"tkB")+o.col.n+(S.hinted?tipHtml(o.col.d):"")+'<span class="ok">'+OKM+'</span></div>';
+  if(o.glit){ var g=GLIT.filter(function(x){ return x.id===o.glit; })[0]; h+='<div class="it'+(S.glit?' done':'')+'">'+jarIcon(o.glit)+g.n+'<span class="ok">'+OKM+'</span></div>'; }
+  o.bits.forEach(function(b){ var B=BITS.filter(function(x){ return x.id===b; })[0]; h+='<div class="it'+(S.bitA[b]?' done':'')+'">'+bowlIcon(b)+B.n+'<span class="ok">'+OKM+'</span></div>'; });
   $("#ticket").innerHTML=h+'</div></div>';
   if(fresh){ var tk=$("#ticket"); tk.classList.remove("new"); void tk.offsetWidth; tk.classList.add("new"); } }
 function tipHtml(d){ var parts=[]; d.forEach(function(n,k){ if(n) parts.push(n+' <i style="background:'+DROP[k].c+'"></i>'); }); return '<span class="tip">'+parts.join(" + ")+'</span>'; }
+var OKM='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.6 9.4l3 3.1 5.8-6.6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function tick(sel){ var e=sel?document.querySelector(sel):null; if(e) e.classList.add("done"); }
 function custIn(){ var o=O(), c=mixRGB(o.col.d), s='<ellipse cx="356" cy="214" rx="44" ry="30" fill="url(#slSpot)"/><ellipse cx="356" cy="217" rx="21" ry="3.8" fill="#000" opacity=".38"/>'+
   (ART.cust[o.cust.id]?'<image class="cface" href="'+ART.cust[o.cust.id].src+'" x="'+(356-ART.cust[o.cust.id].w/2).toFixed(1)+'" y="'+(218-ART.cust[o.cust.id].h).toFixed(1)+'" width="'+ART.cust[o.cust.id].w.toFixed(1)+'" height="'+ART.cust[o.cust.id].h.toFixed(1)+'"/>':
@@ -539,10 +541,10 @@ function go(step,first){ S.step=step; steps(); clearTimeout(idleT); $("#tHint").
     msg(o.bits.length>1?"Time for the fun bits! Add everything on the card.":"Time for the fun bits!"); if(teach()) talk(SAY.bits);
     idle(function(){ o.bits.forEach(function(b){ if(!S.bitA[b]) glow(b); }); }); }
   if(step==="mix"){ tray([{k:"act",html:actIcon(),n:"Activator",f:activate},{k:"stir",html:spoonIcon(),n:"Stir",f:stirTap}]);
-    $('[data-k="stir"]').disabled=true; glow("act");
+    $('[data-k="stir"]').disabled=true; idle(function(){ if(S.step==="mix"&&!S.act) glow("act"); });
     msg("Squeeze in the activator. It turns glue into slime!"); if(teach()) talk(SAY.act); }
   if(step==="stretch"){ var c=mixRGB(S.c); tray([{k:"str",html:stretchIcon(c),n:"Stretch",f:stretchTap},{k:"serve",html:serveIcon(c),n:"Serve",f:serve,wide:true}]);
-    $('[data-k="serve"]').disabled=true; msg("It's slime! Pull it up to stretch it."); talk(SAY.stretch); idle(function(){ glow("str"); }); }
+    $('[data-k="serve"]').disabled=true; msg("It's slime! Pull it up to stretch it."); talk(SAY.stretch); idle(strNudge); }
 }
 function tray(list){ var b=$("#tbox"); b.innerHTML="";
   list.forEach(function(it){ var e=document.createElement("button"); e.className="ing"+(it.wide?" wide":""); e.dataset.k=it.k; e.setAttribute("aria-label",it.n);
@@ -550,7 +552,7 @@ function tray(list){ var b=$("#tbox"); b.innerHTML="";
 function glow(k){ var e=document.querySelector('.ing[data-k="'+k+'"]'); if(e) e.classList.add("glow"); }
 function unglow(){ document.querySelectorAll(".ing.glow").forEach(function(e){ e.classList.remove("glow"); }); }
 function bad(e){ e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); sWrong(); }
-function idle(f){ clearTimeout(idleT); var g=gen; idleT=setTimeout(function(){ if(g===gen) f(); },6000); }
+function idle(f){ clearTimeout(idleT); var g=gen; idleT=setTimeout(function(){ if(g===gen&&!busy) f(); },5000); }
 function sayOnce(key,t){ if(said[P.i+":"+key]) return; said[P.i+":"+key]=1; talk(t); }
 
 /* ---------- color ---------- */
@@ -561,7 +563,7 @@ function counts(){ DROP.forEach(function(d,k){ var e=document.querySelector('.in
 function addDrop(k){
   if(S.step!=="color") return; unglow(); var e=document.querySelector('.ing[data-k="d'+k+'"]');
   if(total(S.c)>=12){ bad(e); msg("The bowl is full! Tap Pour out to start the color again."); sayOnce("full",SAY.full); return; }
-  sayOnce("d"+k,DROP[k].n);
+  BWK.say(DROP[k].n);
   busy=true; var g=gen, dr=el("circle",{cx:CX+(k-1.5)*14,cy:-10,r:6,fill:DROP[k].c,stroke:k===3?"#cfc8b8":"rgba(0,0,0,.15)"});
   tw(300,function(u){ dr.setAttribute("cy",(-10+u*u*(SURF+10)).toFixed(1)); },function(){ dr.remove();
     var rp=el("ellipse",{cx:CX+(k-1.5)*14,cy:SURF,rx:4,ry:1,fill:"none",stroke:"#fff","stroke-opacity":".7","stroke-width":1.5});
@@ -600,12 +602,12 @@ function sparkles(x,y,n){ for(var k=0;k<n;k++){ (function(k){ var a=k/n*6.28, s=
 /* ---------- sparkle and fun bits ---------- */
 function addGlit(g){ var o=O(), e=document.querySelector('.ing[data-k="'+g.id+'"]');
   if(g.id!==o.glit){ bad(e); var want=GLIT.filter(function(x){ return x.id===o.glit; })[0]; msg("That's "+g.n.toLowerCase()+". The card says "+want.n.toLowerCase()+"."); sayOnce("ng",SAY.nope); return; }
-  unglow(); busy=true; sGlit(); S.glit=g.id; var gg=gen; talk(g.n);
+  unglow(); e.classList.add("on"); busy=true; sGlit(); S.glit=g.id; var gg=gen; BWK.say(g.n);
   tw(700,function(u){ S.glitA=u; render(); },function(){ busy=false; if(gg!==gen) return; ticket(false); next(); }); }
 function addBit(b){ var o=O(), e=document.querySelector('.ing[data-k="'+b.id+'"]');
   if(o.bits.indexOf(b.id)<0){ bad(e); msg(b.n+" aren't on the card for this one."); sayOnce("nb",SAY.nope); return; }
   if(S.bitA[b.id]){ msg("Already in! Look at the card for what's next."); return; }
-  unglow(); e.classList.add("on"); busy=true; sBit(); S.bits.push(b.id); S.bitA[b.id]=.01; var g=gen; talk(b.n);
+  unglow(); e.classList.add("on"); busy=true; sBit(); S.bits.push(b.id); S.bitA[b.id]=.01; var g=gen; BWK.say(b.n);
   tw(450,function(u){ S.bitA[b.id]=Math.max(.01,1-Math.pow(1-u,3)); render(); },function(){ S.bitA[b.id]=1; render(); busy=false; if(g!==gen) return; ticket(false);
     if(o.bits.every(function(x){ return S.bitA[x]; })) setTimeout(function(){ if(g===gen) next(); },500); else idle(function(){ o.bits.forEach(function(x){ if(!S.bitA[x]) glow(x); }); }); }); }
 
@@ -615,7 +617,7 @@ function activate(e){ if(S.act) return; unglow(); busy=true; sAct(); S.act=true;
   var st=el("path",{d:"M243 47Q232 100 214 "+(SURF-2),stroke:"#bff3ea","stroke-width":5,fill:"none","stroke-linecap":"round","stroke-dasharray":"0 200"});
   tw(650,function(u){ st.setAttribute("stroke-dasharray",(u*200).toFixed(0)+" 200"); },function(){
     tw(300,function(u){ st.setAttribute("opacity",(1-u).toFixed(2)); bt.setAttribute("opacity",(1-u).toFixed(2)); },function(){ st.remove(); bt.remove(); busy=false; if(g!==gen) return;
-      document.querySelector('[data-k="stir"]').disabled=false; glow("stir"); msg("Now stir! Drag around the bowl, or tap Stir."); if(teach()) talk(SAY.stir); }); }); }
+      document.querySelector('[data-k="stir"]').disabled=false; idle(function(){ if(S.step==="mix"&&S.stir<1) glow("stir"); }); msg("Now stir! Drag around the bowl, or tap Stir."); if(teach()) talk(SAY.stir); }); }); }
 function addStir(a){ if(!S.act||S.set>=1||S.step!=="mix") return; var before=S.stir; S.stir=Math.min(1,S.stir+a/(Math.PI*2*2.5)); S.swirl+=a; S.set=Math.max(0,(S.stir-.15)/.85);
   if(Math.floor(before*14)!==Math.floor(S.stir*14)) sStir(); render(); if(S.stir>=1) slimeDone(); }
 function stirTap(){ if(!S.act||S.set>=1) return; unglow(); var last=0; busy=true; var g=gen;
@@ -629,12 +631,13 @@ function pullTo(x,y){ var top=topY(), dx=x-CX, dy=Math.min(y,top-4)-top, d=Math.
   if(d>M){ dx*=M/d; dy*=M/d; d=M; } S.pull=[CX+dx,top+dy]; render(); return d; }
 function release(d){ var p0=S.pull.slice(), top=topY(), g=gen; if(d>70){ S.stretch++; } sBoing(); busy=true;
   tw(560,function(u){ var k=Math.exp(-5*u)*Math.cos(u*13); S.pull=[CX+(p0[0]-CX)*k,top+(p0[1]-top)*k]; if(u>=1) S.pull=null; render(); },function(){ S.pull=null; render(); busy=false; if(g!==gen) return; afterStretch(d>70); }); }
-function afterStretch(counted){ if(!counted){ msg("Pull it higher!"); return; }
-  if(S.stretch>=3){ var b=document.querySelector('[data-k="serve"]'); if(b&&b.disabled){ b.disabled=false; unglow(); glow("serve"); msg("So stretchy! Tap Serve."); talk(SAY.ready); } else msg("Wheee! Tap Serve when you're ready."); }
+function strNudge(){ if(S&&S.step==="stretch"&&S.stretch<3) glow("str"); }
+function afterStretch(counted){ idle(strNudge); if(!counted){ msg("Pull it higher!"); return; }
+  if(S.stretch>=3){ var b=document.querySelector('[data-k="serve"]'); if(b&&b.disabled){ b.disabled=false; unglow(); idle(function(){ if(S.step==="stretch") glow("serve"); }); msg("So stretchy! Tap Serve."); talk(SAY.ready); } else msg("Wheee! Tap Serve when you're ready."); }
   else msg(["","Stretch! One more time…","Stretchy! Once more!"][S.stretch]||""); }
 function stretchTap(){ if(S.step!=="stretch"||busy) return; unglow(); busy=true; var g=gen, x=CX+(Math.random()*60-30);
   tw(420,function(u){ var e=ease(u), d=pullTo(x,topY()-e*130); if(Math.random()<.3) sSqueak(e); },function(){ if(g!==gen) return; busy=false; release(130); }); }
-function serve(){ if(S.step!=="stretch"||S.stretch<3||busy) return; unglow(); busy=true; sServe(); S.step="served"; steps();
+function serve(){ if(S.step!=="stretch"||S.stretch<3||busy) return; clearTimeout(idleT); unglow(); busy=true; sServe(); S.step="served"; steps();
   var c=mixRGB(S.c), o=O(), g=gen, j=el("g",{});
   j.innerHTML='<rect x="-17" y="-48" width="34" height="9" rx="3" fill="#b98b5a" stroke="#7a5530"/><rect x="-21" y="-40" width="42" height="40" rx="9" fill="rgba(210,235,255,.35)" stroke="rgba(235,248,255,.85)" stroke-width="1.5"/>'+
     '<path d="M-19 -20Q0 -28 19 -20V-6Q19 -2 15 -2H-15Q-19 -2 -19 -6Z" fill="'+hex(c)+'"/>'+(o.glit?speck(-8,-12,1.2,glitCol(o.glit,1))+speck(6,-9,1,glitCol(o.glit,2))+speck(10,-16,1,glitCol(o.glit,3)):"")+
