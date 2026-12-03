@@ -78,6 +78,7 @@
   #play>.msg{grid-row:3}#play>.tools{grid-row:4}
   #play>.table{grid-column:2;grid-row:1/-1;align-self:stretch;width:100%;min-height:0;max-height:none}
 }
+#tAuto{display:inline-flex;align-items:center;justify-content:center;gap:6px}#tAuto .wmk{width:30px;height:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 </style>
 <link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
 </head>
@@ -117,7 +118,7 @@
     </div>
     <div class="tools">
       <button class="k-btn" id="tFlip">Flip!</button>
-      <button class="k-btn k-ghost" id="tAuto" aria-pressed="false">Auto ▶</button>
+      <button class="k-btn k-ghost" id="tAuto" aria-pressed="false">Auto</button>
     </div>
   </section>
 </main>
@@ -253,7 +254,10 @@ function endGame(){
 $("#dMe").onclick=function(){ setAuto(false); flip(); }; $("#tFlip").onclick=function(){ setAuto(false); flip(); };
 /* Auto: keeps flipping by itself (a real game of War can take a few hundred flips); any tap on Flip! or the deck stops it */
 var auto=false;
-function setAuto(on){ auto=!!on; var b=$("#tAuto"); if(!b) return; b.setAttribute("aria-pressed",auto); b.textContent=auto?"Stop ■":"Auto ▶"; b.classList.toggle("k-ghost",!auto); }
+/* War's own marks for Auto / Stop (Dec 3: no text glyphs) */
+var WMK={auto:'<svg class="wmk" viewBox="0 0 30 22" aria-hidden="true"><g transform="rotate(-14 9 12)"><rect x="3" y="4" width="11" height="15" rx="2" fill="#2f6b3d" stroke="#fff4dc" stroke-width="1.4"/><circle cx="8.5" cy="11.5" r="1.6" fill="#e9c46a"/></g><g transform="rotate(8 14 11)"><rect x="9" y="3" width="11" height="15" rx="2" fill="#2f6b3d" stroke="#fff4dc" stroke-width="1.4"/><circle cx="14.5" cy="10.5" r="1.6" fill="#e9c46a"/></g><path d="M22.5 7.5 27 11l-4.5 3.5" fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ stop:'<svg class="wmk" viewBox="0 0 30 22" aria-hidden="true"><rect x="6" y="4" width="11" height="15" rx="2" fill="#2f6b3d" stroke="#3a2306" stroke-width="1.4"/><rect x="9" y="3" width="11" height="15" rx="2" fill="#2f6b3d" stroke="#3a2306" stroke-width="1.4"/><circle cx="14.5" cy="10.5" r="1.6" fill="#e9c46a"/><rect x="22" y="7.5" width="6" height="6" rx="1.4" fill="#3a2306"/></svg>'};
+function setAuto(on){ auto=!!on; var b=$("#tAuto"); if(!b) return; b.setAttribute("aria-pressed",auto); b.innerHTML=auto?"Stop"+WMK.stop:"Auto"+WMK.auto; b.classList.toggle("k-ghost",!auto); }
 $("#tAuto").onclick=function(){ BWK.sfx("tap"); setAuto(!auto); if(auto&&!busy) flip(); };
 document.addEventListener("keydown",function(e){ if(!document.body.classList.contains("m-play")||document.querySelector(".k-veil.on")) return;
   if(e.key===" "||e.key==="Enter"){ e.preventDefault(); flip(); } });
