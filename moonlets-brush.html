@@ -160,7 +160,7 @@ body.big .count{display:block}
 </main>
 <div id="fairy" aria-hidden="true"></div>
 
-<script src="kids.js?v=1202d"></script>
+<script src="kids.js?v=1202e"></script>
 <script>
 (function(){
   "use strict";
@@ -200,6 +200,7 @@ body.big .count{display:block}
   /* Finn's lines never cut each other off: lines that come by themselves (a new part, the tip, rinse) wait for the one
      she is saying (sayQ keeps only the newest waiting line), and the music ducks while she talks */
   var talking=0, Q=null;
+  BWK.clipsViaWebAudio&&BWK.clipsViaWebAudio(true);  /* Dec 2: Finn through Web Audio, so her clips don't pause the music on iPhone */
   function say(t,clip,o){ talked=true; o=o||{}; var f=o.onend; talking=Date.now(); duck(true);
     o.onend=function(){ talking=0; duck(false); wakeMusic(); if(f) f(); if(Q){ var q=Q; Q=null; setTimeout(function(){ say(q[0],q[1]); },300); } };
     o.into=top; o.clip=clip; BWK.finn(t,o); }
@@ -475,7 +476,7 @@ body.big .count{display:block}
   function begin(){ if(S.buddy==null){ pickBuddy(true); return; } T.ph="paste"; if(!T.mus){ T.mus=true; beat=0; nextT=0; } $("tube").classList.add("pulse"); sayQ(PASTE,"bb-paste"); bar(); }
   function squeeze(){ if(T.ph!=="paste") return; var tb=$("tube"); tb.classList.remove("pulse","squeeze"); void tb.offsetWidth; tb.classList.add("squeeze"); SND.squeeze();
     T.pasted=true; $("dab").classList.add("on"); T.ph="brush"; bar();
-    function go(){ if(T.ph==="brush"&&!T.run) start(); } say(GOOD,"bb-good",{onend:function(){ setTimeout(go,300); }}); setTimeout(go,7000); }
+    function go(){ if(T.ph==="brush"&&!T.run) start(); } Q=null; say(GOOD,"bb-good",{onend:function(){ setTimeout(go,300); }}); setTimeout(go,7000); }
   /* a backup clock for the music: on phones the frame loop can stall while the device voice talks */
   var mT=setInterval(function(){ if(T&&(T.run||T.mus||(AC&&AC.currentTime<pv))){ wakeMusic(); try{ music(); }catch(e){} } },120);
   /* iPhone: the built-in voice pauses ("interrupts") web audio and leaves it paused. Once Finn has finished talking,

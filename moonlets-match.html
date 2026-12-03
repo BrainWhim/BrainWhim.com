@@ -108,7 +108,7 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
   <div class="bar" id="bar"></div>
 </main>
 
-<script src="kids.js?v=1202d"></script>
+<script src="kids.js?v=1202e"></script>
 <script>
 (function(){
   "use strict";
@@ -146,6 +146,10 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
   top.innerHTML='<div class="k-finn k-finn-in">'+face("mmS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
+  /* lines that come by themselves wait for Finn to finish (Dec 2: "Tap a card" cut off the greeting and the peek line, the win line cut off the last "Two ducklings!") */
+  function sayQ(t,clip,when){ talked=true; BWK.finnQ(t,{into:top, clip:clip, when:when}); }
+  function quiet(fn){ (function w(){ if(BWK.finnTalking()) setTimeout(w,150); else fn(); })(); }  /* the peek starts after Finn's greeting */
+  function notYet(){ return G&&!G.tries&&!G.open.length; }
   top.addEventListener("click",function(e){ if(e.target.closest(".k-fm")) say(HI,"mm-hi"); });
   ["mm-hi","mm-peek","mm-go","mm-miss","mm-win","bg-on","bg-off"].forEach(BWK.preload);
 
@@ -204,12 +208,12 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
     pick.forEach(function(a){ deck.push(a,a); }); shuffle(deck);
     G={pairs:pairs, cards:deck.map(function(a,i){ return {i:i,a:a,up:false,got:false}; }), open:[], found:0, tries:0, misses:0, done:false, started:false, t0:0};
     build(); score(); bar();
-    if(!big){ lock=true; setTimeout(function(){ if(!G||G.started) return;
+    if(!big){ lock=true; setTimeout(function(){ quiet(function(){ if(!G||G.started) return;
         G.cards.forEach(function(c){ c.up=true; }); paint(); SND.flip();
-        if(!said.peek){ said.peek=1; say(PEEK,"mm-peek"); }
+        if(!said.peek){ said.peek=1; sayQ(PEEK,"mm-peek"); }
         peekT=setTimeout(function(){ G.cards.forEach(function(c){ c.up=false; }); paint(); SND.flip(); lock=false;
-          if(!said.go){ said.go=1; setTimeout(function(){ if(!G.tries) say(GO,"mm-go"); },600); } },S.plays>2?1800:2600); },700); }
-    else if(!said.go){ said.go=1; setTimeout(function(){ if(G&&!G.tries) say(GO,"mm-go"); },1500); } }
+          if(!said.go){ said.go=1; setTimeout(function(){ if(notYet()) sayQ(GO,"mm-go",notYet); },600); } },S.plays>2?1800:2600); }); },700); }
+    else if(!said.go){ said.go=1; setTimeout(function(){ if(notYet()) sayQ(GO,"mm-go",notYet); },1500); } }
 
   var moonSVG='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mmMoonG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9dee8"/><stop offset="1" stop-color="#9aa3b5"/></linearGradient></defs>'+
     '<path d="M25 5a16 16 0 1 0 10 27A13 13 0 1 1 25 5z" fill="url(#mmMoonG)" stroke="#8790a4" stroke-width=".8"/><circle cx="30" cy="11" r="1.4" fill="#fff"/></svg>';
@@ -267,7 +271,7 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
   function finish(){ G.done=true; S.plays++; var k=big?"bbest":"best"; var rec=!S[k]||G.tries<S[k]; if(rec) S[k]=G.tries; save();
     SND.win(); var els=$("grid").children; for(var i=0;i<G.cards.length;i+=2) (function(el,d){ setTimeout(function(){ sparks(el); },d); })(els[i],i*40);
     BWK.played&&BWK.played("match");
-    var st=starsOf(); say(st===3?FAST:(big?BIGWIN:WIN), st===3?"mm-fast":(big?"mm-bigwin":"mm-win"));
+    var st=starsOf(); sayQ(st===3?FAST:(big?BIGWIN:WIN), st===3?"mm-fast":(big?"mm-bigwin":"mm-win"));
     score(); bar(); }
   function score(){ var el=$("score");
     if(!G) return el.textContent="";

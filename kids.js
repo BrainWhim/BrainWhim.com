@@ -190,7 +190,7 @@
       if(finnWait!==w) return;
       if(finnRun!==w.run && !(finnRun===null && w.run.over)){ finnWait=null; return; }
       if(finnTalking() && Date.now()-w.t0<15000){ poll(); return; }
-      finnWait=null; finn(text, o);
+      finnWait=null; if(o && o.when && !o.when()) return; finn(text, o);
     },120); })();
   }
   function finnStop(){ var r=finnRun; finnRun=null; if(!r) return; r.dead=true; clearTimeout(r.t); clearTimeout(r.t2); cancelAnimationFrame(r.raf||0);
@@ -211,6 +211,19 @@
     function le(v,b){ var o=""; for(var i=0;i<b;i++){ o+=String.fromCharCode(v&255); v>>>=8; } return o; } }
   document.addEventListener("pointerdown",function unA(){ document.removeEventListener("pointerdown",unA,true);
     try{ var a=aud(); if(a.src) return; a.src=silentWav(); var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }, true);
+  /* Dec 2: a page can ask for Finn's clips through Web Audio instead of the shared <audio> player
+     (BWK.clipsViaWebAudio(true); Brush-Brush): on iPhone the <audio> player pauses ("interrupts") the page's own
+     Web Audio music, which then only comes back on a tap. Same shape as the player for playClip. */
+  var clipsWA=false;
+  function waPlayer(c, rate){ var ctx=ac; if(!clipsWA||!c.ab||!ctx||ctx.state!=="running") return null;
+    var src=null, t0=0, o={_wa:true, duration:c.ab.duration, paused:true, onplay:null, onended:null, onerror:null, onloadedmetadata:null};
+    Object.defineProperty(o,"currentTime",{get:function(){ return src?Math.min(c.ab.duration,(ctx.currentTime-t0)*rate):0; }});
+    o.play=function(){ try{ src=ctx.createBufferSource(); src.buffer=c.ab; src.playbackRate.value=rate; src.connect(ctx.destination);
+        src.onended=function(){ if(o._stop) return; o.paused=true; if(o.onended) o.onended(); }; t0=ctx.currentTime; src.start(); o.paused=false;
+        setTimeout(function(){ if(o.onplay&&!o._stop) o.onplay(); },0); }catch(e){ setTimeout(function(){ if(o.onerror) o.onerror(); },0); }
+      return Promise.resolve(); };
+    o.pause=function(){ o._stop=true; o.paused=true; try{ if(src) src.stop(); }catch(e){} };
+    return o; }
   function playOn(url, rate){ var a=aud(); a.onplay=a.onended=a.onerror=a.onloadedmetadata=null; try{ a.pause(); }catch(e){}
     a.src=url; try{ a.defaultPlaybackRate=rate; a.playbackRate=rate; }catch(e){} return a; }
   function syl(w){ w=w.toLowerCase().replace(/[^a-z]/g,""); if(!w) return 1; if(w.length<=3) return 1;
@@ -259,7 +272,7 @@
     fetch(path).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
       c.url=URL.createObjectURL(new Blob([buf],{type:"audio/mpeg"}));
       var ctx=wake(); if(!ctx){ fin(true); return; }
-      try{ ctx.decodeAudioData(buf.slice(0), function(ab){ c.x=ab.getChannelData(0); c.sr=ab.sampleRate; fin(true); }, function(){ fin(true); }); }
+      try{ ctx.decodeAudioData(buf.slice(0), function(ab){ c.x=ab.getChannelData(0); c.sr=ab.sampleRate; c.ab=ab; fin(true); }, function(){ fin(true); }); }
       catch(e){ fin(true); }
     }).catch(function(){ fin(false); });
   }
@@ -342,7 +355,7 @@
       speak();
     }, 420);
     function playClip(c){
-      var a=playOn(c.url, finnRate()/0.95), starts=null, fell=false;
+      var a=waPlayer(c, finnRate()/0.95)||playOn(c.url, finnRate()/0.95), starts=null, fell=false;
       run.audio=a;
       function fall(){ if(fell||run.dead||run!==finnRun) return; fell=true; cancelAnimationFrame(run.raf); speak(); }
       var key=c.T.text; c.st=c.st||{};
@@ -352,7 +365,7 @@
         var wts=words.map(function(w){ var t=w.textContent; return t.length+2+(/[.!?]$/.test(t)?5:(/[,;:]$/.test(t)?3:0)); }), tot=0, acc=0;
         wts.forEach(function(x){tot+=x;}); var d=a.duration*0.9;
         starts=wts.map(function(x){ var st=acc/tot*d; acc+=x; return st; }); }
-      if(!starts) a.onloadedmetadata=est;
+      if(!starts){ if(a._wa) est(); else a.onloadedmetadata=est; }
       function tick(){ if(run.dead||fell) return;
         if(starts){ var t=a.currentTime+0.06, k=-1; for(var j=0;j<starts.length;j++){ if(starts[j]<=t) k=j; } if(a.currentTime>0 && k>=0) lite(k); }
         run.raf=requestAnimationFrame(tick); }
@@ -638,7 +651,7 @@
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
     init:function(o){ cfg=o||{}; head(); breakClock(); setTimeout(function(){hello(false);},700); },
-    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, autoHi:autoHi, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
+    sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, clipsViaWebAudio:function(v){ clipsWA=!!v; }, autoHi:autoHi, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
     reading:function(){return readOn;}
   };
 })();
