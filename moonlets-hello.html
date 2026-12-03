@@ -159,7 +159,7 @@ html.mcst .wc .num{background:url("mc/stone.webp?v=1116a") center/100% 100% no-r
   var SETS={animals:{n:"Animals",items:[["dog","biscuit"],["cat","mittens"],["bunny","clover"],["duck","sunny"],["frog","pickle"],["panda","poppy"]]},
     colors:{n:"Colors",items:[["red","#e23b3b"],["blue","#2f6fe0"],["yellow","#f5c518"],["green","#2fa84f"]]},
     numbers:{n:"Numbers",items:[["one",1],["two",2],["three",3],["four",4],["five",5]]}};
-  var CLIPS={};  // e.g. CLIPS.es=true once hw/v/es-*.mp3 are recorded (after Dec 8)
+  var CLIPS={es:true,fr:true,ja:true,zh:true,de:true,it:true};  // Dec 2: every word in Finn's voice, hw/v/<lang>-<key>.mp3
 
   /* ---------- Finn's lines (clips hw-*, Finn's voice, English) ---------- */
   var HI="Let's say hello to the world! Tap a balloon. Each one speaks a different language.";
@@ -196,9 +196,15 @@ html.mcst .wc .num{background:url("mc/stone.webp?v=1116a") center/100% 100% no-r
       m.sort(function(a,b){ return (b.localService?1:0)-(a.localService?1:0); }); VO[l.id]=m[0]||null; }); }
   if("speechSynthesis" in window){ voices(); speechSynthesis.onvoiceschanged=voices; }
   var curA=null;
+  /* Dec 2: one player for every word, unlocked (muted) on the first tap, because iPhone won't start a NEW player from a timer (the quiz says words after a pause) */
+  var WA=null, waTok=0;
+  function wa(){ if(!WA){ WA=new Audio(); WA.preload="auto"; } return WA; }
+  document.addEventListener("pointerdown",function unW(){ document.removeEventListener("pointerdown",unW,true);
+    try{ var a=wa(); if(a.src) return; var t=++waTok; a.muted=true; a.src="hw/v/es-hello.mp3"; var p=a.play();
+      if(p&&p.then) p.then(function(){ if(t===waTok) a.pause(); a.muted=false; },function(){ a.muted=false; }); else a.muted=false; }catch(e){} },true);
   function speak(l,key,text,cb){ BWK.finnStop(); if(curA){ try{curA.pause();}catch(e){} curA=null; }
     if(!BWK.store.get("sound",true)){ cb&&cb(); return true; }
-    if(CLIPS[l.id]){ var a=new Audio("hw/v/"+l.id+"-"+key+".mp3"); curA=a; a.onended=function(){ cb&&cb(); }; a.onerror=function(){ curA=null; tts(l,text,cb); }; a.play().catch(function(){ tts(l,text,cb); }); return true; }
+    if(CLIPS[l.id]){ var a=wa(); waTok++; a.muted=false; curA=a; a.onended=function(){ cb&&cb(); }; a.onerror=function(){ curA=null; tts(l,text,cb); }; a.src="hw/v/"+l.id+"-"+key+".mp3"; var pr=a.play(); if(pr&&pr.catch) pr.catch(function(e){ if(e&&e.name==="AbortError") return; tts(l,text,cb); }); return true; }
     return tts(l,text,cb); }
   function tts(l,text,cb){ var v=VO[l.id]; if(!v){ cb&&setTimeout(cb,600); return false; }
     try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text.replace(/[¡!]/g,"")); u.voice=v; u.lang=v.lang; u.rate=.8; u.pitch=1;

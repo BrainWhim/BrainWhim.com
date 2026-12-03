@@ -290,11 +290,11 @@
     D={el:el, i:i, id:r[0], dx:r[1]-p[0], dy:r[2]-p[1], sx:e.clientX, sy:e.clientY, moved:false, fromSheet:false};
     try{ stage.setPointerCapture(e.pointerId); }catch(x){} });
   /* pulling a sticker up off the sheet starts a drag (side-to-side still scrolls the sheet) */
-  var PS=null;
+  var PS=null, tapB=null;  /* Dec 2: the sheet captures the pointer, so its click lands on the sheet itself; remember the sticker the finger went down on */
   /* the game decides what a finger on the sheet means (Nov 18: phones took diagonal pulls as a scroll and cancelled them):
      mostly sideways = scroll the sheet; heading up (or left, when the sheet is on the right) = peel the sticker off */
   $("sheet").addEventListener("pointerdown",function(e){ var b=e.target.closest(".ti"); if(!b) return; var sh=$("sheet");
-    PS={b:b, x:e.clientX, y:e.clientY, id:b.dataset.id, pid:e.pointerId, sl:sh.scrollLeft, st:sh.scrollTop, mode:null}; try{ sh.setPointerCapture(e.pointerId); }catch(x){} });
+    tapB=b; PS={b:b, x:e.clientX, y:e.clientY, id:b.dataset.id, pid:e.pointerId, sl:sh.scrollLeft, st:sh.scrollTop, mode:null}; try{ sh.setPointerCapture(e.pointerId); }catch(x){} });
   var mvE=null, mvR=0;
   window.addEventListener("pointermove",function(e){ if(D&&D.moved){ mvE=e; if(!mvR) mvR=requestAnimationFrame(function(){ mvR=0; if(mvE) move(mvE); }); return; } move(e); });
   function move(e){
@@ -320,12 +320,12 @@
     $("sheet").classList.remove("drop");
     if(off||!r||r[2]>100){ S.pages[cur].splice(d.i,1); save(); SND.off(); drawPage(); return; }
     r[2]=Math.min(100,r[2]); save(); SND.stick(); d.el.classList.remove("press"); void d.el.offsetWidth; d.el.classList.add("press"); place(d.el,d.id,r[1],r[2]);
-    sheet(); dropped=true; lastDrop=Date.now(); setTimeout(check,250); });
+    sheet(); dropped=true; lastDrop=Date.now(); if(d.fromSheet) say(NAME(ST[d.id]),"sc-n-"+d.id); setTimeout(check,250); });  // Dec 2: a sticker pulled off the sheet gets its name too
   window.addEventListener("pointercancel",function(){ PS=null; if(D){ D.el.classList.remove("drag"); D=null; } });
   var dropped=false, lastDrop=0;
 
   /* ---------- taps (clicks): a sheet sticker goes onto the page; a page sticker wiggles and Finn names it ---------- */
-  $("sheet").addEventListener("click",function(e){ var b=e.target.closest(".ti"); if(!b) return; var id=b.dataset.id;
+  $("sheet").addEventListener("click",function(e){ var b=e.target.closest(".ti")||(tapB&&tapB.isConnected?tapB:null); tapB=null; if(!b) return; var id=b.dataset.id;
     if(Date.now()-lastDrop<500) return;
     if(!talked&&!big) talked=true;
     var s=spot(id); S.pages[cur].push([id,s[0],s[1]]); S.made++; save(); var el=addEl(id,s[0],s[1],S.pages[cur].length-1);
