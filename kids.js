@@ -190,7 +190,8 @@
     "Eliana","Hazel","Chloe","Ellie","Nora","Gianna","Lily","Emily","Aria","Scarlett","Penelope","Abigail","Layla","Ella","Mila",
     "Avery","Madison","Grace","Riley","Zoey","Willow","Emilia","Stella","Ivy","Isla","Naomi","Lucy","Delilah","Paisley","Elena",
     "Leah","Addison","Kinsley","Hannah","Natalie","Maya","Josephine","Audrey","Ruby","Claire","Savannah","Sadie","Bella","Alice","Lillian",
-    "Everly","Nevaeh","Quinn","Piper","Emery","Valentina","Athena","Margaret","Brooklyn","Sarah","Julia","Iris","Daisy","Rose","Jade"];
+    "Everly","Nevaeh","Quinn","Piper","Emery","Valentina","Athena","Margaret","Brooklyn","Sarah","Julia","Iris","Daisy","Rose","Jade",
+    "Jerry","Gracie"];
   function nameKey(n){ return String(n||"").toLowerCase().replace(/[^a-z]/g,""); }
   function sayable(n){ var k=nameKey(n); for(var i=0;i<SAYNAMES.length;i++){ if(nameKey(SAYNAMES[i])===k) return k; } return ""; }
   function finnText(t, nm){ return String(t||"").replace(/\{name\}/g, nm||"friend"); }
