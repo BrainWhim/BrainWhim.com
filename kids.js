@@ -413,7 +413,7 @@
      anywhere (from click, never pointerdown). Only recorded clips play by themselves: no device voice. */
   var finnAuto=null;
   function autoHi(fn){
-    if(!soundOn) return;
+    if(!soundOn || guarding) return;
     setTimeout(function(){
       if(finnRun) return;
       var tok={blocked:false}; finnAuto=tok;
@@ -489,21 +489,21 @@
 
   /* ---------------- grown-ups gate: hold 3 s, then a sum in words ---------------- */
   var W = ["zero","one","two","three","four","five","six","seven","eight","nine"];
-  function openGate(){
+  function openGate(ctx){
     var box=sheet('<h2>For Grown-ups</h2><p>Grown-ups: press and hold the button for three seconds.</p>'+
-      '<button class="k-hold" id="kHold" aria-label="Press and hold for three seconds"><svg viewBox="0 0 132 132"><circle class="k-ring0" cx="66" cy="66" r="58"/><circle class="k-ring1" cx="66" cy="66" r="58"/></svg><span>Hold</span></button>');
+      '<button class="k-hold" id="kHold" aria-label="Press and hold for three seconds"><svg viewBox="0 0 132 132"><circle class="k-ring0" cx="66" cy="66" r="58"/><circle class="k-ring1" cx="66" cy="66" r="58"/></svg><span>Hold</span></button>', ctx&&ctx.after);
     var hb=$("#kHold",box), ring=$(".k-ring1",box), t0=0, raf=0, done=false, lastTick=0;
     function step(){
       var p=Math.min(1,(performance.now()-t0)/3000); ring.style.strokeDashoffset=String(364*(1-p));
       var sec=Math.floor(p*3); if(sec>lastTick){lastTick=sec; sfx("tick");}
-      if(p>=1){ done=true; askSum(box); return; } raf=requestAnimationFrame(step);
+      if(p>=1){ done=true; askSum(box,ctx); return; } raf=requestAnimationFrame(step);
     }
     function down(e){ e.preventDefault(); if(done) return; t0=performance.now(); lastTick=0; try{hb.setPointerCapture(e.pointerId);}catch(_){} raf=requestAnimationFrame(step); }
     function up(){ cancelAnimationFrame(raf); if(!done){ ring.style.transition="stroke-dashoffset .3s"; ring.style.strokeDashoffset="364"; setTimeout(function(){ring.style.transition="";},320);} }
     hb.addEventListener("pointerdown",down); hb.addEventListener("pointerup",up); hb.addEventListener("pointercancel",up); hb.addEventListener("pointerleave",up);
     hb.addEventListener("contextmenu",function(e){e.preventDefault();});
   }
-  function askSum(box){
+  function askSum(box,ctx){
     var a=2+Math.floor(Math.random()*8), b=2+Math.floor(Math.random()*8), c=1+Math.floor(Math.random()*9);
     box.innerHTML='<button class="k-x" aria-label="Close">&times;</button><h2>For Grown-ups</h2>'+
       '<p>What is '+W[a]+' times '+W[b]+', plus '+W[c]+'?</p>'+
@@ -511,14 +511,14 @@
       '<div class="k-row"><button class="k-btn k-cool" id="kGo">Continue</button></div>';
     $(".k-x",box).onclick=closeSheet;
     var inp=$("#kSum",box); setTimeout(function(){inp.focus();},50);
-    function check(){ if(parseInt(inp.value,10)===a*b+c){ grownups(); } else { closeSheet(true); sfx("nope"); } }
+    function check(){ if(parseInt(inp.value,10)===a*b+c){ grownups(ctx); } else { closeSheet(true); sfx("nope"); } }
     $("#kGo",box).onclick=check; inp.addEventListener("keydown",function(e){ if(e.key==="Enter") check(); });
   }
-  function grownups(){
-    closeSheet(true);
+  function grownups(ctx){
+    if(veil) veil._onClose=null; closeSheet(true);
     var mins=LS.get("break",30);
     var box=sheet('<h2>For Grown-ups</h2><div id="kFinnGu"></div>'+
-      '<p>The Kids\' Corner is BrainWhim\'s wing for children: <b>Moonlets</b> (about 3 to 7) and <b>The Outpost</b> (about 8 to 12).</p>'+
+      '<p>The Kids\' Corner is BrainWhim\'s wing for children: <b>Moonlets</b> (about 3 to 7) and <b>The Outpost</b> (about 8 to 12).</p>'+clubBlock(ctx)+
       '<p class="k-small">Our promise: no accounts for children, no chat, no ads, no trackers, no links out, no uploads, no camera or microphone. A child\'s name and progress stay in this browser only. Read to me plays recorded voices (Jo in the Kids\' Corner, Finn in Moonlets, the Outpost guide in The Outpost) that come with this site; nothing is recorded or sent.</p>'+
       '<p style="margin:14px 0 6px;font-weight:700">Break reminder</p><div class="k-chips" id="kBrk"></div>'+
       '<p style="margin:16px 0 6px;font-weight:700">Voice speed <span class="k-small" style="font-weight:400">(Finn and Read to me)</span></p><div class="k-chips" id="kFr"></div>'+
@@ -526,7 +526,7 @@
       '<p class="k-small" style="margin-top:8px">A few lines that change every day aren\'t recorded; those use this device\'s own voice. For a more natural one, download an enhanced English voice: on iPhone, iPad or Mac, Settings, then Accessibility, then Spoken Content, then Voices.</p>'+
       '<p class="k-small" style="margin-top:12px">Coming soon here: settings, progress at a glance, printables and play-together ideas.</p>'+
       '<div class="k-row"><a class="k-btn k-ghost" href="index.html">Leave for BrainWhim home</a></div>'+
-      '<p class="k-small" style="margin-top:10px;text-align:center"><a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms</a></p>');
+      '<p class="k-small" style="margin-top:10px;text-align:center"><a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms</a></p>', ctx&&ctx.after);
     var row=$("#kBrk",box);
     [[20,"20 min"],[30,"30 min"],[45,"45 min"],[0,"Off"]].forEach(function(o){
       var b=document.createElement("button"); b.className="k-chip"+(o[0]===mins?" on":""); b.textContent=o[1];
@@ -549,7 +549,7 @@
     MON.forEach(function(o){ var b=document.createElement("button"); b.className="k-chip"+(o[0]===mc?" on":""); b.textContent=o[1];
       b.onclick=function(){ LS.set("gu",o[0]); [].forEach.call(mr.children,function(x){x.classList.toggle("on",x===b);}); guHi(); };
       mr.appendChild(b); });
-    guHi();
+    guHi(); clubWire(box,ctx);
   }
 
   /* ---------------- break reminder (active, visible time on kids' pages) ---------------- */
@@ -615,6 +615,133 @@
     return "kids.html";
   }
 
+
+  /* ---- THE CLUB LOCKS (Club Plan, Dec 4; free set approved by Judy). Kids' pages send nothing to a server:
+     the device holds a local Club flag bwk.club = {until:ms, test?:true}, set from a grown-up page (bw-auth.js, later)
+     or, for testing, by the "Test only" chips behind the Grown-ups gate. Locks stay OFF for everyone until
+     LOCKS_LIVE is true (Club checkout open); "?locks=preview" on any kids' page turns them on for this device only,
+     "?locks=off" turns the preview off. Locked games stay visible with a drawn padlock; a tap opens the locked sheet
+     (no price, no word "Club" on the child's side); the pitch lives behind the gate. A locked game page opened
+     directly is covered by the same sheet. Patches count only the games the family can play. ---- */
+  var LOCKS_LIVE=false,
+      FREE_O="psj slime tmap snake ttt jokeaday beegarden smoothie timer chores".split(" "),
+      FREE_M="bubbles count letters match peekaboo".split(" "),   /* PROVISIONAL: Judy picks the five once Pattern Parade + Moon Bakery are built */
+      GNAME={"o:psj":"Print Shop Jr.","o:colorsort":"Cosmic Chemistry","o:slime":"Sophie's Slime Lab","o:challenge":"Zayden's Challenge",
+        "o:tmap":"Captain Zayden's Map","o:snake":"Space Snake","o:rover":"Brody's Moon Rover","o:stickers":"Star Stickers",
+        "o:ttt":"Tic-Tac-Toe","o:war":"War","o:jokeaday":"Joke-a-Day","o:eights":"Crazy Eights, Goofy Edition","o:four":"Four in a Row",
+        "o:sophie":"Sophie's Style Studio","o:beegarden":"Jack's Bee Garden","o:smoothie":"Sophie's Smoothie Stand","o:marble":"Zayden's Marble Run",
+        "o:circuit":"Circuit Builder","o:timer":"Launch Timer","o:chores":"Chore Chart",
+        "m:drops":"Moon Drops","m:fliprun":"Finley's Flip Run","m:match":"Moon Match","m:count":"Moon Counting","m:hello":"Hello World",
+        "m:bubbles":"Bubble Pop","m:shapes":"Shape Sorter","m:maze":"Bunny's Maze","m:letters":"Letter Lights","m:peekaboo":"Peekaboo Animals",
+        "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes"},
+      LOCK_LINE="This one's locked. Ask a grown-up to help!", LOCK_GU="Get a grown-up", guarding=false, lkN=0;
+  (function(){ var q=location.search||"";
+    if(/[?&]locks=preview\b/.test(q)) LS.set("lockPreview",true);
+    if(/[?&]locks=off\b/.test(q)){ LS.set("lockPreview",false); } })();
+  function locksOn(){ return LOCKS_LIVE || LS.get("lockPreview",false)===true; }
+  function clubInfo(){ var c=LS.get("club",null); return (c && typeof c==="object" && +c.until>Date.now()) ? c : null; }
+  function isClub(){ return !!clubInfo(); }
+  /* wing: "o" = The Outpost, "m" = Moonlets (ids repeat across wings: "stickers"). My Moon Day is always free. */
+  function locked(id, wing){
+    if(!locksOn() || isClub()) return false;
+    if(wing==="m") return UP_GAMES.indexOf(id)>=0 && FREE_M.indexOf(id)<0;
+    return !!cornerOf(id) && FREE_O.indexOf(id)<0;
+  }
+  function hereGame(){
+    var pg=(location.pathname.split("/").pop()||"").toLowerCase(), m=pg.match(/^moonlets-([a-z]+)\.html$/);
+    if(m && UP_GAMES.indexOf(m[1])>=0) return {id:m[1], wing:"m"};
+    if(cfg.here && upTo()==="outpost.html"){ var id=HERE_ID[cfg.here]||cfg.here; if(cornerOf(id)) return {id:id, wing:"o"}; }
+    return null;
+  }
+  /* a drawn brass padlock (never a glyph); each copy gets its own gradient ids */
+  function lockSvg(cls){
+    var n=++lkN, b="kLkB"+n, s="kLkS"+n;
+    return '<svg class="'+(cls||"k-lk")+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs>'+
+      '<linearGradient id="'+b+'" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e8b84c"/><stop offset="1" stop-color="#9c6a18"/></linearGradient>'+
+      '<linearGradient id="'+s+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset=".5" stop-color="#c9c1b2"/><stop offset="1" stop-color="#8d8577"/></linearGradient></defs>'+
+      '<ellipse cx="33" cy="60" rx="19" ry="2.6" fill="rgba(30,18,4,.35)"/>'+
+      '<path d="M20.5 31V21.5a11.5 11.5 0 0 1 23 0V31" fill="none" stroke="#5a4a32" stroke-width="8.4" stroke-linecap="round"/>'+
+      '<path d="M20.5 31V21.5a11.5 11.5 0 0 1 23 0V31" fill="none" stroke="url(#'+s+')" stroke-width="6" stroke-linecap="round"/>'+
+      '<path d="M23.2 23a9 9 0 0 1 8.8-8.6" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linecap="round"/>'+
+      '<rect x="11.5" y="28" width="41" height="30" rx="7.5" fill="url(#'+b+')" stroke="#6e4a10" stroke-width="1.6"/>'+
+      '<rect x="14" y="30.4" width="36" height="5" rx="2.5" fill="rgba(255,250,225,.55)"/>'+
+      '<path d="M13.5 52.5h37" stroke="rgba(90,58,10,.35)" stroke-width="1.4" stroke-linecap="round"/>'+
+      '<circle cx="32" cy="41.2" r="4.6" fill="#3d2706"/><path d="M29.9 43.5h4.2l1.2 7.3h-6.6z" fill="#3d2706"/>'+
+      '<circle cx="31" cy="40.2" r="1.3" fill="rgba(255,240,200,.35)"/></svg>';
+  }
+  (function(){ try{ var st=document.createElement("style"); st.id="k-lock-css";
+    st.textContent=
+      ".k-sheet.k-lockSheet{background:linear-gradient(180deg,#fcf5e3,#f0e0bd);border:1px solid rgba(150,108,40,.45);text-align:center;"+
+        "box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -14px 30px rgba(170,120,50,.14)}"+
+      ".k-lockSheet h2{color:#5a3a12;margin-top:2px}.k-lockSheet p{color:#5e4426}"+
+      ".k-lockSheet .k-x{background:rgba(90,58,18,.1);color:#6b4a22}"+
+      ".k-lockSheet .k-lkBig{display:block;width:96px;height:96px;margin:2px auto 6px;filter:drop-shadow(0 3px 4px rgba(80,50,10,.3))}"+
+      ".k-lockSheet .k-row{justify-content:center}"+
+      ".k-lockSheet .k-btn.k-ghost{color:#5a3a12;background:rgba(90,58,18,.07);border:1px solid rgba(90,58,18,.32)}"+
+      ".k-lkTag{position:absolute;top:8px;right:8px;width:42px;height:42px;padding:5px;box-sizing:border-box;border-radius:50%;z-index:2;pointer-events:none;"+
+        "background:radial-gradient(circle at 35% 30%,rgba(255,250,236,.97),rgba(240,226,196,.95));box-shadow:0 2px 0 rgba(120,84,30,.35),0 4px 10px rgba(0,0,0,.35)}"+
+      ".k-lkTag svg{width:100%;height:100%;display:block}"+
+      ".k-lockCover{position:fixed;inset:0;z-index:59;background:rgba(3,8,20,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}"+
+      ".k-gClub{margin:4px 0 14px;padding:14px 14px 4px;border-radius:16px;background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.32)}"+
+      ".k-gClub .k-row{margin:6px 0 10px}";
+    (document.head||document.documentElement).appendChild(st); }catch(e){} })();
+  /* the voice says the locked line the first time per visit only (no nagging); Moonlets = Finn, The Outpost = the Outpost voice */
+  function lockSay(wing, text, clip){ sayVO = wing==="m" ? "finn" : "outpost"; try{ say(text, true, clip); } finally { sayVO=null; } }
+  function goUp(){ sfx("whoosh"); setTimeout(function(){ location.href=upTo(); },200); }
+  function unguard(){ guarding=false; var c=document.querySelector(".k-lockCover"); if(c) c.parentNode.removeChild(c); }
+  /* o.guard: this is the game's own page (closing leaves for the page above); o.after: runs when the grown-up sheet closes */
+  function lockedSheet(id, wing, o){
+    o=o||{}; wing=wing==="m"?"m":"o";
+    var box=sheet(lockSvg("k-lkBig")+'<h2>This one\'s locked.</h2><p>Ask a grown-up to help!</p>'+
+      '<div class="k-row"><button class="k-btn" id="kLkGu">Get a grown-up</button><button class="k-btn k-ghost" id="kLkBack">Back</button></div>',
+      o.guard?goUp:(o.back||null));
+    box.classList.add("k-lockSheet");
+    var said=false; try{ said=sessionStorage.getItem("bwk.lockSaid")==="1"; sessionStorage.setItem("bwk.lockSaid","1"); }catch(e){}
+    if(!said && !o.quiet) lockSay(wing, LOCK_LINE, "locked-ask");
+    $("#kLkGu",box).onclick=function(){
+      if(readOn) lockSay(wing, LOCK_GU, "locked-gu");
+      openGate({lock:{id:id, wing:wing, name:GNAME[wing+":"+id]||""}, after:function(){
+        if(locked(id,wing)){ if(o.guard) lockedSheet(id, wing, {guard:true, quiet:true}); }
+        else if(o.guard) unguard();
+        if(o.after) o.after();
+      }});
+    };
+    $("#kLkBack",box).onclick=function(){ if(o.guard){ veil._onClose=null; closeSheet(true); goUp(); } else if(o.back){ veil._onClose=null; o.back(); } else closeSheet(); };
+    return box;
+  }
+  function guard(){
+    var g=hereGame(); if(!g || !locked(g.id,g.wing)) return;
+    guarding=true; var cv=document.createElement("div"); cv.className="k-lockCover"; document.body.appendChild(cv);
+    lockedSheet(g.id, g.wing, {guard:true});
+  }
+  function escH(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  /* behind the gate: which game it was, what the Club adds for kids, Join the Club; members see the device status */
+  function clubBlock(ctx){
+    if(!locksOn()) return "";
+    var ci=clubInfo(), nO=0, k; for(k in CORNERS) nO+=CORNERS[k].length;
+    var all=nO+UP_GAMES.length+UP_DAY.length, free=FREE_O.length+FREE_M.length+UP_DAY.length, h='<div class="k-gClub">';
+    if(ci){
+      h+='<p style="font-weight:700;margin-bottom:4px">This device is set up for the Club.</p>'+
+        '<p class="k-small">All '+all+' games and helpers in Moonlets and The Outpost are open here'+(ci.test?' (test switch)':'')+'.</p>';
+    } else {
+      var nm=ctx&&ctx.lock&&ctx.lock.name;
+      h+='<p style="font-weight:700;margin-bottom:4px">'+(nm?escH(nm)+' is part of the Club.':'The Club opens every game.')+'</p>'+
+        '<p class="k-small">Free families can play '+free+' of the '+all+' games and helpers here. A Club membership opens all of them for every child in your home, along with every grown-up room on BrainWhim. One membership, every room.</p>'+
+        '<p class="k-small">Coming to the Club for kids: avatar dress-up, extra stickers and patches, the full printables library and bonus missions.</p>'+
+        '<div class="k-row"><a class="k-btn" href="member.html">Join the Club</a></div>'+
+        '<p class="k-small">Already a Club Member? Open BrainWhim on this device while you\'re signed in, and the Kids\' Corner opens here too.</p>';
+    }
+    if(LS.get("lockPreview",false)===true) h+='<p class="k-small" style="margin:8px 0 6px;font-weight:700">Test only: Club on this device</p><div class="k-chips" id="kClubT"></div>';
+    return h+'</div>';
+  }
+  function clubWire(box, ctx){
+    var row=$("#kClubT",box); if(!row) return; var on=isClub();
+    [[true,"On"],[false,"Off"]].forEach(function(o){
+      var b=document.createElement("button"); b.className="k-chip"+(o[0]===on?" on":""); b.textContent=o[1];
+      b.onclick=function(){ LS.set("club", o[0] ? {until:Date.now()+30*864e5, test:true} : null); sfx("tap"); grownups(ctx); };
+      row.appendChild(b); });
+  }
+
   /* ---------------- header ---------------- */
   function head(){
     var up=upTo(), un=UP_NAME[up]||UP_NAME["kids.html"];
@@ -652,7 +779,7 @@
     work:["sophie","beegarden","smoothie","marble"], mission:["circuit","timer","chores"]};
   function obj(k){ var o=LS.get(k,{}); return (o&&typeof o==="object")?o:{}; }
   function cornerOf(id){ for(var k in CORNERS){ if(CORNERS[k].indexOf(id)>=0) return k; } return ""; }
-  function cornerProgress(k){ var p=obj("played"), l=CORNERS[k]||[], n=0; l.forEach(function(id){ if(p[id]) n++; }); return {n:n, of:l.length}; }
+  function cornerProgress(k){ var p=obj("played"), l=(CORNERS[k]||[]).filter(function(id){ return !locked(id,"o"); }), n=0; l.forEach(function(id){ if(p[id]) n++; }); return {n:n, of:l.length}; }
   /* marks a game played; returns the corner key the first time that corner's patch is earned, else "" */
   function played(id){ var p=obj("played"); p[id]=1; LS.set("played",p);
     var k=cornerOf(id); if(!k) return ""; var g=cornerProgress(k), b=obj("badges");
@@ -693,8 +820,9 @@
 
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
-    init:function(o){ cfg=o||{}; head(); cornerBtns(); breakClock(); setTimeout(function(){hello(false);},700); },
+    init:function(o){ cfg=o||{}; head(); guard(); cornerBtns(); breakClock(); setTimeout(function(){hello(false);},700); },
     sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, clipsViaWebAudio:function(v){ clipsWA=!!v; }, autoHi:autoHi, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
+    locked:locked, lockedSheet:lockedSheet, lockSvg:lockSvg, club:isClub, locksOn:locksOn,
     reading:function(){return readOn;}
   };
 })();
