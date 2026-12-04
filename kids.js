@@ -719,14 +719,15 @@
   function clubBlock(ctx){
     if(!locksOn()) return "";
     var ci=clubInfo(), nO=0, k; for(k in CORNERS) nO+=CORNERS[k].length;
-    var all=nO+UP_GAMES.length+UP_DAY.length, free=FREE_O.length+FREE_M.length+UP_DAY.length, h='<div class="k-gClub">';
+    var all=nO+UP_GAMES.length+UP_DAY.length, h='<div class="k-gClub">';
     if(ci){
       h+='<p style="font-weight:700;margin-bottom:4px">This device is set up for the Club.</p>'+
         '<p class="k-small">All '+all+' games and helpers in Moonlets and The Outpost are open here'+(ci.test?' (test switch)':'')+'.</p>';
     } else {
       var nm=ctx&&ctx.lock&&ctx.lock.name;
       h+='<p style="font-weight:700;margin-bottom:4px">'+(nm?escH(nm)+' is part of the Club.':'The Club opens every game.')+'</p>'+
-        '<p class="k-small">Free families can play '+free+' of the '+all+' games and helpers here. A Club membership opens all of them for every child in your home, along with every grown-up room on BrainWhim. One membership, every room.</p>'+
+        '<p class="k-small">A Club membership opens all games, helpers and activities for every child in your home, along with every grown-up room on BrainWhim.</p>'+
+        '<p class="k-small" style="font-weight:700;letter-spacing:.02em">One Membership \u00b7 Every Room</p>'+
         '<p class="k-small">Coming to the Club for kids: avatar dress-up, extra stickers and patches, the full printables library and bonus missions.</p>'+
         '<div class="k-row"><a class="k-btn" href="member.html">Join the Club</a></div>'+
         '<p class="k-small">Already a Club Member? Open BrainWhim on this device while you\'re signed in, and the Kids\' Corner opens here too.</p>';
