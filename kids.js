@@ -601,7 +601,7 @@
      a Moon Game -> Moon Games, a My Moon Day helper -> My Moon Day, any other Moonlets page -> Moonlets,
      an Outpost game -> The Outpost, moonlets.html / outpost.html -> Kids' Corner, kids.html -> BrainWhim home.
      A new Moon Game or Moon Day helper: add its file here too. A page can override with BWK.init({up:"file.html"}). ---- */
-  var UP_GAMES="bubbles count drops face fliprun gofish hello letters match maze peekaboo shapes stickers".split(" "),
+  var UP_GAMES="bubbles count drops face fliprun gofish hello letters match maze parade peekaboo shapes stickers".split(" "),
       UP_DAY="brush feel morning sleepy weather".split(" "),
       UP_NAME={"kids.html":["Kids' Corner","home"],"moonlets.html":["Moonlets","moon"],"moonlets-games.html":["Moon Games","moon"],
         "moonlets-day.html":["Moon Day","moon"],"outpost.html":["Outpost","tree"]},
@@ -633,7 +633,7 @@
         "o:circuit":"Circuit Builder","o:timer":"Launch Timer","o:chores":"Chore Chart",
         "m:drops":"Moon Drops","m:fliprun":"Finley's Flip Run","m:match":"Moon Match","m:count":"Moon Counting","m:hello":"Hello World",
         "m:bubbles":"Bubble Pop","m:shapes":"Shape Sorter","m:maze":"Bunny's Maze","m:letters":"Letter Lights","m:peekaboo":"Peekaboo Animals",
-        "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes"},
+        "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes","m:parade":"Pattern Parade"},
       LOCK_LINE="This one's locked. Ask a grown-up to help!", LOCK_GU="Get a grown-up", guarding=false, lkN=0;
   (function(){ var q=location.search||"";
     if(/[?&]locks=preview\b/.test(q)) LS.set("lockPreview",true);
