@@ -221,7 +221,7 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
   <div class="cards" id="cards"></div>
 </main>
 
-<script src="kids.js?v=1203a"></script>
+<script src="kids.js?v=1204b"></script>
 <script>
 (function(){
   /* photo labels: switch to the pictures once they've all loaded (Nov 16) */
@@ -305,7 +305,7 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
 
   /* a game added to a corner wears a "New!" tag for three weeks, until it's played (Nov 17: corners keep growing) */
   function isNew(a){ if(!a.nw) return false; var d=(Date.now()-new Date(a.nw+"T00:00:00").getTime())/864e5; return d>=0&&d<21; }
-  function openCorner(k){
+  function openCorner(k,quiet){
     if(k==="badges"){ openWall(); return; }
     var c=C[k], rows="", pl=BWK.store.get("played",{})||{}, g=BWK.cornerProgress(k), pn=c.name.replace("The ",""), got=!!badges()[k];
     BWK.store.set("corner",k);
@@ -317,7 +317,7 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
       '<div><h2>'+c.name+'</h2><p>'+c.line+'</p></div></div>'+
       '<div class="acts">'+rows+'</div>'+
       '<p class="note" id="opNote">'+(c.note||(got?"You earned the "+pn+" patch! Great exploring.":"Play every game here to earn the "+pn+" patch! You've played "+g.n+" of "+g.of+"."))+'</p>');
-    BWK.say(c.say);
+    if(!quiet) BWK.say(c.say);
     [].forEach.call(box.querySelectorAll(".act"),function(btn){
       btn.onclick=function(){
         var a=c.acts[+btn.getAttribute("data-i")];
@@ -364,8 +364,12 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
     "corner-jokeshack":"Welcome to The Joke Shack! Get ready to giggle.",
     "corner-workshop":"Welcome to The Workshop! Grab your tools and make something.",
     "corner-mission":"Welcome to Mission Control! Brody's three big screens and the captain's chair are warming up."});
-  BWK.init({here:"outpost", voice:"outpost", helloWord:"Welcome to The Outpost, ", helloClip:"welcome",
+  /* back from a game's "Back to The Lab" button: outpost.html#lab opens that corner, no greeting (Judy, Dec 4) */
+  var backTo=(location.hash||"").slice(1); if(!C[backTo]) backTo="";
+  if(backTo && history.replaceState) history.replaceState(null,"",location.pathname);
+  BWK.init({here:"outpost", voice:"outpost", helloWord:"Welcome to The Outpost, ", helloClip:"welcome", noHello:!!backTo,
     intro:"Welcome to The Outpost treehouse! Tap The Lab, The Telescope, The Joke Shack, The Workshop or Mission Control. Your patches go on the badge wall."});
+  if(backTo) openCorner(backTo,true);
 })();
 </script>
 </body>

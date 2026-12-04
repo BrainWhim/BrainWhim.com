@@ -2,9 +2,13 @@
 (function(){
   "use strict";
   var AC=null, LS=BWK.store;
+  /* Dec 4: wake from iPhone's "interrupted" state too (a voice clip pauses Web Audio there), not only "suspended";
+     every tap plays a 1-sample silent buffer and asks for the "playback" audio session (the PhoneSound recipe). */
   function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
-    if(AC.state==="suspended") AC.resume(); return AC; }
-  document.addEventListener("pointerdown",ac,true); document.addEventListener("keydown",ac,true);
+    if(AC.state!=="running"){ try{ AC.resume(); }catch(e){} } return AC; }
+  function unlock(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
+    var a=ac(); if(!a) return; try{ var b=a.createBuffer(1,1,22050), s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start(0); }catch(e){} }
+  ["pointerdown","pointerup","touchend","click","keydown"].forEach(function(ev){ document.addEventListener(ev,unlock,{capture:true,passive:true}); });
   function on(){ return LS.get("sound",true)!==false; }
   function tone(f,at,d,v,type,f2){ var a=ac(); if(!a||!on()) return; var t=a.currentTime+(at||0), o=a.createOscillator(), g=a.createGain();
     o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -23,5 +27,5 @@
   var CN={lab:"The Lab",tele:"The Telescope",joke:"The Joke Shack",work:"The Workshop",mission:"Mission Control"};
   function patchLine(k){ return k?'<p style="color:var(--k-warm);font-weight:700">New patch! You played every game in '+CN[k]+'. Its patch is on your badge wall.</p>':""; }
   function toOutpost(){ BWK.closeSheet(true); BWK.sfx("whoosh"); setTimeout(function(){ location.href="outpost.html"; },200); }
-  window.BWG={tone:tone,noise:noise,who:who,patch:patch,patchLine:patchLine,toOutpost:toOutpost,store:LS};
+  window.BWG={ac:ac,on:on,tone:tone,noise:noise,who:who,patch:patch,patchLine:patchLine,toOutpost:toOutpost,store:LS};
 })();

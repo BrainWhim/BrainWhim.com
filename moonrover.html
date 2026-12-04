@@ -60,8 +60,8 @@
     <div class="hint" id="hint" aria-live="polite"></div>
   </section>
 </main>
-<script src="kids.js?v=1203a"></script>
-<script src="kids-games.js?v=1110b"></script>
+<script src="kids.js?v=1204b"></script>
+<script src="kids-games.js?v=1204a"></script>
 <script>
 (function(){
 "use strict";
@@ -101,9 +101,11 @@ var SND={
 };
 
 /* ---------- the canvas ---------- */
-var cv=$("#cv"), c=cv.getContext("2d"), W=0, H=0, CH=0, DPR=1, gPat=null;   /* CH: the canvas height; the playfield is H tall at its bottom (Dec 3: tall phones get more sky, same game) */
+var cv=$("#cv"), c=cv.getContext("2d"), W=0, H=0, CH=0, LIFT=0, DPR=1, gPat=null;   /* LIFT (Dec 4, Judy: the rover sat too low, a thumb hid it): more moon ground under the playfield, so the hills and rover ride higher */   /* CH: the canvas height; the playfield is H tall at its bottom (Dec 3: tall phones get more sky, same game) */
 function size(){ var s=$("#stage"), aw=s.clientWidth, ah=s.clientHeight; if(!aw||!ah) return;
-  var h=Math.min(ah,aw*.85,620), w=Math.min(aw,h*2.2); W=Math.round(w); H=Math.round(h); CH=Math.round(Math.max(H,Math.min(ah,H*1.7))); DPR=Math.min(2,window.devicePixelRatio||1);
+  var L=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)?.26:.14;
+  var h=Math.min(ah/(1+L),aw*.85,620), w=Math.min(aw,h*2.2); W=Math.round(w); H=Math.round(h); CH=Math.round(Math.max(H*(1+L),Math.min(ah,H*1.7)));
+  LIFT=Math.round(Math.max(H*L,(CH-H)*.6)); DPR=Math.min(2,window.devicePixelRatio||1);
   cv.width=W*DPR; cv.height=CH*DPR; cv.style.width=W+"px"; cv.style.height=CH+"px"; gPat=null; }
 window.addEventListener("resize",function(){ size(); draw(); });
 
@@ -174,14 +176,14 @@ function draw(){ if(!W) size(); if(!W||!R) return; c.setTransform(DPR,0,0,DPR,0,
   else { var g=c.createLinearGradient(0,0,0,CH); g.addColorStop(0,"#070a1c"); g.addColorStop(.7,"#1b2246"); g.addColorStop(1,"#2a2f50"); c.fillStyle=g; c.fillRect(0,0,W,CH);
     c.fillStyle="#fff"; for(var j=0;j<60;j++){ var px=((j*137.5-cam*u*.05)%W+W)%W, py=(j*61.7)%(H*.65); c.globalAlpha=.3+.7*((j*7)%10)/10; c.fillRect(px,py,1.5,1.5); } c.globalAlpha=1;
     c.fillStyle="#3d7bd8"; c.beginPath(); c.arc(W*.8,H*.2,H*.06,0,7); c.fill(); }
-  c.translate(0,CH-H);   /* the playfield sits at the bottom of a taller canvas */
+  c.translate(0,CH-H-LIFT);   /* the playfield sits near the bottom of a taller canvas, with LIFT px of moon ground below it */
   /* the ground, following the hills */
-  c.beginPath(); c.moveTo(0,H); for(var X=0;X<=W+8;X+=8){ c.lineTo(X,gy(cam+X/u)*u); } c.lineTo(W,H); c.closePath();
+  var GB=H+LIFT+2; c.beginPath(); c.moveTo(0,GB); for(var X=0;X<=W+8;X+=8){ c.lineTo(X,gy(cam+X/u)*u); } c.lineTo(W,GB); c.closePath();
   if(IMG.ground){ if(!gPat){ var tc=document.createElement("canvas"), ts=Math.round(H*.45); tc.width=tc.height=ts; tc.getContext("2d").drawImage(IMG.ground,0,0,ts,ts); gPat=c.createPattern(tc,"repeat"); }
-    c.save(); c.clip(); c.translate(-((cam*u)%(H*.45)),0); c.fillStyle=gPat; c.fillRect(0,0,W+H*.45,H); c.restore(); }
-  else { var gg=c.createLinearGradient(0,H*.75,0,H); gg.addColorStop(0,"#9a9aa6"); gg.addColorStop(1,"#5e5f6c"); c.fillStyle=gg; c.fill(); }
+    c.save(); c.clip(); c.translate(-((cam*u)%(H*.45)),0); c.fillStyle=gPat; c.fillRect(0,0,W+H*.45,GB); c.restore(); }
+  else { var gg=c.createLinearGradient(0,H*.75,0,GB); gg.addColorStop(0,"#9a9aa6"); gg.addColorStop(1,"#5e5f6c"); c.fillStyle=gg; c.fill(); }
   c.beginPath(); for(var X2=0;X2<=W+8;X2+=8){ var yy=gy(cam+X2/u)*u; if(X2===0) c.moveTo(X2,yy); else c.lineTo(X2,yy); } c.strokeStyle="rgba(230,235,255,.55)"; c.lineWidth=2; c.stroke();
-  var sh=c.createLinearGradient(0,H*.8,0,H); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(0,0,10,.35)"); c.fillStyle=sh; c.fillRect(0,H*.8,W,H*.2);
+  var sh=c.createLinearGradient(0,H*.8,0,GB); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(0,0,10,.42)"); c.fillStyle=sh; c.fillRect(0,H*.8,W,GB-H*.8);
   /* flags: BW at the start, BEST at your record distance */
   [[.34*W/H+.25,"BW"],[ST.best>100?ST.best/40+.34*W/H:-99,"BEST"]].forEach(function(f){ var X=sx(f[0]); if(X<-u*.3||X>W+u*.3) return; var Y=gy(f[0])*u, fh=u*.36, fw=fh*557/1465;
     c.save(); shadow(X+fw*.1,Y,fw*.3);

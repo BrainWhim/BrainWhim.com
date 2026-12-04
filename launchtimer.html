@@ -149,8 +149,8 @@ html.phpad #stage{background:#1e2a5c}
     <div class="abar"><button class="k-btn k-ghost" id="aPause">Pause</button><button class="k-btn go" id="aDone">Done early!</button><button class="k-btn k-ghost" id="aStop">Stop</button></div>
   </section>
 </main>
-<script src="kids.js?v=1203a"></script>
-<script src="kids-games.js?v=1110b"></script>
+<script src="kids.js?v=1204b"></script>
+<script src="kids-games.js?v=1204a"></script>
 <script>
 (function(){
 "use strict";
@@ -212,6 +212,26 @@ function sTap(){ tone(880,0,.05,.05,"triangle"); }
 function sMin(){ tone(1320,0,.12,.04,"sine"); }
 function sBeep(last){ tone(last?1568:988,0,last?.5:.14,.09,"square"); }
 function sIgnite(){ tone(220,0,.5,.08,"sawtooth",440); noise(0,.6,.15,200,2000); }
+/* ---- countdown music (Judy, Dec 4: sound the whole countdown, not only the last ten seconds). An original loop
+   (Am-F-C-G at 96 bpm; two arpeggio patterns take turns every 8 bars; a soft radio blip now and then), under the voice.
+   It plays while counting down, stops while paused, and fades out for the last ten seconds, when the beeps take over. ---- */
+var MU={on:false,t:0,step:0,iv:0,g:null}, MCH=[[57,60,64,69],[53,57,60,65],[48,55,60,64],[55,59,62,67]];
+function mf(m){ return 440*Math.pow(2,(m-69)/12); }
+function mNote(f,t,d,v,type){ var o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(MU.g); o.start(t); o.stop(t+d+.05); }
+function musicSched(){ if(!MU.on||!AC) return; var e=60/96/2;
+  if(MU.t<AC.currentTime) MU.t=AC.currentTime+.05;   // after the phone slept: skip ahead, never a burst of late notes
+  while(MU.t<AC.currentTime+.3){ var s=MU.step, ch=MCH[Math.floor(s/8)%4], i=s%8, b=Math.floor(s/64)%2, t=MU.t;
+    if(i===0){ mNote(mf(ch[0]-24),t,e*7.5,.1,"triangle"); ch.forEach(function(n){ mNote(mf(n),t,e*8,.016,"sine"); }); }
+    if(i===4) mNote(mf(ch[0]-24),t,e*3,.07,"triangle");
+    var pat=b?[0,2,1,3,2,1,3,2]:[0,1,2,3,2,1,2,3]; mNote(mf(ch[pat[i]]+12),t,e*.9,b?.034:.028,i%2?"sine":"triangle");
+    if(s%32===30){ mNote(2093,t,.06,.012,"sine"); mNote(2637,t+.08,.06,.01,"sine"); }
+    MU.t+=e; MU.step++; } }
+function musicOn(){ if(MU.on||!on()) return; MU.g=AC.createGain(); MU.g.gain.value=.85; MU.g.connect(OUT); MU.on=true; MU.step=0; MU.t=AC.currentTime+.08;
+  MU.iv=setInterval(musicSched,90); musicSched(); }
+function musicOff(){ if(!MU.on) return; MU.on=false; clearInterval(MU.iv); var g=MU.g;
+  try{ var t=AC.currentTime; g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+.5); }catch(e){}
+  setTimeout(function(){ try{ g.disconnect(); }catch(e){} },700); }
 var RUM=null;
 function liftSound(){ if(!on()) return; var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=nbuf(); s.loop=true; f.type="lowpass"; f.frequency.value=180;
   var t=AC.currentTime; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.7,t+.4); g.gain.exponentialRampToValueAtTime(.3,t+2.6); g.gain.exponentialRampToValueAtTime(.0001,t+4);
@@ -297,6 +317,7 @@ function begin(){ document.body.className="m-play"; $("#cjob").textContent=JB[P.
 function rem(){ return P.paused?P.left:Math.max(0,P.end-now()); }
 var lastSec=-1, lastMin=-1;
 function tick(){ if(!P) return; var r=rem(), sec=Math.ceil(r/1000); if(r<=0&&!P.paused){ liftoff(false); return; }
+  if(!P.paused&&sec>10&&on()) musicOn(); else musicOff();
   if(sec!==lastSec){ lastSec=sec; if(sec<=10&&sec>0&&!P.paused) sBeep(false); var m=Math.floor(sec/60); if(m!==lastMin&&lastMin>=0&&!P.paused&&sec>10) sMin(); lastMin=m; }
   var p=1-r/P.total; if(p>=.5&&!said.half&&P.total>=120000){ said.half=1; msg("Halfway there! Keep going!"); BWK.sayQ(HALF); }
   if(sec<=10&&!said.ten&&!P.paused){ said.ten=1; msg("Ten seconds to launch!"); BWK.sayQ(TEN); }
@@ -307,7 +328,7 @@ function show(){ if(!P) return; var r=rem(), sec=Math.ceil(r/1000), p=Math.min(1
   var f=$("#fuel"); if(f){ var H=GY-170-18; f.setAttribute("height",(H*p).toFixed(1)); f.setAttribute("y",(2+H*(1-p)).toFixed(1)); }
   var fl=$("#flames"); if(fl) fl.setAttribute("opacity",sec<=10&&!P.paused?(.35+(10-sec)*.06).toFixed(2):"0");
   var rk=$("#rocket"); if(rk&&!rk.classList.contains("lift")) rk.classList.toggle("shake",sec<=5&&!P.paused); }
-function stopTick(){ clearInterval(TK); TK=0; lastSec=-1; lastMin=-1; }
+function stopTick(){ musicOff(); clearInterval(TK); TK=0; lastSec=-1; lastMin=-1; }
 function pause(){ if(!P) return; sTap(); if(P.paused){ P.end=now()+P.left; P.paused=false; msg("Back to work!"); } else { P.left=rem(); P.paused=true; msg("Mission paused. Tap Resume when you're ready."); }
   ST.run=P; save(); $("#aPause").textContent=P.paused?"Resume":"Pause"; wake(!P.paused); show(); }
 function stopMission(){ if(!P) return; var b=$("#aStop");
@@ -368,6 +389,7 @@ drawScene();
 /* a mission still running (the page was closed or reloaded): pick it up again */
 if(ST.run&&ST.run.j&&JB[ST.run.j]){ P=ST.run; begin(); msg(rem()>0?"Your mission is still counting down!":""); } else toMenu();
 BWK.init({here:"timer", voice:"outpost", intro:INTRO, noHello:true});
+BWK.clipsViaWebAudio&&BWK.clipsViaWebAudio(true);  /* Dec 4: voice lines through Web Audio, so they don't pause the countdown music on iPhone */
 window.LTO={launch:function(j,m){ SEL=j; MIN=m; launch(); },pause:pause,done:function(){ liftoff(true); },stop:stopMission,plan:toPlan,
   skip:function(ms){ if(P&&!P.paused){ P.end-=ms; ST.run=P; save(); } tick(); },state:function(){ return {P:P,log:ST.log.length,rem:P?rem():0}; },lines:L};
 })();

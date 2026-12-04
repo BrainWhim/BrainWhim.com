@@ -113,7 +113,7 @@
       loadClip(dirs[i]+clip+".mp3", function(c){
         if(my!==sayN) return;
         if(!c){ tryDir(i+1); return; }
-        var a=playOn(c.url, finnRate()/0.95); sayA=a;
+        var a=waPlayer(c, finnRate()/0.95)||playOn(c.url, finnRate()/0.95); sayA=a;  /* Dec 4: host voices too, on pages that ask (Launch Timer) */
         a.onerror=function(){ if(sayA===a){ sayA=null; tryDir(i+1); } };
         var pr=a.play(); if(pr&&pr.catch) pr.catch(function(err){ if(sayA===a){ sayA=null;
           sayBusyN=-1; if(blocked && err && err.name==="NotAllowedError") blocked(); else sayDevice(text); } });
@@ -176,7 +176,21 @@
   // Names Finn can say out loud (each needs its own recorded clips, e.g. finn/door-waking-comet.mp3 and finn/hi-comet.mp3).
   // Any other name: Finn says "friend", and the bubble says "friend" too, so the words always match the voice.
   var SAYNAMES = ["Comet","Rocket","Nova","Pixel","Captain Sprout","Star Scout","Moonbeam","Rover","Astro","Sparky","Orbit","Captain Cosmo",
-    "Brody","Zayden","Sophie","Sophia","Finley","Skylar"];
+    "Brody","Zayden","Sophie","Sophia","Finley","Skylar",
+    // Dec 4: 30 more call signs + 150 popular first names (5 clips each: outpost-voice hi/welcome, finn hi, jo-voice hi/back)
+    "Galaxy", "Meteor", "Stardust", "Jupiter", "Luna", "Blaze", "Ziggy", "Zoom", "Nebula", "Cosmo",
+    "Twinkle", "Sunny", "Bolt", "Echo", "Jet", "Firefly", "Thunder", "Starlight", "Skipper", "Pepper",
+    "Bubbles", "Explorer", "Trailblazer", "Pathfinder", "Navigator", "Starfish", "Dragonfly", "Ace", "Lightning", "Captain Zoom",
+    "Liam","Noah","Oliver","Theodore","James","Henry","Mateo","Elijah","Lucas","William","Benjamin","Levi","Ezra","Sebastian","Jack",
+    "Daniel","Samuel","Michael","Ethan","Asher","John","Hudson","Luca","Leo","Elias","Owen","Alexander","Maverick","Jackson","Aiden",
+    "Grayson","Mason","Wyatt","Jacob","Carter","Gabriel","Kai","Julian","Logan","Luke","Isaiah","Josiah","David","Miles","Jayden",
+    "Ezekiel","Isaac","Matthew","Waylon","Caleb","Nathan","Eli","Ryan","Joseph","Christopher","Anthony","Andrew","Thomas","Charles","Jaxon",
+    "Adrian","Dylan","Max","Cooper","Easton","Jace","Lincoln","Roman","Santiago","Silas","Beau","Austin","Xavier","Micah","Nolan",
+    "Olivia","Emma","Amelia","Charlotte","Mia","Isabella","Evelyn","Ava","Sofia","Camila","Harper","Eleanor","Violet","Aurora","Elizabeth",
+    "Eliana","Hazel","Chloe","Ellie","Nora","Gianna","Lily","Emily","Aria","Scarlett","Penelope","Abigail","Layla","Ella","Mila",
+    "Avery","Madison","Grace","Riley","Zoey","Willow","Emilia","Stella","Ivy","Isla","Naomi","Lucy","Delilah","Paisley","Elena",
+    "Leah","Addison","Kinsley","Hannah","Natalie","Maya","Josephine","Audrey","Ruby","Claire","Savannah","Sadie","Bella","Alice","Lillian",
+    "Everly","Nevaeh","Quinn","Piper","Emery","Valentina","Athena","Margaret","Brooklyn","Sarah","Julia","Iris","Daisy","Rose","Jade"];
   function nameKey(n){ return String(n||"").toLowerCase().replace(/[^a-z]/g,""); }
   function sayable(n){ var k=nameKey(n); for(var i=0;i<SAYNAMES.length;i++){ if(nameKey(SAYNAMES[i])===k) return k; } return ""; }
   function finnText(t, nm){ return String(t||"").replace(/\{name\}/g, nm||"friend"); }
@@ -418,7 +432,10 @@
     try{ if("speechSynthesis" in window){ var u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(e){} }, true);
 
   /* ---------------- the seat (name kept on this device only) ---------------- */
-  var CALLSIGNS = ["Comet","Rocket","Nova","Pixel","Captain Sprout","Star Scout","Moonbeam","Rover","Astro","Sparky","Orbit","Captain Cosmo"];
+  var CALLSIGNS = ["Comet","Rocket","Nova","Pixel","Captain Sprout","Star Scout","Moonbeam","Rover","Astro","Sparky","Orbit","Captain Cosmo",
+    "Galaxy", "Meteor", "Stardust", "Jupiter", "Luna", "Blaze", "Ziggy", "Zoom", "Nebula", "Cosmo",
+    "Twinkle", "Sunny", "Bolt", "Echo", "Jet", "Firefly", "Thunder", "Starlight", "Skipper", "Pepper",
+    "Bubbles", "Explorer", "Trailblazer", "Pathfinder", "Navigator", "Starfish", "Dragonfly", "Ace", "Lightning", "Captain Zoom"];
   var NOPE = ["poop","butt","fart","stupid","dumb","idiot","hate","kill","sex","damn","hell","crap","shit","fuck","bitch","ass","dick","piss"];
   function cleanName(s){
     s = String(s||"").replace(/[^A-Za-zÀ-ÿ' \-]/g,"").replace(/\s+/g," ").trim().slice(0,14);
@@ -453,7 +470,7 @@
     var box=sheet('<h2>My stuff</h2><p>What should we call you?</p>'+
       '<input class="k-in" id="kName" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" value="'+nm.replace(/"/g,"")+'">'+
       '<p class="k-small" style="margin-top:8px">Use your first name or a fun nickname.</p>'+
-      '<p class="k-small" style="margin:6px 0 0">Or pick a call sign:</p><div class="k-chips" id="kCalls"></div>'+
+      '<p class="k-small" style="margin:6px 0 0">Or pick a call sign:</p><div class="k-chips" id="kCalls" style="max-height:136px;overflow-y:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent)"></div>'+
       '<div class="k-row"><button class="k-btn" id="kSave">Save</button></div>'+
       '<p class="k-small" style="margin-top:16px">Your name stays on this device. Nobody else can see it.</p>'+
       '<p class="k-small" style="margin:0">Badges and stickers you earn will live here too.</p>');
@@ -653,9 +670,29 @@
     try{ window.dispatchEvent(new CustomEvent("bwk-big",{detail:on})); }catch(e){} return on; }
   document.documentElement.classList.toggle("k-bigm",big());
 
+  /* ---- Outpost games: next to every "Back to The Outpost" / "The Outpost" button (start card, result sheets),
+     a button back to the game's own corner, e.g. "Back to The Lab" (Judy, Dec 4). outpost.html#<corner> opens that corner. ---- */
+  var CN_NAME={lab:"The Lab",tele:"The Telescope",joke:"The Joke Shack",work:"The Workshop",mission:"Mission Control"}, HERE_ID={pshop:"psj"};
+  function cornerBtns(){
+    if(upTo()!=="outpost.html") return;
+    var k=cornerOf(HERE_ID[cfg.here]||cfg.here); if(!k) return;
+    function fix(){
+      [].forEach.call(document.querySelectorAll("button"),function(b){
+        if(b.hasAttribute("data-kc")||b.classList.contains("k-hb")) return;
+        var t=(b.textContent||"").replace(/\s+/g," ").trim(); if(t!=="Back to The Outpost"&&t!=="The Outpost") return;
+        b.setAttribute("data-kc","outpost");
+        var n=document.createElement("button"); n.type="button"; n.className=b.className; n.setAttribute("data-kc",k); n.removeAttribute("id");
+        n.textContent=(t==="The Outpost"?"":"Back to ")+CN_NAME[k];
+        n.addEventListener("click",function(e){ e.stopPropagation(); closeSheet(true); sfx("whoosh"); setTimeout(function(){ location.href="outpost.html#"+k; },200); });
+        b.parentNode.insertBefore(n,b);
+      });
+    }
+    fix(); try{ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  }
+
   window.BWK = {
     big:big, setBig:setBig, BIG_LINES:BIGL,
-    init:function(o){ cfg=o||{}; head(); breakClock(); setTimeout(function(){hello(false);},700); },
+    init:function(o){ cfg=o||{}; head(); cornerBtns(); breakClock(); setTimeout(function(){hello(false);},700); },
     sfx:sfx, say:say, sayQ:sayQ, saying:saying, lines:lines, finn:finn, finnQ:finnQ, clipsViaWebAudio:function(v){ clipsWA=!!v; }, autoHi:autoHi, finnTalking:finnTalking, finnStop:finnStop, preload:function(c){ loadClip("finn/"+c+".mp3",function(){}); }, sheet:sheet, closeSheet:closeSheet, seat:seat, store:LS, played:played, cornerProgress:cornerProgress, CORNERS:CORNERS,
     reading:function(){return readOn;}
   };

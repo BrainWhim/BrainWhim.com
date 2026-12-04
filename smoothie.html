@@ -62,7 +62,7 @@
 @keyframes tdrop{0%{transform:translateY(-60%) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 #blender{position:absolute;z-index:4;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.4,.1,.3,1);cursor:pointer}
 #blender svg{display:block;width:100%;height:100%;overflow:visible}
-#blender.shake{animation:shk 1.3s linear}
+#blender.shake{animation:shk 1.9s linear}
 @keyframes shk{0%,100%{margin-left:0}10%,30%,50%,70%,90%{margin-left:-3px}20%,40%,60%,80%{margin-left:3px}}
 #blender .chunks{transform-box:view-box;transform-origin:44px 92px}
 #blender.shake .chunks{animation:spin .32s linear infinite}
@@ -148,8 +148,8 @@
     </div>
   </section>
 </main>
-<script src="kids.js?v=1203a"></script>
-<script src="kids-games.js?v=1110b"></script>
+<script src="kids.js?v=1204b"></script>
+<script src="kids-games.js?v=1204a"></script>
 <script>
 (function(){
 "use strict";
@@ -472,7 +472,20 @@ $("#ings").onclick=function(e){ var b=e.target.closest(".ing"); if(!b||!P||busy|
 
 /* ---------- sounds of its own ---------- */
 function sPlop(){ BWG.tone(520,0,.09,.05,"sine",240); BWG.noise(0,.07,.05,400,1800); }
-function sWhir(){ BWG.noise(0,1.3,.07,250,2600); BWG.tone(95,0,1.3,.025,"sawtooth",130); BWG.tone(190,.05,1.2,.012,"square",230); }
+/* Dec 4 (Judy: the blender needs a blending sound): a real blender run, BLEND_MS long: the motor spins up, the whir of
+   the jar (looped noise, a swirling band), chunks knocking for the first half, then it spins down. */
+var BLEND_MS=1900, NZ=null;
+function sWhir(){ var a=BWG.ac&&BWG.ac(); if(!a||!BWG.on()) return; var t=a.currentTime, D=BLEND_MS/1000, out=a.createGain();
+  out.gain.setValueAtTime(.0001,t); out.gain.exponentialRampToValueAtTime(1,t+.12); out.gain.setValueAtTime(1,t+D-.3); out.gain.exponentialRampToValueAtTime(.0001,t+D); out.connect(a.destination);
+  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(500,t); lp.frequency.linearRampToValueAtTime(1700,t+.5); lp.connect(out);
+  [0,6].forEach(function(dt){ var o=a.createOscillator(), g=a.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(60+dt,t); o.frequency.exponentialRampToValueAtTime(175+dt,t+.45);
+    o.frequency.setValueAtTime(175+dt,t+D-.35); o.frequency.exponentialRampToValueAtTime(80,t+D); g.gain.value=.03; o.connect(g); g.connect(lp); o.start(t); o.stop(t+D+.05); });
+  if(!NZ){ NZ=a.createBuffer(1,a.sampleRate,a.sampleRate); var c=NZ.getChannelData(0); for(var i=0;i<c.length;i++) c[i]=Math.random()*2-1; }
+  var n=a.createBufferSource(), bp=a.createBiquadFilter(), ng=a.createGain(), lfo=a.createOscillator(), lg=a.createGain();
+  n.buffer=NZ; n.loop=true; bp.type="bandpass"; bp.Q.value=.9; bp.frequency.setValueAtTime(450,t); bp.frequency.linearRampToValueAtTime(1400,t+.5);
+  lfo.frequency.value=8; lg.gain.value=260; lfo.connect(lg); lg.connect(bp.frequency); ng.gain.value=.11;
+  n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t); n.stop(t+D+.05); lfo.start(t); lfo.stop(t+D+.05);
+  for(var k=0;k<6;k++) BWG.tone(100+Math.random()*70,.12+k*.14+Math.random()*.05,.08,.05,"sine",55); }
 function sPour(){ BWG.noise(0,.9,.05,200,900); for(var i=0;i<7;i++) BWG.tone(260+Math.random()*200,.05+i*.11,.08,.03,"sine",480+Math.random()*200); }
 function sTop(){ BWG.tone(880,0,.08,.04,"triangle",1320); BWG.tone(1320,.06,.12,.025,"triangle"); }
 function sWrong(){ BWG.tone(220,0,.18,.05,"sine",180); }
@@ -499,7 +512,7 @@ function tapIng(id,el){ var x=IG[id], o=O(), top=P.pl>=o.L.length; clearHint();
 function bad(el){ sWrong(); if(el){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); } }
 function blend(){ if(!P||busy||!P.bl.length||P.blended) return; clearHint(); busy=true; var b=$("#blender"), g=gen; sWhir(); b.classList.add("shake");
   setTimeout(function(){ if(g!==gen) return; b.classList.remove("shake"); busy=false; P.blended=true; drawBlender(); drawTray();
-    var L=blendLayer(); msg("Blended! That's "+layerName(L)+". Now tap Pour."); if(!said.pour){ said.pour=1; BWK.sayQ(POUR); } },1300); }
+    var L=blendLayer(); msg("Blended! That's "+layerName(L)+". Now tap Pour."); if(!said.pour){ said.pour=1; BWK.sayQ(POUR); } },BLEND_MS); }
 function empty(){ if(!P||busy||!P.bl.length) return; clearHint(); BWK.sfx("whoosh"); P.bl=[]; P.blended=false; drawBlender(); drawTray(); msg("Empty! Try that layer again."); }
 function pourOrServe(){ if(!P||busy) return; var o=O(); if(P.pl>=o.L.length){ serve(); return; } if(!P.blended) return; clearHint();
   var L=o.L[P.pl];
@@ -661,6 +674,7 @@ ING.forEach(function(x){ L["sm-i-"+x.id]=x.s+"!"; });
 BWK.lines(L);
 toMenu();
 BWK.init({here:"smoothie", voice:"sophie", up:"outpost.html", intro:INTRO, noHello:true});
+BWK.clipsViaWebAudio&&BWK.clipsViaWebAudio(true);  /* Dec 4: Sophie's host lines through Web Audio, so they don't pause the game's sounds on iPhone */
 window.SMO={start:start,recipe:function(){ return recipeSheet(O(),"Next customer",function(){}); },box:recipeBox,tap:function(id){ tapIng(id,document.querySelector('.ing[data-id="'+id+'"]')); },blend:blend,pour:pourOrServe,empty:empty,hint:hint,peek:peek,
   tab:function(t){ TAB=t; drawTray(); }, setTops:function(a){ O().T=a; drawTicket(); drawTray(); },
   solveLayer:function(){ var o=O(); if(P.pl>=o.L.length) return; var L=o.L[P.pl]; P.bl=L.f.concat(L.a?[L.a]:[]); P.blended=true; drawBlender(); drawTray(); },
