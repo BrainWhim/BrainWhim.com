@@ -260,7 +260,7 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
   /* each game: 5 orders. kind: count (any cookies), sort (shapes), deco (icing colors) */
   function plan(){
     if(!big) return [{k:"count",parts:[{n:rnd(2,3)}]}, {k:"sort",parts:[{n:rnd(2,3),shape:pick1(SHAPES)}]}, {k:"deco",parts:[{n:2,color:pick1(COLORS)}]},
-      {k:"count",parts:[{n:rnd(4,5)}]}, Math.random()<.5?{k:"sort",parts:[{n:3,shape:pick1(SHAPES)}]}:{k:"deco",parts:[{n:3,color:pick1(COLORS)}]}];
+      {k:"count",parts:[{n:rnd(4,5)}]}, Math.random()<.35?{k:"sort",parts:[{n:3,shape:pick1(SHAPES)}]}:{k:"deco",parts:[{n:3,color:pick1(COLORS)}]}];
     var s1=two(SHAPES), a1=split(3), c1=two(COLORS), a2=split(3), s2=two(SHAPES), a3=split(4), c2=two(COLORS), a4=split(4);
     return [{k:"count",parts:[{n:rnd(5,6)}]},
       {k:"sort",parts:[{n:a1[0],shape:s1[0]},{n:a1[1],shape:s1[1]}]},
@@ -270,8 +270,9 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
   function total(o){ return o.parts.reduce(function(s,p){ return s+p.n; },0); }
   /* the tray: count = 8 of one shape; sort = each wanted shape n+1, the rest other shapes (8 or 9) */
   function trayFor(o){ var t=[];
-    if(o.k==="count"){ var s=pick1(SHAPES); for(var i=0;i<8;i++) t.push(s); o.shape=s; return t; }
-    if(o.k==="sort"){ var want=o.parts.map(function(p){ return p.shape; }), others=SHAPES.filter(function(s){ return want.indexOf(s)<0; });
+    o.look={};   /* Dec 5 (Judy: too many plain cookies): tray cookies come iced; one look per shape, so the ticket matches */
+    if(o.k==="count"){ var s=pick1(SHAPES); for(var i=0;i<8;i++) t.push(s); o.shape=s; o.look[s]=Math.random()<.85?pick1(COLORS):null; return t; }
+    if(o.k==="sort"){ var lk=shuffle(COLORS.concat([null])); SHAPES.forEach(function(sh,i){ o.look[sh]=lk[i]; }); var want=o.parts.map(function(p){ return p.shape; }), others=SHAPES.filter(function(s){ return want.indexOf(s)<0; });
       o.parts.forEach(function(p){ for(var i=0;i<=p.n;i++) t.push(p.shape); });
       var goal=o.parts.length>1?(t.length<=7?8:9):8; while(t.length<goal) t.push(pick1(others));
       return shuffle(t); }
@@ -289,8 +290,9 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
 
   /* ---------- the ticket ---------- */
   function ticket(){ var o=R.o, rows;
-    if(o.k==="count") rows=[[o.parts[0].n,"plain-"+o.shape]];
-    else if(o.k==="sort") rows=o.parts.map(function(p){ return [p.n,"plain-"+p.shape]; });
+    var lkI=function(sh){ var c=o.look&&o.look[sh]; return c?"iced-"+sh+"-"+c:"plain-"+sh; };
+    if(o.k==="count") rows=[[o.parts[0].n,lkI(o.shape)]];
+    else if(o.k==="sort") rows=o.parts.map(function(p){ return [p.n,lkI(p.shape)]; });
     else rows=o.parts.map(function(p){ return [p.n,"iced-"+o.shape+"-"+p.color]; });
     $("tkw").innerHTML=rows.map(function(r){ var s=""; for(var i=0;i<r[0];i++) s+=img(r[1]); return rows.length===1?'<div class="tkr one"><b>'+r[0]+'</b></div><div class="tkr"><span>'+s+'</span></div>':'<div class="tkr"><b>'+r[0]+'</b><span>'+s+'</span></div>'; }).join("");
     $("ticket").setAttribute("aria-label","Order: "+orderText(o));
@@ -351,8 +353,8 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
 
   /* ---------- cookies ---------- */
   function ckImg(c){ return c.color?"iced-"+c.shape+"-"+c.color:"plain-"+c.shape; }
-  function addCookie(shape,where,slot){ var b=document.createElement("button"); b.className="ck"; b.innerHTML=img("plain-"+shape);
-    var c={shape:shape,color:null,where:where,slot:slot,homeSlot:where==="tray"?slot:null,el:b}; b._c=c; b.setAttribute("aria-label",shape+" cookie"); $("scene").appendChild(b); CK.push(c); return c; }
+  function addCookie(shape,where,slot,col){ col=col||null; var b=document.createElement("button"); b.className="ck"; b.innerHTML=img(col?"iced-"+shape+"-"+col:"plain-"+shape);
+    var c={shape:shape,color:col,where:where,slot:slot,homeSlot:where==="tray"?slot:null,el:b}; b._c=c; b.setAttribute("aria-label",(col?col+" ":"")+shape+" cookie"); $("scene").appendChild(b); CK.push(c); return c; }
   function inBox(){ return CK.filter(function(c){ return c.where==="box"; }).sort(function(a,b){ return a.slot-b.slot; }); }
   function freeBox(){ var used=inBox().map(function(c){return c.slot;}); for(var i=0;i<P.bSlots.length;i++) if(used.indexOf(i)<0) return i; return -1; }
   function fly(c,toWhere,toSlot,done){ var from=c.el.getBoundingClientRect(), f=document.createElement("div");
@@ -369,7 +371,7 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
   function newOrder(first){ lock=true; clearCookies(); bowlsOff(); bowlSel=null;
     var o=GM.plans[GM.i]; R={o:o,tray:trayFor(o),miss:0,phase:"in",nudged:false,tapped:false};
     if(o.k==="deco"){ o.shape=pick1(SHAPES); var tot=total(o); for(var i=0;i<tot;i++) addCookie(o.shape,"box",i); bowlsOn(); }
-    else R.tray.forEach(function(s,i){ var c=addCookie(s,"tray",i); c.el.classList.add("in0"); });
+    else R.tray.forEach(function(s,i){ var c=addCookie(s,"tray",i,o.look&&o.look[s]); c.el.classList.add("in0"); });
     prog(); layout();
     var bx=$("box"); bx.classList.add("in0"); CK.forEach(function(c){ if(c.where==="box") c.el.classList.add("gone"); });
     void bx.offsetWidth; bx.classList.remove("in0");

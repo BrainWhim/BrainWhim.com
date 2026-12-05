@@ -145,6 +145,13 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
   (function(){ var mh=0; if(window.ResizeObserver) new ResizeObserver(function(){ var h=top.offsetHeight; if(h>mh){ mh=h; top.style.minHeight=h+"px"; } }).observe(top); })();  // Finn's bubble area never shrinks, so the game below never jumps (Nov 16)
   top.innerHTML='<div class="k-finn k-finn-in">'+face("mmS")+'<p class="k-fb">'+HI+'</p></div>';
   var talked=false;
+  /* Dec 5 (Judy, iPhone): the peek waits until the greeting has really been heard (on iPhone it only plays after
+     the first tap), and Finn's clips go through Web Audio so the card sounds can't cut her off or silence her */
+  BWK.clipsViaWebAudio&&BWK.clipsViaWebAudio(true);
+  var hiOk=!BWK.store.get("sound",true), hiTap=0;
+  function hiDone(){ hiOk=true; }
+  function hiReady(fn){ (function w(){ if(hiOk||(hiTap&&Date.now()-hiTap>7000&&!BWK.finnTalking())){ hiOk=true; quiet(fn); } else setTimeout(w,150); })(); }
+  document.addEventListener("click",function(){ if(!hiTap) hiTap=Date.now(); },true);
   function say(t,clip,o){ talked=true; o=o||{}; o.into=top; o.clip=clip; BWK.finn(t,o); }
   /* lines that come by themselves wait for Finn to finish (Dec 2: "Tap a card" cut off the greeting and the peek line, the win line cut off the last "Two ducklings!") */
   function sayQ(t,clip,when){ talked=true; BWK.finnQ(t,{into:top, clip:clip, when:when}); }
@@ -208,11 +215,11 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
     pick.forEach(function(a){ deck.push(a,a); }); shuffle(deck);
     G={pairs:pairs, cards:deck.map(function(a,i){ return {i:i,a:a,up:false,got:false}; }), open:[], found:0, tries:0, misses:0, done:false, started:false, t0:0};
     build(); score(); bar();
-    if(!big){ lock=true; setTimeout(function(){ quiet(function(){ if(!G||G.started) return;
+    if(!big){ var g0=G; lock=true; setTimeout(function(){ hiReady(function(){ if(!G||G!==g0||G.started||big) return;
         G.cards.forEach(function(c){ c.up=true; }); paint(); SND.flip();
         if(!said.peek){ said.peek=1; sayQ(PEEK,"mm-peek"); }
         peekT=setTimeout(function(){ G.cards.forEach(function(c){ c.up=false; }); paint(); SND.flip(); lock=false;
-          if(!said.go){ said.go=1; setTimeout(function(){ if(notYet()) sayQ(GO,"mm-go",notYet); },600); } },S.plays>2?1800:2600); }); },700); }
+          if(!said.go){ said.go=1; setTimeout(function(){ if(notYet()) sayQ(GO,"mm-go",notYet); },600); } },S.plays>2?3800:4600); }); },700); }
     else if(!said.go){ said.go=1; setTimeout(function(){ if(notYet()) sayQ(GO,"mm-go",notYet); },1500); } }
 
   var moonSVG='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mmMoonG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9dee8"/><stop offset="1" stop-color="#9aa3b5"/></linearGradient></defs>'+
@@ -290,8 +297,8 @@ html.mmp .cd .fc{background:url("mm/face.webp?v=1116a") center/100% 100% no-repe
     else if(b.dataset.a==="games"){ BWK.finnStop(); BWK.sfx("whoosh"); setTimeout(function(){ location.href="moonlets-games.html"; },200); } });
   window.addEventListener("bwk-big",function(e){ if(!!e.detail!==big){ big=!!e.detail; newGame(); } });
   $("grid").addEventListener("click",function(e){ var b=e.target.closest(".cd"); if(b) tapCard(+b.dataset.i); });
-  document.addEventListener("click",function(e){ if(talked || e.target.closest("#grid,.chip,.k-head,.k-sheet,.k-veil")) return; say(HI,"mm-hi"); });
-  BWK.autoHi(function(){ say(HI,"mm-hi"); });  // the opening line plays on arrival (Dec 2)
+  document.addEventListener("click",function(e){ if(talked || e.target.closest("#grid,.chip,.k-head,.k-sheet,.k-veil")) return; say(HI,"mm-hi",{onend:hiDone}); });
+  BWK.autoHi(function(){ say(HI,"mm-hi",{onend:hiDone}); });  // the opening line plays on arrival (Dec 2)
 
   newGame();
   window.MMO={newGame:newGame, tap:tapCard, big:function(on){ big=!!on; BWK.setBig(big); newGame(); }, layout:layout,

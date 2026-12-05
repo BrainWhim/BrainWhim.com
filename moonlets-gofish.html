@@ -201,13 +201,13 @@ html.gfd #mine{background:none;box-shadow:none;border:22px solid transparent;bor
       YOURS="Your turn!", WHO="Who do you want to ask?", YES="Yes! Here you go!", AGAIN="You got it! Go again!",
       FISH="Go fish! Tap a card in the pond.", LUCKY="You fished the one you asked for! Go again!", PAIR="A pair!", BOOK="All four! A whole set!",
       GIVE="Tap your cards to give them.", NONE="Don't have one? Tap Go fish!", LOOK="Look again! You have one.", NOTIT="Not that one. Look for the same animal.",
-      GOFISH="Go fish!", FLUCKY="Lucky! They fished the one they asked for.", EMPTY="Your hand is empty! Fish a card from the pond.",
+      GOFISH="Go fish!", FLUCKY="Lucky! They fished the one they asked for.", EMPTY="Your hand is empty! Fish a card from the pond.", POND="The pond is empty! No more fishing.",
       WIN="You won! You have the most! Great game!", TIE="It's a tie! Great game!", READY="Here are your cards!",
       H1="Tap a card to ask a friend for that animal.", H2="Got it? Make a pair!", BH2="Got all four? A whole set!", H3="No? Go fish! Fish a card from the pond.";
   function ASK(k){ return "Do you have a "+AN[k].kind+"?"; }
   function LOSE(a){ return "Good game! "+a.name+" won this time."; }
   var LN={"gf-hi":HI,"gf-bhi":BHI,"gf-you":YOU,"gf-byou":BYOU,"gf-yours":YOURS,"gf-who":WHO,"gf-yes":YES,"gf-again":AGAIN,"gf-fish":FISH,"gf-lucky":LUCKY,"gf-pair":PAIR,"gf-book":BOOK,
-    "gf-give":GIVE,"gf-none":NONE,"gf-look":LOOK,"gf-notit":NOTIT,"gf-gofish":GOFISH,"gf-flucky":FLUCKY,"gf-empty":EMPTY,"gf-win":WIN,"gf-tie":TIE,"gf-ready":READY,
+    "gf-give":GIVE,"gf-none":NONE,"gf-look":LOOK,"gf-notit":NOTIT,"gf-gofish":GOFISH,"gf-flucky":FLUCKY,"gf-empty":EMPTY,"gf-pond":POND,"gf-win":WIN,"gf-tie":TIE,"gf-ready":READY,
     "gf-h1":H1,"gf-h2":H2,"gf-bh2":BH2,"gf-h3":H3};
   AN.forEach(function(a){ LN["gf-a-"+a.kind]=ASK(a.i); LN["gf-l-"+a.id]=LOSE(a); });
   BWK.lines(LN);
@@ -420,6 +420,8 @@ html.gfd #mine{background:none;box-shadow:none;border:22px solid transparent;bor
   function answer(){ var w=G.want, o=G.P[w.o], n=count(o,w.kind);
     if(n){ give(w.o,w.p,w.kind); return; }
     bubble(w.o,"Go fish!"); SND.splash();
+    /* Dec 5 (Judy): "Go fish!" with no cards left in the pond: real rules, the turn just passes (it used to get stuck) */
+    if(!G.deck.length){ G.ph="wait"; render(); later(function(){ sayThen(POND,"gf-pond",function(){ next(); },3500,w.p===0); },700); return; }
     if(w.p===0){ G.ph="fish"; G.emptyFish=false; render(); later(function(){ sayQ(FISH,"gf-fish"); idle(); },300); }
     else{ G.ph="wait"; render(); later(function(){ friendFish(w.p,w.kind); },1300); } }
   function give(from,to,kind){ var n=count(G.P[from],kind), src=from===0?($("hand").querySelector('.grp[data-k="'+kind+'"]')||$("hand")):elOf(from);
