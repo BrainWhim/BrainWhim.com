@@ -381,7 +381,7 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
     setTimeout(function(){ R.phase="play"; lock=false; CK.forEach(function(c){ c.el.classList.remove("grow"); });
       var then=null;
       if(o.k==="deco"&&!said.dhow){ said.dhow=1; then=function(){ setTimeout(function(){ if(R&&R.phase==="play"&&!bowlSel) say(L["mb-dhow"],"mb-dhow"); },250); }; }
-      if(first&&GM.i===0&&!said.hi&&!talked){ said.hi=1; said.pendingOrder=1; return; }   // the opening line plays first; the order follows it
+      if(first&&GM.i===0&&!said.hi){ said.hi=1; said.pendingOrder=1; return; }   // the opening line plays first; the order follows it
       sayOrder(true,then); armNudge(); },first?1250:1500); }
   /* after the greeting: read the first order */
   function afterHi(){ if(said.pendingOrder&&R&&R.phase==="play"){ said.pendingOrder=0; setTimeout(function(){ sayOrder(true); armNudge(); },300); } }
@@ -477,7 +477,8 @@ html.mbbg .bg{background:#f3d6d6 url("mb/bg-sm.jpg?v=1204a") 70% bottom/cover}
   document.addEventListener("click",function(e){ if(talked || e.target.closest("#scene,.chip,.k-head,.k-sheet,.k-veil")) return; say(HI,"mb-hi",{onend:afterHi}); });
   BWK.autoHi(function(){ say(HI,"mb-hi",{onend:afterHi}); });
   /* if the greeting never plays (sound refused, child taps first), the order still gets read on the first tap */
-  $("scene").addEventListener("pointerdown",function(){ if(said.pendingOrder&&!BWK.finnTalking()) setTimeout(afterHi,50); },true);
+  /* (Dec 4: never on pointerdown: on iPhone that read the order before the first tap could replay the greeting) */
+  document.addEventListener("click",function(){ setTimeout(function(){ if(said.pendingOrder&&!BWK.finnTalking()) afterHi(); },400); });
 
   newGame();
   window.MBO={newGame:newGame, big:function(on){ big=!!on; BWK.setBig(big); newGame(); }, layout:layout, P:P,
