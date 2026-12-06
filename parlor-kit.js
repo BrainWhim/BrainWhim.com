@@ -117,7 +117,7 @@
     }
 
     if (C.sets && C.sets.length) {
-      var sc = mk("div", "pk-card"); el.setsCard = sc; sc.appendChild(mk("h3", "", C.setsLabel || "Sets"));
+      var sc = mk("div", "pk-card pk-setcard"); el.setsCard = sc; sc.appendChild(mk("h3", "", C.setsLabel || "Sets"));
       el.sets = mk("div", "pk-sets"); sc.appendChild(el.sets); left.appendChild(sc);
     }
     left.appendChild(whimCard("pk-whim-desk"));
@@ -139,7 +139,7 @@
     g1.appendChild(btn("Sound & Motion", "", function () { P.settings(); }));
     var g2 = group("My Seat", "pk-phone");
     if (C.sets && C.sets.length) g2.appendChild(btn(C.setsLabel || "Sets", "", function () { sheet("left", el.setsCard); }));
-    g2.appendChild(btn("Avatar", "", function () { sheet(null); if (window.BWAvatar) BWAvatar.studio(); }));
+    el.avBtn = btn("Avatar", "", function () { sheet(null); if (window.BWAvatar) BWAvatar.studio(); }); g2.appendChild(el.avBtn);
     g2.appendChild(btn("Account & Points", "", function () { sheet("left", el.acct); }));
     el.clubBtn = btn("Join the Club", "", function () { location.href = "member.html"; });   /* members land on Manage Membership (Dec 6) */
     g2.appendChild(el.clubBtn);
@@ -160,6 +160,14 @@
     var bar = mk("div", "pk-bar");
     el.menuBtn = btn("☰ Menu", "", function () { hint(false); sheet(document.body.classList.contains("sheet-right") ? null : "right"); });
     bar.appendChild(el.menuBtn);
+    /* Dec 6 (Judy): the room's designs one tap away on phones: a swatch button in the bar opens a small pop-up
+       above it (Club designs carry the gold keyhole and open the try-on preview) */
+    if (C.sets && C.sets.length > 1) {
+      el.swBtn = mk("button", "pk-swbtn"); el.swBtn.type = "button"; el.swBtn.setAttribute("aria-label", C.setsLabel || "Sets");
+      el.swBtn.onclick = function () { hint(false); setPop(!(el.setPop && el.setPop.classList.contains("on"))); };
+      bar.appendChild(el.swBtn); bar.classList.add("pk-bar-sw");
+      var narrow = function () { document.body.classList.toggle("pk-bar-narrow", window.innerWidth < 400); }; narrow(); window.addEventListener("resize", narrow);   /* narrow phones: Menu shrinks to its icon so the title keeps its room */
+    }
     el.bstat = mk("button", "pk-bstat"); el.bstat.type = "button"; el.bstat.onclick = function () { sheet(document.body.classList.contains("sheet-left") ? null : "left"); };
     bar.appendChild(el.bstat);
     /* puzzle rooms: no "New Game" in the phone bar (it only restarted today's puzzle; Restart and the Menu have it) (Judy, Nov 22) */
@@ -590,6 +598,7 @@
     }
     var back2 = mk("a", "pk-btn", "Return to the Lobby"); back2.href = C.home || "lobby.html"; r.appendChild(back2);
     b.appendChild(r); el.end.veil.classList.add("on");
+    clubNudge(kind, b);
 
     if (mode !== "house" && !(mode === "online" && C.partners)) return;   /* online results are scored by the room itself (partners: as House games) */
     var u = window.BW && BW.user && BW.user();
@@ -608,6 +617,19 @@
     } catch (e) {}
     token = null;
   };
+
+  /* Dec 6 (Judy): after a win against The House, Visitors and House Guests see one quiet line offering a Club design
+     to try on; at most once a day in each room, never for members, never mid-game */
+  function clubNudge(kind, box) {
+    if (kind !== "win" || mode !== "house" || accountInfo.member || !C.sets) return;
+    var s = C.sets.filter(function (x) { return x.club && !setAllowed(x); })[0]; if (!s) return;
+    var k = "bwClubNudge:" + C.game, today = new Date().toDateString();
+    if (store(k) === today) return; store(k, today);
+    var n = mk("div", "pk-nudge"); n.appendChild(mk("i", "pk-key"));
+    var tx = mk("p", "", "Play your next game on " + s.name + "? "); var a = mk("button", "pk-nudgego", "Preview Club " + setWordNow() + "s"); a.type = "button";
+    a.onclick = function () { el.end.veil.classList.remove("on"); previewSet(s); };
+    tx.appendChild(a); n.appendChild(tx); box.appendChild(n);
+  }
 
   /* ---------------- online table: names, who's at the table, forfeits ----------------
      A room calls Parlor.table({sb, room, me, side}) once it knows its seat (side 1 = host, 2 = guest, 0 = watching).
@@ -793,7 +815,9 @@
       var tx = mk("div"); tx.innerHTML = "<b>" + esc(accountInfo.name || "Player") + "</b><small>" + esc(rk.name) + "</small>" + accountInfo.pts + " points" + (accountInfo.member ? " · Club Member" : " · House Guest");
       t.appendChild(av); t.appendChild(tx);
       if (el.clubBtn) el.clubBtn.textContent = accountInfo.member ? "Manage Membership" : "Join the Club";
-      a.appendChild(btn("Avatar", "", function () { BWAvatar.studio(); }));
+      var avb = btn("Avatar", "", function () { BWAvatar.studio(); }); a.appendChild(avb);
+      /* Dec 6: a tiny keyhole tells House Guests there are Club avatars to try on */
+      [avb, el.avBtn].forEach(function (b) { if (!b) return; var k = b.querySelector(".pk-key"); if (k) k.remove(); if (!accountInfo.member) b.appendChild(mk("i", "pk-key pk-avkey")); });
       if (!accountInfo.member) a.appendChild(btn("Join the Club", "", function () { location.href = "member.html"; }));
     } else if (accountInfo.user) {
       t.innerHTML = "<b>" + esc(accountInfo.name || "Player") + "</b><br>" + accountInfo.pts + " points" + (accountInfo.member ? " · Club Member" : " · House Guest");
@@ -824,12 +848,41 @@
     bs.appendChild(btn("Done", "", function () { endPreview(); renderSets(); }));
     pvBar.appendChild(bs); document.body.appendChild(pvBar);
   }
+  /* the phone pop-up (Dec 6): the same set buttons as the Sets card, over the bar; closes on a tap outside (that tap is used up) */
+  var popEat = 0;
+  function setPop(on) {
+    if (on && !el.setPop) {
+      el.setPop = mk("div", "pk-setpop"); el.setPop.setAttribute("role", "dialog");
+      el.setPop.appendChild(mk("h3", "", C.setsLabel || "Sets"));
+      el.setsP = mk("div", "pk-sets"); el.setPop.appendChild(el.setsP);
+      el.setPopNote = mk("p", "pk-popnote", ""); el.setPop.appendChild(el.setPopNote);
+      document.body.appendChild(el.setPop);
+      document.addEventListener("pointerdown", function (e) { if (!el.setPop.classList.contains("on") || el.setPop.contains(e.target) || el.swBtn.contains(e.target)) return; setPop(false); popEat = Date.now(); }, true);
+      document.addEventListener("click", function (e) { if (popEat && Date.now() - popEat < 900) { popEat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setPop(false); });
+      renderSets();
+    }
+    if (!el.setPop) return;
+    if (on) { sheet(null); endPreview(); }
+    el.setPop.classList.toggle("on", !!on); el.swBtn.classList.toggle("open", !!on); document.body.classList.toggle("pk-popon", !!on);
+  }
+  function paintSwBtn(cur) {
+    if (!el.swBtn) return; var s = C.sets.filter(function (x) { return x.id === cur; })[0] || C.sets[0];
+    var lockedClub = C.sets.some(function (x) { return x.club && !setAllowed(x); });
+    el.swBtn.innerHTML = ""; var d = mk("span", "dots");
+    (s.dots || []).slice(0, 3).forEach(function (c) { var i = mk("i"); i.style.background = c; d.appendChild(i); });
+    el.swBtn.appendChild(d); if (lockedClub) el.swBtn.appendChild(mk("i", "pk-key"));
+  }
   function renderSets() {
     endPreview();
-    if (!el.sets) return; el.sets.innerHTML = "";
+    if (el.setsP) { fillSets(el.setsP, true); var lc = C.sets.some(function (x) { return x.club && !setAllowed(x); }); el.setPopNote.textContent = lc ? "Tap a Club " + setWordNow() + " to try it on." : ""; }
+    fillSets(el.sets, false);
+  }
+  function fillSets(box, pop) {
+    if (!box) return; box.innerHTML = "";
     var cur = store("bwSet:" + C.game) || C.sets[0].id;
     if (!C.sets.some(function (s) { return s.id === cur && setAllowed(s); })) cur = C.sets[0].id;
-    document.body.setAttribute("data-set", cur);
+    document.body.setAttribute("data-set", cur); paintSwBtn(cur);
     C.sets.forEach(function (s) {
       var ok = setAllowed(s);
       var b = mk("button", "pk-set" + (s.id === cur ? " on" : "") + (ok ? "" : " lock")); b.type = "button";
@@ -839,10 +892,11 @@
       b.appendChild(dots); b.appendChild(nm);
       if (s.club) b.appendChild(mk("i", "pk-key" + (ok ? " got" : "")));   /* the Club's gold keyhole (drawn, cl/keyhole.svg) */
       b.onclick = function () {
+        if (pop) setPop(false);
         if (!ok) { previewSet(s); return; }
         store("bwSet:" + C.game, s.id); renderSets();
       };
-      el.sets.appendChild(b);
+      box.appendChild(b);
     });
   }
 
@@ -1107,9 +1161,9 @@
     /* signed in but not in the Club: what the Club adds (perks that exist only) */
     function clubCard() {
       var c = mk("div", "pk-clubcard");
-      c.appendChild(mk("b", "t", "Keep Your Streak Safe"));
-      c.appendChild(mk("p", "", "Club Members get a Streak Shield for a missed day, plus every Club table and board, Club avatars and more points."));
-      c.appendChild(btn("Join the Club", "", function () { location.href = "member.html"; }));
+      var hd = mk("b", "t"); hd.appendChild(mk("i", "pk-shield")); hd.appendChild(document.createTextNode("Keep Your Streak Safe")); c.appendChild(hd);
+      c.appendChild(mk("p", "", "Club Members get a weekly Streak Shield: miss a day and your streak is safe."));
+      c.appendChild(btn("See the Club", "", function () { location.href = "member.html"; }));
       box.appendChild(c);
     }
     var old = document.getElementById("bwa-toast"); if (old) old.remove();   /* the arrival reminder says the same thing */
