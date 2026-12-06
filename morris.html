@@ -443,9 +443,9 @@ async function houseTurn(){
   if(over||online||st.turn!==2) return;
   busy=true; paint(); msg();
   await Parlor.wait(900);
-  var sk=Parlor.skill(), m;
-  if(Math.random()<sk.loose){ var all=fullMoves(st); m=all[Math.floor(Math.random()*all.length)]; }
-  else m=think(st,sk.depth+1);
+  var sk=Parlor.skill(), m, loose=Math.max(sk.loose,.12);   /* eased Dec 6: the top levels think 4 ahead and slip a little more, so a good player wins ~1 in 4 */
+  if(Math.random()<loose){ var all=fullMoves(st); m=all[Math.floor(Math.random()*all.length)]; }
+  else m=think(st,Math.min(4,sk.depth+1));
   if(!m){ busy=false; return; }
   if(m.from<0){ await showPlace(2,m.to); st.c[m.to]=2; st.h[2]--; }
   else { await showSlide(m.from,m.to); st.c[m.from]=0; st.c[m.to]=2; }

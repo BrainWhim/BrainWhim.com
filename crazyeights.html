@@ -311,6 +311,7 @@ async function tapCard(id){
 async function tapStock(){
   if(busy||!myTurnNow()||!canDraw()) return;
   if(!allowLesson({draw:true})) return;
+  if(!online){ var tt=C(topId()); oppVoid[S.suit!=null?S.suit:tt.s]=1; }   /* The House remembers the suit you couldn't follow (Dec 6 fix) */
   await act(function(){ var id=drawOne(mySide); if(S.mv.re) toast("The pile is shuffled into a new stock"); return id; });
 }
 async function tapPass(){
@@ -454,7 +455,7 @@ async function houseTurn(){
   if(online||!S||S.phase!=="play"||S.turn!==2||busy||inLesson) return;
   var g=GID, c=choose(2);
   if(c){ await act(function(){ doPlay(2,c.id,c.suit); }); return; }
-  if(canDraw()){ busy=true; var t=C(topId()); oppVoid[S.suit!=null?S.suit:t.s]=1;   /* it couldn't follow that suit */
+  if(canDraw()){ busy=true;
     drawOne(2); seq++; S.seq=seq; Parlor.sfx("flip",{pitch:1.3}); await render(true); busy=false; if(g!==GID) return;
     showStats(); tools(); paintTable(); setTimeout(houseTurn,520); return; }
   await act(function(){ doPass(2); });
