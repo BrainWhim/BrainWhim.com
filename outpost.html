@@ -138,7 +138,9 @@
 .act b{display:block;font-size:18px;color:#fff}
 .act i{display:block;font-style:normal;font-size:14px;color:#b9c8da;margin-top:2px;line-height:1.3}
 .act .st{flex:none;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(233,196,106,.2);color:#ffe2a0;white-space:nowrap}
-.act .st.lk{padding:3px 10px;line-height:0}.act .st.lk svg{width:24px;height:24px;display:block}.act.locked .tx{opacity:.85}
+.act .st.lk{padding:2px 10px;line-height:0}.act .st.lk svg{width:28px;height:28px;display:block}
+.wall small .wlk{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:3px}.wall small .wlk svg{width:100%;height:100%;display:block}
+.note.wfree{margin-top:-4px;font-weight:600}.act.locked .tx{opacity:.85}
 .act .st.later{background:rgba(126,182,217,.16);color:#bfe0f5}
 .act .st.go{background:linear-gradient(180deg,#ffe3a1,#e9b949);color:#2a1a00}
 .note{margin:12px 0 0!important;font-size:15px!important;color:#cfe0f2!important;min-height:1.4em}
@@ -222,7 +224,7 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
   <div class="cards" id="cards"></div>
 </main>
 
-<script src="kids.js?v=1204g"></script>
+<script src="kids.js?v=1206a"></script>
 <script>
 (function(){
   /* photo labels: switch to the pictures once they've all loaded (Nov 16) */
@@ -293,15 +295,19 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
   }
   function showCount(){ var n=earnedCount(); var el=document.getElementById("bCount"); if(el) el.textContent=n+" / 5"; }
 
+  var FREE_WALL="You can try a game in every corner. A grown-up can unlock the rest, so you can earn every patch and become Commander!";
   function openWall(){
-    var b=badges(), n=earnedCount(), cells="";
-    ORDER.forEach(function(k){ var g=BWK.cornerProgress(k); cells+='<div class="patch'+(b[k]?"":" off")+'">'+patch(k,!!b[k])+'<span>'+C[k].name.replace("The ","")+'</span>'+(b[k]?'':'<small>'+g.n+' of '+g.of+' played</small>')+'</div>'; });
+    var b=badges(), n=earnedCount(), cells="", free=false;
+    ORDER.forEach(function(k){ if(BWK.cornerProgress(k).locked) free=true; });
+    ORDER.forEach(function(k){ var g=BWK.cornerProgress(k); cells+='<div class="patch'+(b[k]?"":" off")+'">'+patch(k,!!b[k])+'<span>'+C[k].name.replace("The ","")+'</span>'+(b[k]?'':'<small>'+(g.locked?'<i class="wlk">'+BWK.lockSvg()+'</i>':'')+g.n+' of '+g.of+' played</small>')+'</div>'; });
     cells+='<div class="patch'+(n===5?"":" off")+'">'+patch("cmd",n===5)+'<span>Commander</span></div>';
     BWK.sheet('<div class="cHead"><span class="ic" style="background:linear-gradient(180deg,#e9c46a,#b8862b)">'+IC.badges+'</span>'+
       '<div><h2>Badge Wall</h2><p>'+n+' of 5 patches earned</p></div></div>'+
       '<div class="wall">'+cells+'</div>'+
-      '<p class="note">Play every game in a corner to earn its patch. Collect all five to become <b>Commander</b>!</p>');
+      '<p class="note">Play every game in a corner to earn its patch. Collect all five to become <b>Commander</b>!</p>'+
+      (free?'<p class="note wfree">'+FREE_WALL+'</p>':''));
     BWK.say("This is your badge wall. Play every game in a corner to earn its patch. Collect all five to become Commander!");
+    if(free) BWK.sayQ(FREE_WALL);  /* Dec 6: free families hear one more line after it (no word "Club" on the kids' side) */
   }
 
   /* a game added to a corner wears a "New!" tag for three weeks, until it's played (Nov 17: corners keep growing) */
@@ -361,6 +367,7 @@ html.ph .act .pd{color:#14402e;background:#8fe3b4}
 
   showCount();
   BWK.lines({"intro-outpost":"Welcome to The Outpost treehouse! Tap The Lab, The Telescope, The Joke Shack, The Workshop or Mission Control. Your patches go on the badge wall.",
+    "badge-wall-free":"You can try a game in every corner. A grown-up can unlock the rest, so you can earn every patch and become Commander!",
     "badge-wall-2":"This is your badge wall. Play every game in a corner to earn its patch. Collect all five to become Commander!",
     "corner-lab":"Welcome to The Lab! This is where brainy experiments happen.",
     "corner-telescope":"Welcome to The Telescope! Look out the window and explore.",

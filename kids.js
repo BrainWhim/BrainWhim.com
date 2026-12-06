@@ -620,12 +620,12 @@
      the device holds a local Club flag bwk.club = {until:ms, test?:true}, set from a grown-up page (bw-auth.js, later)
      or, for testing, by the "Test only" chips behind the Grown-ups gate. Locks stay OFF for everyone until
      LOCKS_LIVE is true (Club checkout open); "?locks=preview" on any kids' page turns them on for this device only,
-     "?locks=off" turns the preview off. Locked games stay visible with a drawn padlock; a tap opens the locked sheet
+     "?locks=off" turns the preview off. Locked games stay visible with a drawn gold keyhole (Dec 6); a tap opens the locked sheet
      (no price, no word "Club" on the child's side); the pitch lives behind the gate. A locked game page opened
-     directly is covered by the same sheet. Patches count only the games the family can play. ---- */
+     directly is covered by the same sheet. Patches need every game in the corner (Dec 6: a free family sees "1 of 4"; earned patches are kept). ---- */
   var LOCKS_LIVE=false,
-      FREE_O="psj slime tmap snake ttt jokeaday beegarden smoothie timer chores".split(" "),
-      FREE_M="bubbles count letters match peekaboo".split(" "),   /* PROVISIONAL: Judy picks the five once Pattern Parade + Moon Bakery are built */
+      FREE_O="psj stickers ttt jokeaday smoothie timer chores".split(" "),   /* Dec 6 (Judy): one free in every corner + Joke-a-Day + Chore Chart */
+      FREE_M="match count shapes letters peekaboo".split(" "),   /* Dec 6 (Judy) */
       GNAME={"o:psj":"Print Shop Jr.","o:colorsort":"Cosmic Chemistry","o:slime":"Sophie's Slime Lab","o:challenge":"Zayden's Challenge",
         "o:tmap":"Captain Zayden's Map","o:snake":"Space Snake","o:rover":"Brody's Moon Rover","o:stickers":"Star Stickers",
         "o:ttt":"Tic-Tac-Toe","o:war":"War","o:jokeaday":"Joke-a-Day","o:eights":"Crazy Eights, Goofy Edition","o:four":"Four in a Row",
@@ -634,7 +634,7 @@
         "m:drops":"Moon Drops","m:fliprun":"Finley's Flip Run","m:match":"Moon Match","m:count":"Moon Counting","m:hello":"Hello World",
         "m:bubbles":"Bubble Pop","m:shapes":"Shape Sorter","m:maze":"Bunny's Maze","m:letters":"Letter Lights","m:peekaboo":"Peekaboo Animals",
         "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes","m:parade":"Pattern Parade","m:bakery":"Moon Bakery"},
-      LOCK_LINE="This one's locked. Ask a grown-up to help!", LOCK_GU="Get a grown-up", guarding=false, lkN=0;
+      LOCK_LINE={m:"This game is waiting behind the golden keyhole! Ask a grown-up to unlock it.",o:"This mission is waiting behind the golden keyhole! Ask a grown-up to unlock it."}, LOCK_GU="I'm a grown-up", guarding=false, lkN=0;
   (function(){ var q=location.search||"";
     if(/[?&]locks=preview\b/.test(q)) LS.set("lockPreview",true);
     if(/[?&]locks=off\b/.test(q)){ LS.set("lockPreview",false); } })();
@@ -653,21 +653,20 @@
     if(cfg.here && upTo()==="outpost.html"){ var id=HERE_ID[cfg.here]||cfg.here; if(cornerOf(id)) return {id:id, wing:"o"}; }
     return null;
   }
-  /* a drawn brass padlock (never a glyph); each copy gets its own gradient ids */
+  /* a drawn gold keyhole badge (Dec 6, Judy; never a glyph): a gold coin with a keyhole cut in it; each copy gets its own gradient ids */
   function lockSvg(cls){
-    var n=++lkN, b="kLkB"+n, s="kLkS"+n;
+    var n=++lkN, g="kLkG"+n, h="kLkH"+n;
     return '<svg class="'+(cls||"k-lk")+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs>'+
-      '<linearGradient id="'+b+'" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e8b84c"/><stop offset="1" stop-color="#9c6a18"/></linearGradient>'+
-      '<linearGradient id="'+s+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset=".5" stop-color="#c9c1b2"/><stop offset="1" stop-color="#8d8577"/></linearGradient></defs>'+
-      '<ellipse cx="33" cy="60" rx="19" ry="2.6" fill="rgba(30,18,4,.35)"/>'+
-      '<path d="M20.5 31V21.5a11.5 11.5 0 0 1 23 0V31" fill="none" stroke="#5a4a32" stroke-width="8.4" stroke-linecap="round"/>'+
-      '<path d="M20.5 31V21.5a11.5 11.5 0 0 1 23 0V31" fill="none" stroke="url(#'+s+')" stroke-width="6" stroke-linecap="round"/>'+
-      '<path d="M23.2 23a9 9 0 0 1 8.8-8.6" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linecap="round"/>'+
-      '<rect x="11.5" y="28" width="41" height="30" rx="7.5" fill="url(#'+b+')" stroke="#6e4a10" stroke-width="1.6"/>'+
-      '<rect x="14" y="30.4" width="36" height="5" rx="2.5" fill="rgba(255,250,225,.55)"/>'+
-      '<path d="M13.5 52.5h37" stroke="rgba(90,58,10,.35)" stroke-width="1.4" stroke-linecap="round"/>'+
-      '<circle cx="32" cy="41.2" r="4.6" fill="#3d2706"/><path d="M29.9 43.5h4.2l1.2 7.3h-6.6z" fill="#3d2706"/>'+
-      '<circle cx="31" cy="40.2" r="1.3" fill="rgba(255,240,200,.35)"/></svg>';
+      '<radialGradient id="'+g+'" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff3c2"/><stop offset=".38" stop-color="#f2c75a"/><stop offset=".78" stop-color="#c48a22"/><stop offset="1" stop-color="#8e5c12"/></radialGradient>'+
+      '<linearGradient id="'+h+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1203"/><stop offset="1" stop-color="#4a2f08"/></linearGradient></defs>'+
+      '<ellipse cx="33" cy="60.5" rx="17" ry="2.4" fill="rgba(30,18,4,.32)"/>'+
+      '<circle cx="32" cy="31" r="27" fill="url(#'+g+')" stroke="#7a4e0e" stroke-width="1.6"/>'+
+      '<circle cx="32" cy="31" r="22.2" fill="none" stroke="rgba(110,70,12,.45)" stroke-width="1.2"/>'+
+      '<circle cx="32" cy="31" r="21" fill="none" stroke="rgba(255,244,205,.55)" stroke-width=".9"/>'+
+      '<path d="M14.5 21.5a20 20 0 0 1 14-10.6" fill="none" stroke="rgba(255,255,240,.9)" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M32 18.6a6.4 6.4 0 0 1 3.9 11.5l2 12.1a1.4 1.4 0 0 1-1.4 1.6h-9a1.4 1.4 0 0 1-1.4-1.6l2-12.1A6.4 6.4 0 0 1 32 18.6z" fill="rgba(255,240,195,.75)" transform="translate(.7 1)"/>'+
+      '<path d="M32 18.6a6.4 6.4 0 0 1 3.9 11.5l2 12.1a1.4 1.4 0 0 1-1.4 1.6h-9a1.4 1.4 0 0 1-1.4-1.6l2-12.1A6.4 6.4 0 0 1 32 18.6z" fill="url(#'+h+')"/>'+
+      '<circle cx="30.4" cy="23.4" r="1.6" fill="rgba(255,220,150,.28)"/></svg>';
   }
   (function(){ try{ var st=document.createElement("style"); st.id="k-lock-css";
     st.textContent=
@@ -678,8 +677,7 @@
       ".k-lockSheet .k-lkBig{display:block;width:96px;height:96px;margin:2px auto 6px;filter:drop-shadow(0 3px 4px rgba(80,50,10,.3))}"+
       ".k-lockSheet .k-row{justify-content:center}"+
       ".k-lockSheet .k-btn.k-ghost{color:#5a3a12;background:rgba(90,58,18,.07);border:1px solid rgba(90,58,18,.32)}"+
-      ".k-lkTag{position:absolute;top:8px;right:8px;width:42px;height:42px;padding:5px;box-sizing:border-box;border-radius:50%;z-index:2;pointer-events:none;"+
-        "background:radial-gradient(circle at 35% 30%,rgba(255,250,236,.97),rgba(240,226,196,.95));box-shadow:0 2px 0 rgba(120,84,30,.35),0 4px 10px rgba(0,0,0,.35)}"+
+      ".k-lkTag{position:absolute;top:6px;right:6px;width:44px;height:44px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}"+
       ".k-lkTag svg{width:100%;height:100%;display:block}"+
       ".k-lockCover{position:fixed;inset:0;z-index:59;background:rgba(3,8,20,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}"+
       ".k-gClub{margin:4px 0 14px;padding:14px 14px 4px;border-radius:16px;background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.32)}"+
@@ -692,14 +690,14 @@
   /* o.guard: this is the game's own page (closing leaves for the page above); o.after: runs when the grown-up sheet closes */
   function lockedSheet(id, wing, o){
     o=o||{}; wing=wing==="m"?"m":"o";
-    var box=sheet(lockSvg("k-lkBig")+'<h2>This one\'s locked.</h2><p>Ask a grown-up to help!</p>'+
-      '<div class="k-row"><button class="k-btn" id="kLkGu">Get a grown-up</button><button class="k-btn k-ghost" id="kLkBack">Back</button></div>',
+    var box=sheet(lockSvg("k-lkBig")+'<h2>This '+(wing==="m"?"game":"mission")+' is waiting behind the golden keyhole!</h2><p>Ask a grown-up to unlock it.</p>'+
+      '<div class="k-row"><button class="k-btn" id="kLkGu">I\'m a Grown-Up</button><button class="k-btn k-ghost" id="kLkBack">Back to games</button></div>',
       o.guard?goUp:(o.back||null));
     box.classList.add("k-lockSheet");
     var said=false; try{ said=sessionStorage.getItem("bwk.lockSaid")==="1"; sessionStorage.setItem("bwk.lockSaid","1"); }catch(e){}
-    if(!said && !o.quiet) lockSay(wing, LOCK_LINE, "locked-ask");
+    if(!said && !o.quiet) lockSay(wing, LOCK_LINE[wing], "locked-key");
     $("#kLkGu",box).onclick=function(){
-      if(readOn) lockSay(wing, LOCK_GU, "locked-gu");
+      if(readOn) lockSay(wing, LOCK_GU, "locked-imgu");
       openGate({lock:{id:id, wing:wing, name:GNAME[wing+":"+id]||""}, after:function(){
         if(locked(id,wing)){ if(o.guard) lockedSheet(id, wing, {guard:true, quiet:true}); }
         else if(o.guard) unguard();
@@ -780,7 +778,7 @@
     work:["sophie","beegarden","smoothie","marble"], mission:["circuit","timer","chores"]};
   function obj(k){ var o=LS.get(k,{}); return (o&&typeof o==="object")?o:{}; }
   function cornerOf(id){ for(var k in CORNERS){ if(CORNERS[k].indexOf(id)>=0) return k; } return ""; }
-  function cornerProgress(k){ var p=obj("played"), l=(CORNERS[k]||[]).filter(function(id){ return !locked(id,"o"); }), n=0; l.forEach(function(id){ if(p[id]) n++; }); return {n:n, of:l.length}; }
+  function cornerProgress(k){ var p=obj("played"), l=(CORNERS[k]||[]), n=0, lk=0; l.forEach(function(id){ if(locked(id,"o")) lk++; }); l.forEach(function(id){ if(p[id]) n++; }); return {n:n, of:l.length, locked:lk}; }
   /* marks a game played; returns the corner key the first time that corner's patch is earned, else "" */
   function played(id){ var p=obj("played"); p[id]=1; LS.set("played",p);
     var k=cornerOf(id); if(!k) return ""; var g=cornerProgress(k), b=obj("badges");
