@@ -288,7 +288,7 @@ var FAMS=[
     {id:"archer",name:"The Archer",fig:"archer"},
     {id:"owl",name:"The Owl",fig:"owl"},
     {id:"knight",name:"The Knight",fig:"knight"}]},
-  {key:"nebula",title:"Nebulae",tier:"club",blurb:"Swirling clouds of colour.",items:[
+  {key:"nebula",title:"Nebulae",tier:"club",blurb:"Swirling clouds of color.",items:[
     {id:"rose",name:"Rose Nebula",col:["#ff6fb1","#7a5cff","#ffb3d9"]},
     {id:"aurora",name:"Aurora Nebula",col:["#3ef0c0","#6a5cff","#b8fff0"]},
     {id:"ember",name:"Ember Nebula",col:["#ff8a3d","#c4243f","#ffd27a"]}]}
@@ -385,7 +385,9 @@ var CSS='.bwa-veil{position:fixed;inset:0;z-index:2147480000;display:none;align-
 '.bwa-pick:hover{background:rgba(255,255,255,.06)}'+
 '.bwa-pick.on{border-color:rgba(230,194,90,.8);background:rgba(230,194,90,.1)}'+
 '.bwa-pick.lock .bwa-svg{opacity:.45;filter:grayscale(.35)}'+
-'.bwa-pick.lock::after{content:"\\1F512";position:absolute;top:6px;right:8px;font-size:11px}'+
+'.bwa-pick.lock.club::after{content:"";position:absolute;top:5px;right:6px;width:17px;height:17px;background:url(cl/keyhole.svg?v=1206a) center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))}'+
+'.bwa-pick.lock.club.on .bwa-svg{opacity:1;filter:none}'+
+'.bwa-h em.bwa-tag,.bwa-top h3 em.bwa-tag{font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border-radius:5px;color:#1d1606;background:linear-gradient(135deg,#f6dc8a,#d3a43a);vertical-align:3px}'+
 '.bwa-none{width:52px;height:52px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,.6)}'+
 '.bwa-note{min-height:18px;margin:10px 0 0;text-align:center;font-size:12.5px;color:#e6c25a}'+
 '.bwa-row{display:flex;gap:10px;margin-top:12px}'+
@@ -418,29 +420,29 @@ function studio(){
   }
   p=p||{};
   var noCols=!("avatar" in p);
-  var member=!!p.member,cur=resolve(p),pick=cur.id,charmPick=cur.charm,have=earned(),rk=rankOf(p.skill_points);
+  var member=!!p.member,cur=resolve(p),pick=cur.id,charmPick=cur.charm,have=earned(),rk=rankOf(p.skill_points),peek=null;   /* peek: a Club avatar tried on by a non-member (Dec 6) */
   function render(){
-    var a=BY[pick];
+    var show=peek||pick,a=BY[show];
     var nextTxt=rk.next!=null?(rk.pts+" points · "+(rk.next-rk.pts)+" more for "+rk.nextName):(rk.pts+" points · the top rank");
     var pct=rk.next!=null?Math.round((rk.pts-rk.min)/(rk.next-rk.min)*100):100;
-    var h='<p class="bwa-kick">Your Avatar</p><div class="bwa-top"><div class="bwa-big">'+avatar(pick,{size:136,ring:rk.i,charm:charmPick})+'</div><div><h3>'+esc(a.name)+'</h3><p><span class="bwa-rank">'+esc(rk.name)+'</span><br>'+esc(nextTxt)+'</p><div class="bwa-bar"><i style="width:'+pct+'%"></i></div><p style="font-size:11.5px;color:rgba(255,255,255,.6)">Your ring grows with your Board Games points.</p></div></div>';
+    var h='<p class="bwa-kick">Your Avatar</p><div class="bwa-top"><div class="bwa-big">'+avatar(show,{size:136,ring:rk.i,charm:charmPick})+'</div><div><h3>'+esc(a.name)+(peek?' <em class="bwa-tag">Club</em>':'')+'</h3><p><span class="bwa-rank">'+esc(rk.name)+'</span><br>'+esc(nextTxt)+'</p><div class="bwa-bar"><i style="width:'+pct+'%"></i></div><p style="font-size:11.5px;color:rgba(255,255,255,.6)">Your ring grows with your Board Games points.</p></div></div>';
     FAMS.forEach(function(F){
       h+='<div class="bwa-h">'+esc(F.title)+(F.tier==="club"?' <em>Club</em>':'')+'<span>'+esc(F.blurb)+'</span></div><div class="bwa-grid">';
       F.items.forEach(function(it){var lock=F.tier==="club"&&!member;
-        h+='<button type="button" class="bwa-pick'+(it.id===pick?' on':'')+(lock?' lock':'')+'" data-av="'+it.id+'">'+avatar(it.id,{size:54})+'<span>'+esc(it.name)+'</span></button>'});
+        h+='<button type="button" class="bwa-pick'+(it.id===show?' on':'')+(lock?' lock club':'')+'" data-av="'+it.id+'">'+avatar(it.id,{size:54})+'<span>'+esc(it.name)+'</span></button>'});
       h+='</div>';
     });
     h+='<div class="bwa-h">Charms<span>Beat The House at level 10 in a room to earn its charm.</span></div><div class="bwa-grid">';
     h+='<button type="button" class="bwa-pick'+(!charmPick?' on':'')+'" data-ch=""><span class="bwa-none">None</span><span>No Charm</span></button>';
     CHARMS.forEach(function(c){var got=have.indexOf(c.id)>=0;
       h+='<button type="button" class="bwa-pick'+(c.id===charmPick?' on':'')+(got?'':' lock')+'" data-ch="'+c.id+'">'+charmSvg(c.id,48,false)+'<span>'+esc(c.name)+'</span></button>'});
-    h+='</div><p class="bwa-note" id="bwaNote">'+(noCols?'Saving avatars switches on once the database update is run.':'')+'</p>';
-    h+='<div class="bwa-row"><button class="bwa-btn go" type="button" data-a="save"'+(noCols?' disabled':'')+'>Save</button><button class="bwa-btn quiet" type="button" data-a="close">Cancel</button></div>';
+    h+='</div><p class="bwa-note" id="bwaNote">'+(peek?'Trying on a Club avatar. Club Members can wear it in every room. <a href="member.html" style="color:#e6c25a">See the Club</a>':noCols?'Saving avatars switches on once the database update is run.':'')+'</p>';
+    h+='<div class="bwa-row"><button class="bwa-btn go" type="button" data-a="save"'+(noCols||peek?' disabled':'')+'>Save</button><button class="bwa-btn quiet" type="button" data-a="close">Cancel</button></div>';
     box.innerHTML=h;
     var note=box.querySelector("#bwaNote");
     [].forEach.call(box.querySelectorAll("[data-av]"),function(b){b.onclick=function(){var id=b.getAttribute("data-av");
-      if(BY[id].tier==="club"&&!member){note.innerHTML='Club avatars come with the Club. <a href="member.html" style="color:#e6c25a">See the Club</a>';return}
-      pick=id;render()}});
+      if(BY[id].tier==="club"&&!member){peek=id;render();return}
+      peek=null;pick=id;render()}});
     [].forEach.call(box.querySelectorAll("[data-ch]"),function(b){b.onclick=function(){var id=b.getAttribute("data-ch");
       if(id&&have.indexOf(id)<0){note.textContent="Beat The House at level 10 in "+CH[id].room+" to earn the "+CH[id].name+".";return}
       charmPick=id||null;render()}});

@@ -141,7 +141,7 @@
     if (C.sets && C.sets.length) g2.appendChild(btn(C.setsLabel || "Sets", "", function () { sheet("left", el.setsCard); }));
     g2.appendChild(btn("Avatar", "", function () { sheet(null); if (window.BWAvatar) BWAvatar.studio(); }));
     g2.appendChild(btn("Account & Points", "", function () { sheet("left", el.acct); }));
-    el.clubBtn = btn("Join the Club", "", function () { if (accountInfo.member && window.bwMemberCard) { sheet(null); bwMemberCard(accountInfo.pts); } else location.href = "member.html"; });
+    el.clubBtn = btn("Join the Club", "", function () { location.href = "member.html"; });   /* members land on Manage Membership (Dec 6) */
     g2.appendChild(el.clubBtn);
     var g3 = group("Leave");
     g3.appendChild(btn("Back to the Room", "", function () { P.stand(); }));
@@ -806,7 +806,26 @@
   }
   /* a set is open when it's free, the player has enough points, or they're a Club member; `club:true` sets are for members only */
   function setAllowed(s) { if (s.club) return accountInfo.member; return !s.need || accountInfo.member || accountInfo.pts >= s.need; }
+  /* Dec 6: a locked set (Club, or not enough points yet) can be previewed: the room wears it while a small bar
+     says what it is, with Join the Club and Done. Nothing is saved; Done (or picking an open set) puts yours back. */
+  var pvBar = null;
+  function setWordNow() { return C.setWord || (C.cat === "cards" ? "Table" : "Board"); }
+  function endPreview() { if (pvBar && pvBar.parentNode) pvBar.parentNode.removeChild(pvBar); pvBar = null; document.body.classList.remove("pk-previewing"); }
+  function previewSet(s) {
+    endPreview(); sheet(null);
+    document.body.setAttribute("data-set", s.id); document.body.classList.add("pk-previewing");
+    pvBar = mk("div", "pk-pv"); pvBar.setAttribute("role", "status");
+    var tx = mk("div", "pk-pvt"); tx.appendChild(mk("i", "pk-key"));
+    var w = mk("span"); w.appendChild(mk("b", "", s.name));
+    w.appendChild(mk("small", "", s.club ? "Previewing a Club " + setWordNow() : "Opens at " + s.need + " points, or with the Club")); tx.appendChild(w);
+    pvBar.appendChild(tx);
+    var bs = mk("div", "pk-pvb");
+    bs.appendChild(btn("Join the Club", "gold", function () { location.href = "member.html"; }));
+    bs.appendChild(btn("Done", "", function () { endPreview(); renderSets(); }));
+    pvBar.appendChild(bs); document.body.appendChild(pvBar);
+  }
   function renderSets() {
+    endPreview();
     if (!el.sets) return; el.sets.innerHTML = "";
     var cur = store("bwSet:" + C.game) || C.sets[0].id;
     if (!C.sets.some(function (s) { return s.id === cur && setAllowed(s); })) cur = C.sets[0].id;
@@ -815,11 +834,12 @@
       var ok = setAllowed(s);
       var b = mk("button", "pk-set" + (s.id === cur ? " on" : "") + (ok ? "" : " lock")); b.type = "button";
       var dots = mk("span", "dots"); (s.dots || []).forEach(function (c) { var i = mk("i"); i.style.background = c; dots.appendChild(i); });
-      var nm = mk("span", "nm"); nm.appendChild(document.createTextNode(s.name + (ok ? "" : " 🔒")));
-      var sm = mk("small", "", s.club ? (ok ? "Club " + (C.setWord || (C.cat === "cards" ? "Table" : "Board")) : "Club Members") : ok ? (s.need ? "Unlocked" : "Starter set") : (s.need + " points, or join the Club")); nm.appendChild(sm);
+      var nm = mk("span", "nm"); nm.appendChild(document.createTextNode(s.name));
+      var sm = mk("small", "", s.club ? (ok ? "Club " + setWordNow() : "Club " + setWordNow() + " · Tap to Preview") : ok ? (s.need ? "Unlocked" : "Starter set") : (s.need + " points, or join the Club")); nm.appendChild(sm);
       b.appendChild(dots); b.appendChild(nm);
+      if (s.club) b.appendChild(mk("i", "pk-key" + (ok ? " got" : "")));   /* the Club's gold keyhole (drawn, cl/keyhole.svg) */
       b.onclick = function () {
-        if (!ok) { location.href = "member.html"; return; }
+        if (!ok) { previewSet(s); return; }
         store("bwSet:" + C.game, s.id); renderSets();
       };
       el.sets.appendChild(b);
