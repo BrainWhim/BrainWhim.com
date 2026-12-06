@@ -775,7 +775,7 @@
   /* ---- The Outpost's patches (Judy, Nov 10): a corner's patch is earned once every game in that corner
      has been played (finished once). A patch once earned is kept when new games join its corner (Nov 17: corners keep growing). Keep this list in step with outpost.html's C table (each act's id). ---- */
   var CORNERS={lab:["psj","colorsort","slime","challenge"], tele:["tmap","snake","rover","stickers"], joke:["ttt","war","jokeaday","eights","four"],
-    work:["sophie","beegarden","smoothie","marble"], mission:["circuit","timer","chores"]};
+    work:["sophie","beegarden","smoothie","marble"], mission:["circuit","timer","chores","rocket"]};
   function obj(k){ var o=LS.get(k,{}); return (o&&typeof o==="object")?o:{}; }
   function cornerOf(id){ for(var k in CORNERS){ if(CORNERS[k].indexOf(id)>=0) return k; } return ""; }
   function cornerProgress(k){ var p=obj("played"), l=(CORNERS[k]||[]), n=0, lk=0; l.forEach(function(id){ if(locked(id,"o")) lk++; }); l.forEach(function(id){ if(p[id]) n++; }); return {n:n, of:l.length, locked:lk}; }

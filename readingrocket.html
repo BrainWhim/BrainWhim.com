@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Reading Rocket · The Outpost · BrainWhim</title>
+<link rel="stylesheet" href="kids.css?v=1120a">
+<link rel="stylesheet" href="kids-games.css?v=1203a">
+<style>
+/* Reading Rocket (The Outpost · Mission Control), Dec 6-7. A reading log: every minute read is rocket fuel. Brody-Bot's rocket flies
+   from Earth to the Moon, Mars, Ceres, Jupiter, Saturn, Uranus, Neptune and Pluto (20 → 70 minutes a hop, 400 a voyage). Each new stop:
+   a checked space fact + a stamp in the Space Passport. After Pluto a new voyage starts (the second fact for each stop). Read Now = a timer
+   that counts up while you read; Log My Reading = pick what you read + minutes. Seven portholes light for the days read this week.
+   Nothing breaks or resets. Device only (BWK.store "rocket"). Pictures: rk/ (html.ph*), drawn stand-ins until they load. */
+.bg{background-image:url("cb/bg-sm.jpg?v=1117a");filter:blur(1.4px) brightness(.8) saturate(1.05)}
+@media (min-width:1100px){.bg{background-image:url("cb/bg.jpg?v=1117a")}}
+body.m-chart #chart,body.m-log #logp,body.m-read #read{display:flex}
+#chart,#logp,#read{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+.cbar{width:min(720px,100%);margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:16px;color:#2b2116;flex:none;
+  background:linear-gradient(180deg,#f4ead3,#e6d6b2);box-shadow:0 4px 0 #b89f6e,0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+.cday{flex:1;text-align:center;line-height:1.15;min-width:0}
+.cday b{display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#109a6e}
+.cday span{font-size:14px;font-weight:700;color:#5a4220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ib{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 13px;border-radius:12px;color:#3a2306;
+  background:linear-gradient(180deg,#ffe7a6,#e9c46a);box-shadow:0 3px 0 #a97a1c}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 #a97a1c}
+.ib.gh{background:rgba(120,80,20,.1);box-shadow:none;color:#6b4a1a}
+.cmsg{text-align:center;font-weight:700;font-size:16px;line-height:1.3;color:#fff4dc;text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 2px #000;padding:0 6px;min-height:42px;display:flex;align-items:center;justify-content:center;flex:none}
+.go{background:linear-gradient(180deg,#ff8a5c,#e0482a)!important;color:#fff!important;box-shadow:0 4px 0 #9a2a12!important}
+.abar{flex:none;width:min(720px,100%);margin:0 auto;display:flex;gap:8px}
+.abar .k-btn{flex:1;min-height:50px;font-size:17px;padding:0 6px}
+/* the star chart: one of Brody's big Mission Control screens (dark metal bezel, glass glare) */
+.scrn{position:relative;flex:1 1 auto;min-height:0;width:min(720px,100%);margin:0 auto;border-radius:20px;overflow:hidden;
+  background:radial-gradient(90% 70% at 50% 45%,#1b2a5a,#0a1230 60%,#050918);
+  box-shadow:0 0 0 3px #2a2f38,0 0 0 6px #6d7480,0 0 0 8px #2a2f38,0 14px 30px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.7)}
+html.phbg .scrn{background:#060b1e url("rk/bg-sm.jpg?v=1207a") center/cover no-repeat}
+@media (min-width:1100px){html.phbg .scrn{background-image:url("rk/bg.jpg?v=1207a")}}
+.scrn::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:20px;
+  background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,0) 32%),radial-gradient(130% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.45));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),inset 0 2px 10px rgba(0,0,0,.6)}
+#map{position:absolute;inset:0;width:100%;height:100%}
+.plab{font:800 15px Outfit,system-ui,sans-serif;fill:#fff4dc;paint-order:stroke;stroke:#06091a;stroke-width:4px;stroke-linejoin:round;letter-spacing:.02em}
+.plab.dim{fill:#a9bad0}
+.next .ring{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.12)}}
+#rk{will-change:transform}
+#rkFl{opacity:0;transition:opacity .25s}
+#rk.fly #rkFl{opacity:1}
+.flame{transform-origin:50% 0;transform-box:fill-box;animation:fl .1s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(1.25) scaleX(.85)}}
+/* this week's portholes + total */
+.week{flex:none;width:min(720px,100%);margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#2a3140,#161b25);box-shadow:0 0 0 2px #6d7480,0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.ports{display:flex;gap:6px}
+.pt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#8fa0b5;position:relative;
+  background:radial-gradient(circle at 40% 35%,#26324a,#0c1222 70%);box-shadow:0 0 0 2.5px #b8a06a,0 0 0 3.5px #4a3a1a,inset 0 2px 5px rgba(0,0,0,.8)}
+.pt.on{color:#2a1a04;background:radial-gradient(circle at 40% 35%,#fff6c8,#ffd65a 55%,#e8a63a);box-shadow:0 0 0 2.5px #e9c46a,0 0 0 3.5px #6b4a12,0 0 12px rgba(255,214,90,.75),inset 0 -2px 4px rgba(150,80,0,.35)}
+.pt.today{outline:2px dashed rgba(125,255,176,.75);outline-offset:4px}
+.wk{font-size:13px;font-weight:700;color:#d5e2f0;line-height:1.2;text-align:left}
+.wk b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7dffb0}
+@media (max-width:420px){.pt{width:26px;height:26px;font-size:10.5px}.ports{gap:5px}.week{gap:8px;padding:5px 8px}.wk{font-size:12px}}
+@media (max-width:370px){.wk{display:none}}
+/* logging: the Outpost's walnut board, carved signs, plank tiles, wooden tokens (oh/, shared by the Outpost's boards) */
+.pbox{width:min(720px,100%);margin:0 auto;flex:0 1 auto;min-height:0;overflow:auto;border-radius:18px;padding:12px;color:#3a2306;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,rgba(18,8,2,.1),rgba(18,8,2,.35)),url("oh/walnut.jpg?v=1116a") 0 0/360px repeat;
+  box-shadow:0 0 0 3px #3a2210,0 0 0 6px #8a5a2b,0 14px 30px rgba(0,0,0,.6),inset 0 2px 10px rgba(0,0,0,.5)}
+.bsign{align-self:center;display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:.55em 1.6em .62em;min-width:min(78%,330px);
+  border:0 solid transparent;border-width:0 1.6em;border-image:url("oh/sign.png?v=1116a") 0 70 fill / 0 1.6em stretch;filter:drop-shadow(0 6px 7px rgba(0,0,0,.5))}
+.bsign b{font-size:19px;font-weight:800;color:#3b2210;text-shadow:0 1px 0 rgba(255,230,190,.6),0 -1px 0 rgba(40,20,5,.35)}
+.bsign.sm{min-width:min(62%,260px)}.bsign.sm b{font-size:16px}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media (max-width:520px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}}
+.kd{appearance:none;font:inherit;cursor:pointer;color:#3b2210;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;
+  background:none;border:0 solid transparent;border-width:0 14px;border-image:url("oh/plank.webp?v=1116a") 0 60 fill / 0 14px stretch;
+  padding:8px 0 7px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transition:transform .15s,filter .15s}
+.kd .tk{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:url("oh/token.png?v=1116a") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.kd .tk svg{width:28px;height:28px;mix-blend-mode:multiply;opacity:.92}
+.kd b{font-size:13px;line-height:1.12;text-align:center;text-shadow:0 1px 0 rgba(255,230,190,.6),0 -1px 0 rgba(40,20,5,.3);min-height:2.24em;display:flex;align-items:center}
+.kd.on{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 0 7px rgba(255,214,90,.95)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.kd:active{transform:translateY(2px)}
+.dial{display:flex;align-items:center;justify-content:center;gap:12px}
+.dial button{appearance:none;border:0;font:inherit;font-weight:800;cursor:pointer;width:52px;height:52px;border-radius:50%;color:#3b2210;font-size:30px;
+  background:url("oh/token.png?v=1116a") center/100% 100% no-repeat;text-shadow:0 1px 0 rgba(255,230,190,.6);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.dial button:active{transform:translateY(2px)}
+.dial .mn{text-align:center;font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;min-width:110px;
+  border:0 solid transparent;border-width:0 14px;border-image:url("oh/plank.webp?v=1116a") 0 60 fill / 0 14px stretch;padding:8px 6px 7px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.dial .mn span,.dial .mn small{color:#3b2210;text-shadow:0 1px 0 rgba(255,230,190,.6),0 -1px 0 rgba(40,20,5,.3)}
+.dial .mn small{display:block;font-size:13px;font-weight:700;color:#5e3a1c;margin-top:3px}
+.fuelnote{text-align:center;font-weight:700;font-size:14px;color:#ffe7a6;text-shadow:0 1px 3px rgba(0,0,0,.8);margin:-2px 0 0}
+@media (max-width:520px){.kd{padding:5px 0}.kd .tk{width:36px;height:36px}.kd .tk svg{width:22px;height:22px}.kd b{font-size:11.5px}.bsign b{font-size:17px}.dial button{width:46px;height:46px}}
+@media (max-height:700px){.pbox{gap:7px;padding:9px}.dial .mn{font-size:34px}}
+/* Read Now: the reading nook (photo rk/nook.jpg; a drawn cabin until then) and a glowing reading clock */
+.nook{position:relative;flex:1 1 auto;min-height:0;width:min(720px,100%);margin:0 auto;border-radius:20px;overflow:hidden;
+  background:radial-gradient(60% 45% at 50% 40%,#22336a 0,#22336a 48%,#7d8aa0 49%,#4b5870 52%,transparent 53%),
+    radial-gradient(40% 30% at 14% 30%,rgba(255,196,110,.5),transparent 70%),linear-gradient(180deg,#1f5a52,#123a36 70%,#0b2522);
+  box-shadow:0 0 0 3px #2a2f38,0 0 0 6px #6d7480,0 14px 30px rgba(0,0,0,.6)}
+html.phnook .nook{background:#0b1a22 url("rk/nook.jpg?v=1207a") center 40%/cover no-repeat}
+.nook .stars{position:absolute;inset:0;width:100%;height:100%}
+html.phnook .nook .stars{display:none}
+.rclock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px 9px;border-radius:16px;text-align:center;z-index:3;min-width:190px;
+  background:linear-gradient(180deg,rgba(26,31,39,.92),rgba(11,14,18,.92));box-shadow:0 0 0 2px #6d7480,0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.rclock b{display:block;font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;color:#7dffb0;text-shadow:0 0 12px rgba(80,255,150,.6)}
+.rclock span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9fb7c9;margin-top:4px}
+.rclock.paused b{color:#ffd66b;text-shadow:0 0 12px rgba(255,200,80,.6);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+/* sheets: arrival, passport, log */
+.arr svg.pl{display:block;width:150px;height:150px;margin:2px auto 6px}
+.arr h2{margin:0 0 6px}
+.arr .fact{font-size:17px;line-height:1.45;margin:0 0 8px}
+.arr .stampln{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--k-warm);margin:4px 0 6px}
+.arr .stampln svg{width:44px;height:44px;flex:none}
+.pp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px}
+.pp button{appearance:none;border:0;background:none;font:inherit;color:#d5e2f0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+.pp svg{width:84px;height:84px}
+.pp b{font-size:13.5px}
+.pp i{font-style:normal;font-size:11.5px;color:#a9bad0}
+@media (max-width:380px){.pp svg{width:70px;height:70px}}
+.log{display:flex;flex-direction:column;gap:6px;max-height:min(50vh,400px);overflow:auto;margin:8px 0 12px;text-align:left}
+.log div{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px}
+.log svg{width:30px;height:30px;flex:none}
+.log b{flex:1}
+.log i{font-style:normal;font-size:12.5px;color:#a9bad0;white-space:nowrap}
+.tot{font-size:15px;margin:2px 0}
+.how svg{display:block;width:min(200px,100%);margin:4px auto 10px}
+@media (max-height:700px){.cmsg{font-size:14.5px;min-height:36px}.ib{min-height:36px;font-size:14px}.rclock b{font-size:38px}.abar .k-btn{min-height:46px;font-size:16px}}
+/* phones held sideways: bar + message + buttons in a left column, the screen fills the right (the Outpost standard) */
+@media (orientation:landscape) and (max-height:560px){
+  #chart,#read{display:none}
+  body.m-chart #chart,body.m-read #read{display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:12px;row-gap:6px}
+  #chart>.cbar,#read>.cbar{grid-column:1;grid-row:1;width:100%}
+  #chart>.cmsg,#read>.cmsg{grid-column:1;grid-row:2;min-height:0;font-size:14px}
+  #chart>.week{grid-column:1;grid-row:3;align-self:start;width:100%;flex-wrap:wrap}
+  #chart>.week .wk{display:block;text-align:center}
+  #chart>.abar,#read>.abar{grid-column:1;grid-row:4;width:100%;flex-direction:column;gap:6px}
+  #chart>.abar .k-btn,#read>.abar .k-btn{min-height:42px;font-size:15px}
+  #chart>.scrn,#read>.nook{grid-column:2;grid-row:1/5;width:100%;height:100%}
+  .pt{width:24px;height:24px;font-size:10px}
+  .rclock{bottom:10px}.rclock b{font-size:34px}
+}
+@media (max-height:620px) and (orientation:portrait){.pbox{gap:5px;padding:8px}.bsign b{font-size:15px}.bsign.sm b{font-size:14px}.kd{padding:4px 0}.kd .tk{width:32px;height:32px}.kd .tk svg{width:20px;height:20px}
+  .kd b{min-height:0;font-size:11.5px}.dial button{width:42px;height:42px;font-size:26px}.dial .mn{font-size:28px;padding:5px 6px 4px;min-width:96px}.dial .mn small{font-size:11.5px;margin-top:1px}.fuelnote{font-size:12.5px}}
+@media (orientation:landscape) and (max-height:560px){
+  #logp .kinds{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#logp .kd{padding:4px 0;border-width:0 10px}#logp .kd .tk{width:30px;height:30px}#logp .kd .tk svg{width:19px;height:19px}
+  #logp .kd b{font-size:11px;min-height:2.3em}#logp .pbox{gap:5px;padding:7px}#logp .bsign b{font-size:14px}#logp .dial button{width:40px;height:40px;font-size:24px}
+  #logp .dial .mn{font-size:26px;padding:4px 6px 3px;min-width:92px}#logp .dial .mn small{font-size:11px;margin-top:0}#logp .fuelnote{font-size:12px}#logp .abar .k-btn{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.flame,.next .ring,.rclock.paused b{animation:none}}
+</style>
+
+<link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
+</head>
+<body class="m-menu">
+<div class="bg"></div><div class="bg2"></div>
+<main id="app">
+  <section class="scr" id="menu">
+    <div class="mcard">
+      <svg class="emb" viewBox="0 0 132 92" aria-hidden="true" id="rkEmb"></svg>
+      <h1>Reading Rocket</h1>
+      <p class="lead">Every minute you read is rocket fuel! Read to fly Brody-Bot's rocket from planet to planet.</p>
+      <div class="mbtns">
+        <button class="k-btn" id="bFly">Fly My Rocket</button>
+        <button class="k-btn k-ghost" id="bPass">Space Passport</button>
+        <button class="k-btn k-ghost" id="bLog">Reading Log</button>
+        <button class="k-btn k-ghost" id="bHow">How It Works</button>
+        <button class="k-btn k-ghost" id="bBack">Back to The Outpost</button>
+      </div>
+      <p class="mfoot" id="mfoot"></p>
+    </div>
+  </section>
+  <section class="scr" id="chart">
+    <div class="cbar"><button class="ib gh" id="cMenu">Menu</button><div class="cday"><b id="cTitle">Voyage 1</b><span id="cNext"></span></div><button class="ib gh" id="cPass">Passport</button></div>
+    <div class="cmsg" id="cmsg" aria-live="polite"></div>
+    <div class="scrn"><svg id="map" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+    <div class="week"><div class="ports" id="ports"></div><div class="wk" id="wk"></div></div>
+    <div class="abar"><button class="k-btn go" id="aRead">Read Now</button><button class="k-btn" id="aLog">Log My Reading</button></div>
+  </section>
+  <section class="scr" id="logp">
+    <div class="cbar"><button class="ib gh" id="lBack">Back</button><div class="cday"><b>Reading Rocket</b><span>Log my reading</span></div><button class="ib gh" id="lLog">Log</button></div>
+    <div class="pbox" data-bws="off">
+      <div class="bsign"><b>What did you read?</b></div>
+      <div class="kinds" id="kinds"></div>
+      <div class="bsign sm"><b>How many minutes?</b></div>
+      <div class="dial"><button id="mDown" aria-label="Fewer minutes">−</button><div class="mn"><span id="mVal">15</span><small>minutes</small></div><button id="mUp" aria-label="More minutes">+</button></div>
+      <p class="fuelnote" id="fuelnote"></p>
+    </div>
+    <div class="abar"><button class="k-btn go" id="bBlast">Blast Off!</button></div>
+  </section>
+  <section class="scr" id="read">
+    <div class="cbar"><button class="ib gh" id="rBack">Back</button><div class="cday"><b>Read Now</b><span id="rSub">Happy reading!</span></div><button class="ib gh cph" style="visibility:hidden" aria-hidden="true">Log</button></div>
+    <div class="cmsg" id="rmsg" aria-live="polite"></div>
+    <div class="nook"><svg class="stars" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="nookArt"></svg>
+      <div class="rclock" id="rclock"><b id="rTime">0:00</b><span id="rFuel">Reading time</span></div></div>
+    <div class="abar"><button class="k-btn k-ghost" id="rPause">Pause</button><button class="k-btn go" id="rDone">I'm Done!</button><button class="k-btn k-ghost" id="rStop">Cancel</button></div>
+  </section>
+</main>
+<script src="kids.js?v=1206a"></script>
+<script src="kids-games.js?v=1204a"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);}, LS=BWK.store, AV="1207a";
+var ST=LS.get("rocket",{}); if(!ST||typeof ST!=="object") ST={};
+ST.log=ST.log||[]; ST.tot=ST.tot||0; ST.vmin=ST.vmin||0; ST.voy=ST.voy||1; ST.seen=ST.seen||{}; ST.days=ST.days||{};
+function save(){ LS.set("rocket",ST); }
+
+/* ---------- the voyage: stops, minutes from the stop before, map spot, size, and two facts (checked Dec 6: NASA, JPL, Britannica Kids) ---------- */
+var STOPS=[
+ {id:"earth",n:"Earth",x:200,y:690,r:38,c:["#9fd4ff","#2f74c8","#0d2f63"]},
+ {id:"moon",n:"the Moon",nm:"The Moon",m:20,x:305,y:600,r:21,c:["#f2f2ee","#b9b8b2","#5d5c58"],
+  f:["The Moon is about 239,000 miles from Earth. That's like driving all the way around the Earth almost ten times!",
+     "The Moon has no wind or rain, so the footprints astronauts left there may last for millions of years."]},
+ {id:"mars",n:"Mars",m:30,x:105,y:525,r:25,c:["#ffb08a","#d2552c","#6e2412"],
+  f:["Mars looks red because its dust is full of rusty iron.",
+     "Mars has the tallest volcano in the whole solar system. It is more than twice as tall as Mount Everest!"]},
+ {id:"ceres",n:"Ceres",m:40,x:285,y:448,r:17,c:["#d8d4cc","#8f8a82","#3e3a35"],
+  f:["Ceres is the biggest thing in the asteroid belt, a giant ring of space rocks between Mars and Jupiter. It is a dwarf planet!",
+     "Ceres has shiny bright spots made of salt. They were left behind when salty water from deep inside dried up."]},
+ {id:"jupiter",n:"Jupiter",m:50,x:115,y:362,r:42,c:["#f6dfba","#c99a68","#6a4628"],
+  f:["Jupiter is the biggest planet of all. More than a thousand Earths could fit inside it!",
+     "Jupiter's Great Red Spot is a giant storm that is bigger than Earth. It has been swirling for hundreds of years!"]},
+ {id:"saturn",n:"Saturn",m:60,x:290,y:278,r:32,c:["#fbebc0","#d8b46e","#7a5a28"],
+  f:["Saturn's rings are made of chunks of ice and rock. Some are as tiny as dust, and some are as big as a house!",
+     "Saturn is so light for its size that it could float in a bathtub, if there were a bathtub big enough!"]},
+ {id:"uranus",n:"Uranus",m:60,x:105,y:200,r:27,c:["#e2fbff","#8fd8e6","#3a8a9c"],
+  f:["Uranus spins tipped over on its side, like a ball rolling around the Sun.",
+     "It takes Uranus 84 Earth years to go around the Sun just once!"]},
+ {id:"neptune",n:"Neptune",m:70,x:280,y:128,r:27,c:["#b8d0ff","#3d63d8","#132a7a"],
+  f:["Neptune has the fastest winds in the solar system. They can blow more than 1,000 miles an hour!",
+     "Neptune was found with math! Scientists worked out where it should be, and then they spotted it with a telescope."]},
+ {id:"pluto",n:"Pluto",m:70,x:175,y:56,r:18,c:["#fbf1e0","#cfae8a","#6e5238"],
+  f:["Pluto has a giant heart-shaped patch of ice on it!",
+     "It takes Pluto about 248 Earth years to go around the Sun just once. It is a dwarf planet, like Ceres!"]}];
+var SB={}; STOPS.forEach(function(s,i){ s.i=i; SB[s.id]=s; });
+var CUM=[0]; for(var ci=1;ci<STOPS.length;ci++) CUM[ci]=CUM[ci-1]+STOPS[ci].m;
+var VOYAGE=CUM[CUM.length-1];      /* 400 minutes */
+function stopAt(v){ var k=0; for(var i=1;i<STOPS.length;i++) if(v>=CUM[i]) k=i; return k; }       /* the last stop reached */
+function factOf(s,voy){ return s.f[(voy-1)%2]; }
+function Nm(s){ return s.nm||s.n; }
+
+/* ---------- what you read (icons drawn: 40x40, stroke) ---------- */
+var KINDS=[
+ ["pic","Picture book",'<rect x="7" y="8" width="26" height="24" rx="2"/><path d="M11 27l6-7 4 4 3-3 5 6"/><circle cx="24" cy="15" r="2.5"/>'],
+ ["chap","Chapter book",'<path d="M20 11c-4-3-9-3-14-2v20c5-1 10-1 14 2 4-3 9-3 14-2V9c-5-1-10-1-14 2zM20 11v20M10 15h6M10 19h6M24 15h6M24 19h6"/>'],
+ ["comic","Comic book",'<rect x="6" y="7" width="12" height="11" rx="1.5"/><rect x="22" y="7" width="12" height="11" rx="1.5"/><rect x="6" y="22" width="28" height="11" rx="1.5"/><path d="M26 26h4"/>'],
+ ["facts","Facts book",'<circle cx="17" cy="17" r="8"/><path d="M23 23l9 9"/><path d="M17 13v5M17 21v.5"/>'],
+ ["poems","Poems",'<path d="M30 6C20 8 13 15 10 30M30 6c-1 8-6 13-13 15M10 30l-3 4"/><path d="M14 33h18"/>'],
+ ["mag","Magazine",'<path d="M9 6h22v28H9z"/><path d="M13 11h14M13 16h6M13 21h6M13 26h14"/><rect x="22" y="15" width="6" height="7"/>'],
+ ["grown","With a grown-up",'<circle cx="13" cy="11" r="4"/><circle cx="28" cy="14" r="3"/><path d="M5 34c0-7 4-12 8-12s8 5 8 12M21 34c0-6 3-10 7-10s7 4 7 10"/>'],
+ ["listen","Heard a story",'<path d="M8 25v-5a12 12 0 0 1 24 0v5"/><rect x="5" y="23" width="7" height="10" rx="3"/><rect x="28" y="23" width="7" height="10" rx="3"/>']];
+var KB={}; KINDS.forEach(function(k){ KB[k[0]]={id:k[0],n:k[1],ic:k[2]}; });
+function icon(id,col){ return '<svg viewBox="0 0 40 40" fill="none" stroke="'+(col||"#109a6e")+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+KB[id].ic+'</svg>'; }
+
+/* ---------- photos (rk/): space chart, planets, Brody's rocket, the reading nook; drawn stand-ins until each loads ---------- */
+var PH={rocket:null,pl:{}};
+function pwOn(src,fn){ var a=new Image(); a.onload=function(){ fn(a); }; a.src=src+"?v="+AV; }
+pwOn("rk/bg-sm.jpg",function(){ document.documentElement.classList.add("phbg"); });
+pwOn("rk/nook.jpg",function(){ document.documentElement.classList.add("phnook"); });
+pwOn("rk/rocket.webp",function(a){ PH.rocket={w:a.naturalWidth,h:a.naturalHeight}; drawMap(); });
+STOPS.forEach(function(s){ pwOn("rk/p-"+s.id+".webp",function(a){ PH.pl[s.id]={w:a.naturalWidth,h:a.naturalHeight}; drawMap(); }); });
+
+/* ---------- sound of its own ---------- */
+var AC=null, OUT=null;
+function ac(){ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C();
+    var comp=AC.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=12; comp.ratio.value=4;
+    OUT=AC.createGain(); OUT.gain.value=.9; OUT.connect(comp); comp.connect(AC.destination); }
+  if(AC.state!=="running"){ try{ AC.resume(); }catch(e){} } return AC; }
+function unlock(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){} var a=ac(); if(!a) return;
+  if(a.state!=="running"||!a._u){ try{ var b=a.createBuffer(1,1,22050), s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start(0); a._u=1; }catch(e){} } }
+["pointerdown","pointerup","touchend","click","keydown"].forEach(function(ev){ document.addEventListener(ev,unlock,{capture:true,passive:true}); });
+function on(){ return LS.get("sound",true)!==false && !!ac(); }
+function tone(f,at,d,v,type,f2){ if(!on()) return; var t=AC.currentTime+(at||0), o=AC.createOscillator(), g=AC.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(OUT); o.start(t); o.stop(t+d+.05); }
+var NB=null;
+function nbuf(){ if(!NB){ NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate); var c=NB.getChannelData(0); for(var i=0;i<c.length;i++) c[i]=Math.random()*2-1; } return NB; }
+function sTap(){ tone(880,0,.05,.05,"triangle"); }
+function sPage(){ tone(1175,0,.08,.035,"sine"); tone(1568,.07,.12,.03,"sine"); }       /* a soft two-note chime (every 5 minutes of reading) */
+function sStamp(){ if(!on()) return; tone(140,0,.12,.14,"triangle",70); var t=AC.currentTime, s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain();
+  s.buffer=nbuf(); f.type="lowpass"; f.frequency.value=900; g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.0001,t+.12); s.connect(f); f.connect(g); g.connect(OUT); s.start(t); s.stop(t+.15); }
+function sArrive(){ [659,784,988,1319].forEach(function(f,i){ tone(f,i*.11,.45,.06,"triangle"); tone(f*2,i*.11+.02,.3,.012,"sine"); }); }
+var ENG=null;
+function engOn(){ if(!on()||ENG) return; var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), t=AC.currentTime; s.buffer=nbuf(); s.loop=true;
+  f.type="lowpass"; f.frequency.setValueAtTime(160,t); f.frequency.exponentialRampToValueAtTime(700,t+.6); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.3);
+  s.connect(f); f.connect(g); g.connect(OUT); s.start(t); ENG={s:s,g:g,f:f}; tone(220,0,.5,.05,"sawtooth",440); }
+function engOff(){ if(!ENG) return; var e=ENG, t=AC.currentTime; ENG=null; e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value,t); e.g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+  e.f.frequency.exponentialRampToValueAtTime(150,t+.5); try{ e.s.stop(t+.55); }catch(x){} }
+
+/* ---------- drawing: planets (photo or drawn), the rocket, stamps ---------- */
+function planetSvg(s,cx,cy,r,pid){ var ph=PH.pl[s.id];
+  if(ph){ var sc=(s.id==="saturn"?3.2:2.08)*r/Math.max(ph.w,ph.h); var w=ph.w*sc, h=ph.h*sc;
+    return '<image href="rk/p-'+s.id+'.webp?v='+AV+'" x="'+(cx-w/2).toFixed(1)+'" y="'+(cy-h/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/>'; }
+  var g='<defs><radialGradient id="'+pid+'" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="'+s.c[0]+'"/><stop offset=".55" stop-color="'+s.c[1]+'"/><stop offset="1" stop-color="'+s.c[2]+'"/></radialGradient>'+
+    '<clipPath id="'+pid+'c"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/></clipPath></defs>', o=g, ring="";
+  if(s.id==="saturn"){ ring='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(r*2)+'" ry="'+(r*.55)+'" fill="none" stroke="#e8d6a8" stroke-width="'+(r*.28)+'" opacity=".85" transform="rotate(-14 '+cx+' '+cy+')"/>';
+    o+='<path d="M'+(cx-r*2)+' '+cy+'A'+(r*2)+' '+(r*.55)+' 0 0 1 '+(cx+r*2)+' '+cy+'" fill="none" stroke="#e8d6a8" stroke-width="'+(r*.28)+'" opacity=".85" transform="rotate(-14 '+cx+' '+cy+')"/>'; }
+  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+pid+')"/><g clip-path="url(#'+pid+'c)" opacity=".5">';
+  if(s.id==="jupiter"||s.id==="saturn"){ [-.5,-.2,.15,.45].forEach(function(k,i){ o+='<rect x="'+(cx-r)+'" y="'+(cy+k*r)+'" width="'+(2*r)+'" height="'+(r*(i%2?.12:.18))+'" fill="'+(i%2?"#fff6e0":"#8a5a30")+'" opacity=".55"/>'; });
+    if(s.id==="jupiter") o+='<ellipse cx="'+(cx+r*.3)+'" cy="'+(cy+r*.3)+'" rx="'+(r*.24)+'" ry="'+(r*.13)+'" fill="#b2452a"/>'; }
+  if(s.id==="earth") o+='<path d="M'+(cx-r*.6)+' '+(cy-r*.4)+'q'+(r*.3)+' '+(-r*.3)+' '+(r*.6)+' 0t'+(r*.2)+' '+(r*.5)+'q'+(-r*.4)+' '+(r*.3)+' '+(-r*.5)+' '+(r*.1)+'z M'+(cx+r*.2)+' '+(cy+r*.2)+'q'+(r*.4)+' 0 '+(r*.5)+' '+(r*.4)+'q-'+(r*.3)+' '+(r*.2)+' -'+(r*.5)+' 0z" fill="#3e9a4a"/>';
+  if(s.id==="moon"||s.id==="ceres"||s.id==="mars") [[-.3,-.2,.18],[.25,.15,.14],[-.05,.4,.1],[.35,-.35,.09]].forEach(function(q){ o+='<circle cx="'+(cx+q[0]*r)+'" cy="'+(cy+q[1]*r)+'" r="'+(q[2]*r)+'" fill="#000" opacity=".25"/>'; });
+  if(s.id==="pluto") o+='<path d="M'+(cx)+' '+(cy+r*.45)+'c-'+(r*.6)+' -'+(r*.3)+' -'+(r*.5)+' -'+(r*.8)+' -'+(r*.1)+' -'+(r*.55)+'c'+(r*.4)+' -'+(r*.25)+' '+(r*.5)+' '+(r*.25)+' '+(r*.1)+' '+(r*.55)+'z" fill="#fffaf0" opacity=".9"/>';
+  o+='</g>';
+  return o; }
+function rocketSvg(h,sx){ /* nose up, base at 0,0, centered on x 0; sx = a suffix that keeps its gradient ids unique */
+  sx=sx||"m";
+  if(PH.rocket){ var w=h*PH.rocket.w/PH.rocket.h; return '<image href="rk/rocket.webp?v='+AV+'" x="'+(-w/2).toFixed(1)+'" y="'+(-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h+'"/>'; }
+  var k=h/100;
+  return '<defs><linearGradient id="rkBody'+sx+'" x1="0" x2="1"><stop offset="0" stop-color="#0d6e57"/><stop offset=".38" stop-color="#3fd0a8"/><stop offset=".75" stop-color="#17a07c"/><stop offset="1" stop-color="#0a5a46"/></linearGradient>'+
+    '<linearGradient id="rkNose'+sx+'" x1="0" x2="1"><stop offset="0" stop-color="#8f9aa6"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#7d8894"/></linearGradient></defs>'+
+    '<g transform="scale('+k+')"><path d="M-14 -30L-26 -2H-12Z M14 -30L26 -2H12Z" fill="#e9b949" stroke="#8a6416" stroke-width="1.5"/>'+
+    '<path d="M-13 -2V-62Q-13 -84 0 -100Q13 -84 13 -62V-2Z" fill="url(#rkBody'+sx+')" stroke="#0b5a46" stroke-width="1.5"/>'+
+    '<path d="M-13 -66Q-13 -84 0 -100Q13 -84 13 -66Q6 -71 0 -71Q-6 -71 -13 -66Z" fill="url(#rkNose'+sx+')"/>'+
+    '<rect x="-13" y="-22" width="26" height="5" fill="#d6dde4"/><circle cx="0" cy="-48" r="8.5" fill="#1d3a6a" stroke="#c99a3a" stroke-width="3"/>'+
+    '<circle cx="0" cy="-48" r="4.2" fill="#c7d2dc"/><circle cx="-1.6" cy="-49" r="1.1" fill="#7dffb0"/><circle cx="1.6" cy="-49" r="1.1" fill="#7dffb0"/>'+
+    '<path d="M-5 -32q5-3 5 0q0-3 5 0v5q-5-3-5 0q0-3-5 0z" fill="#ffd65a"/><rect x="-7" y="-4" width="14" height="5" rx="1.5" fill="#3a4250"/></g>'; }
+function stampSvg(s,got,uid){ var c=s.c[1];
+  if(!got) return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(255,255,255,.04)" stroke="rgba(213,226,240,.45)" stroke-width="2.5" stroke-dasharray="6 6"/>'+
+    '<path d="M42 40a8 8 0 1 1 11 7c-3 2-3 3-3 7M50 62v1" fill="none" stroke="rgba(213,226,240,.55)" stroke-width="4" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 100 100"><g transform="rotate(-8 50 50)"><circle cx="50" cy="50" r="44" fill="#fff6dc" stroke="'+c+'" stroke-width="4"/>'+
+    '<circle cx="50" cy="50" r="37" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-dasharray="3 3"/>'+
+    '<g>'+planetSvg(s,50,44,s.id==="saturn"?12:16,uid)+'</g>'+
+    '<text x="50" y="80" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-weight="800" font-size="'+(Nm(s).length>7?10:12)+'" fill="'+s.c[2]+'" letter-spacing=".06em">'+Nm(s).toUpperCase()+'</text></g></svg>'; }
+
+/* ---------- the star chart ---------- */
+var LEGS=[];   /* path elements, one per hop */
+function legD(a,b,i){ var dx=b.x-a.x, dy=b.y-a.y, ln=Math.hypot(dx,dy)||1, k=ln*.16*(i%2?-1:1), mx=(a.x+b.x)/2-dy/ln*k, my=(a.y+b.y)/2+dx/ln*k;
+  return "M"+a.x.toFixed(1)+" "+a.y.toFixed(1)+"Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.x.toFixed(1)+" "+b.y.toFixed(1); }
+/* the chart fits the screen's shape (Dec 7): a tall screen gets the zigzag, a squarer or wide one a three-row serpentine
+   (Earth, Moon, Mars → Ceres, Jupiter, Saturn → Uranus, Neptune, Pluto); labels keep ~13 px whatever the scale */
+var VW=400, VH=760, KU=38, FU=15, RH=58, SZ={earth:1,moon:.55,mars:.66,ceres:.45,jupiter:1.1,saturn:.84,uranus:.72,neptune:.72,pluto:.47},
+  TALL=[[200,690],[305,600],[105,525],[285,448],[115,362],[290,278],[105,200],[280,128],[175,56]];
+function layout(){ var sv=$("#map"), b=sv.getBoundingClientRect(), w=b.width||380, h=b.height||700, a=h/w;
+  VW=400; VH=Math.round(400*a); FU=Math.max(14,13*400/w);
+  if(a>=1.45){ KU=Math.min(38,VH/20); STOPS.forEach(function(p,i){ p.x=TALL[i][0]; p.y=TALL[i][1]*VH/760; }); }
+  else { var mx=18, top=FU*.4+10, bot=FU*1.5+6, cw=(VW-2*mx)/3, rh=(VH-top-bot)/3; KU=Math.min(cw*.26,rh*.3);
+    STOPS.forEach(function(p,i){ var row=Math.floor(i/3), c=i%3; if(row===1) c=2-c;
+      p.x=mx+cw*(c+.5); p.y=VH-bot-rh*(row+.5)+(c===1?-1:1)*rh*.1-FU*.4; }); }
+  STOPS.forEach(function(p){ p.r=Math.max(9,SZ[p.id]*KU); }); RH=Math.max(34,KU*1.55); sv.setAttribute("viewBox","0 0 "+VW+" "+VH); }
+var POS=null;   /* minutes into the voyage the rocket is drawn at (animates) */
+function drawMap(){ var svg=$("#map"); if(!svg) return; layout(); var at=stopAt(ST.vmin), s='<defs>'+
+  '<linearGradient id="rkFlame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".75" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ff3a0a" stop-opacity="0"/></linearGradient>'+
+  '<radialGradient id="rkHalo"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></radialGradient></defs>';
+  if(!document.documentElement.classList.contains("phbg")) for(var i=0;i<120;i++){ var x=(i*97+13)%VW, y=(i*61+7)%VH; s+='<circle cx="'+x+'" cy="'+y+'" r="'+(i%5?.8:1.5)+'" fill="#fff" opacity="'+(.25+(i%4)*.15)+'"/>'; }
+  /* the route: dotted ahead, gold where the rocket has flown */
+  for(var j=1;j<STOPS.length;j++){ var d=legD(STOPS[j-1],STOPS[j],j);
+    s+='<path d="'+d+'" fill="none" stroke="rgba(213,226,240,.55)" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>'+
+      '<path class="leg" id="leg'+j+'" d="'+d+'" fill="none" stroke="#ffd65a" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 3px rgba(255,200,80,.8))"/>'; }
+  /* the stops */
+  STOPS.forEach(function(p){ var got=p.i<=at, nx=p.i===at+1, lbl=p.i===0?"Earth":Nm(p);
+    s+='<g class="st'+(nx?" next":"")+'">'+(nx?'<circle class="ring" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.r+9)+'" fill="none" stroke="#7dffb0" stroke-width="2.5" stroke-dasharray="5 5"/>':'')+
+      (got&&p.i>0?'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(p.r*1.9)+'" fill="url(#rkHalo)"/>':'')+
+      '<g'+(got||nx?'':' opacity=".6"')+'>'+planetSvg(p,p.x,p.y,p.r,"pg"+p.i)+'</g>'+
+      '<text class="plab'+(got||nx?'':' dim')+'" x="'+p.x.toFixed(1)+'" y="'+(p.y+p.r+FU*(p.id==="saturn"?.8:1.05)).toFixed(1)+'" text-anchor="middle" style="font-size:'+FU.toFixed(1)+'px;stroke-width:'+(FU*.27).toFixed(1)+'px">'+lbl+'</text>'+
+      (got&&p.i>0?'<g transform="translate('+(p.x+p.r*.75)+' '+(p.y-p.r*.75)+')"><circle r="9" fill="#ffd65a" stroke="#6b4a12" stroke-width="1.5"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#3a2306" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+'</g>'; });
+  s+='<g id="rk"><g id="rkFl"><path class="flame" d="M-6 0Q0 30 6 0Z" fill="url(#rkFlame)"/></g>'+rocketSvg(RH)+'</g>';
+  svg.innerHTML=s; LEGS=[null]; for(var q=1;q<STOPS.length;q++) LEGS[q]=$("#leg"+q);
+  place(POS==null?ST.vmin:POS); }
+/* puts the rocket (and the gold trail) at v minutes into the voyage */
+function place(v){ POS=v; var k=Math.min(stopAt(v),STOPS.length-1), rk=$("#rk"); if(!rk) return;
+  for(var j=1;j<STOPS.length;j++){ var L=LEGS[j]; if(!L) continue; var len=L.getTotalLength(), f=v>=CUM[j]?1:(v<=CUM[j-1]?0:(v-CUM[j-1])/STOPS[j].m);
+    L.style.strokeDasharray=len+" "+len; L.style.strokeDashoffset=(len*(1-f)).toFixed(1); }
+  var x,y,ang;
+  if(k>=STOPS.length-1){ var p=STOPS[k]; x=p.x; y=p.y-p.r-4; ang=0; if(k===STOPS.length-1){ x=p.x+p.r+RH*.35; y=p.y+RH*.3; } }
+  else { var Lg=LEGS[k+1], ln=Lg.getTotalLength(), fr=(v-CUM[k])/STOPS[k+1].m;
+    /* parked at a stop: sit just past it, nose toward the next */
+    var g0=STOPS[k].r+RH*.3, g1=STOPS[k+1].r+RH*.25, a=Math.max(0,Math.min(ln,ln*fr)), lo=Math.min(ln,Math.max(g0,a)); if(lo>ln-g1) lo=Math.max(g0,ln-g1);
+    var P1=Lg.getPointAtLength(lo), P2=Lg.getPointAtLength(Math.min(ln,lo+2)); x=P1.x; y=P1.y; ang=Math.atan2(P2.y-P1.y,P2.x-P1.x)*180/Math.PI+90; }
+  rk.setAttribute("transform","translate("+x.toFixed(1)+" "+(y+RH/2).toFixed(1)+") rotate("+ang.toFixed(1)+" 0 "+(-RH/2).toFixed(1)+")"); }
+/* flies the rocket from POS to the voyage's new minutes, stopping at each new stop for its arrival sheet */
+var FLY=false;
+function fly(to,done){ var from=POS==null?0:POS; if(to<=from){ place(to); done&&done(); return; }
+  var nextStop=stopAt(from)+1, target=nextStop<STOPS.length&&CUM[nextStop]<=to?CUM[nextStop]:to, dur=Math.min(3200,900+(target-from)*45), t0=0;
+  FLY=true; $("#rk").classList.add("fly"); engOn();
+  function step(t){ if(!t0) t0=t; var p=Math.min(1,(t-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; place(from+(target-from)*e);
+    if(p<1){ requestAnimationFrame(step); return; }
+    engOff(); $("#rk").classList.remove("fly");
+    if(nextStop<STOPS.length&&target===CUM[nextStop]){ arrive(STOPS[nextStop],function(){ if(target<to) fly(to,done); else { FLY=false; done&&done(); } }); }
+    else { FLY=false; done&&done(); } }
+  requestAnimationFrame(step); }
+function arrive(s,next){ var first=!ST.seen[s.id+"-"+ST.voy]; ST.seen[s.id+"-"+ST.voy]=1; save(); drawMap(); sArrive(); setTimeout(sStamp,700);
+  var fact=factOf(s,ST.voy), more=s.i<STOPS.length-1;
+  var box=BWK.sheet('<div class="arr"><svg class="pl" viewBox="0 0 150 150">'+planetSvg(s,75,75,s.id==="saturn"?44:56,"arr")+'</svg>'+
+    '<h2>You made it to '+s.n+'!</h2><p class="fact">'+fact+'</p>'+
+    '<div class="stampln">'+stampSvg(s,true,"ast")+'<span>'+(first?'A new stamp for your Space Passport!':'Stamped again!')+'</span></div>'+
+    '<div class="k-row"><button class="k-btn" data-a="go">'+(more?'Keep Flying':'Yay!')+'</button></div></div>');
+  BWK.sayQ("You made it to "+s.n+"! "+fact);
+  box.querySelector('[data-a=go]').onclick=function(){ BWK.closeSheet(true); sTap(); if(s.i===STOPS.length-1) voyageDone(next); else next(); }; }
+function voyageDone(next){ var n=ST.voy; ST.voy++; ST.vmin=Math.max(0,ST.vmin-VOYAGE); POS=0; save();
+  var box=BWK.sheet('<div class="arr"><svg class="pl" viewBox="0 0 150 150">'+planetSvg(STOPS[0],75,75,56,"home")+'</svg><h2>Voyage complete!</h2>'+
+    '<p class="fact">'+VOY+'</p><p class="tot">Voyages flown: <b>'+n+'</b></p><div class="k-row"><button class="k-btn" data-a="go">New Voyage</button></div></div>');
+  sArrive(); BWK.sayQ(VOY); box.querySelector('[data-a=go]').onclick=function(){ BWK.closeSheet(true); sTap(); POS=0; drawMap(); refreshChart(); next&&next(); }; }
+
+/* ---------- this week's portholes ---------- */
+function ymd(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function drawWeek(){ var t=new Date(), sun=new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()), h="", n=0;
+  "SMTWTFS".split("").forEach(function(L,i){ var d=new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+i), k=ymd(d), got=!!ST.days[k]; if(got) n++;
+    h+='<span class="pt'+(got?" on":"")+(i===t.getDay()?" today":"")+'" aria-label="'+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][i]+(got?", read":"")+'">'+L+'</span>'; });
+  $("#ports").innerHTML=h; $("#wk").innerHTML='<b>This Week</b>'+(n?n+(n===1?" day":" days")+" of reading":"Read to light a porthole"); }
+
+/* ---------- the chart screen ---------- */
+function leftTo(){ var at=stopAt(ST.vmin); return at>=STOPS.length-1?0:CUM[at+1]-ST.vmin; }
+function refreshChart(){ var at=stopAt(ST.vmin), nx=STOPS[Math.min(at+1,STOPS.length-1)];
+  $("#cTitle").textContent="Voyage "+ST.voy; $("#cNext").textContent="Next: "+Nm(nx)+" · "+leftTo()+" min"; drawWeek(); }
+function toChart(say){ document.body.className="m-chart"; POS=ST.vmin; drawMap(); refreshChart(); var nx=STOPS[Math.min(stopAt(ST.vmin)+1,STOPS.length-1)];
+  msg(ST.tot?"Read to fuel the rocket. "+leftTo()+" more minutes to "+nx.n+"!":"Read to fuel Brody-Bot's rocket!");
+  if(say) BWK.sayQ(NEXT[nx.id]); }
+function msg(t){ $("#cmsg").textContent=t||""; }
+
+/* ---------- logging ---------- */
+var KSEL=ST.lastK||"chap", MIN=15, FROMRUN=false;
+function drawKinds(){ $("#kinds").innerHTML=KINDS.map(function(k){ return '<button class="kd'+(k[0]===KSEL?" on":"")+'" data-k="'+k[0]+'" aria-label="'+k[1]+'"><span class="tk">'+icon(k[0],"#3b2210")+'</span><b>'+k[1]+'</b></button>'; }).join("");
+  $("#mVal").textContent=MIN; fuelNote(); }
+function fuelNote(){ var l=leftTo(), nx=STOPS[Math.min(stopAt(ST.vmin)+1,STOPS.length-1)];
+  $("#fuelnote").textContent=MIN>=l?"That's enough fuel to reach "+nx.n+"!":"Fuel for "+MIN+" of the "+l+" minutes to "+nx.n+"."; }
+$("#kinds").addEventListener("click",function(e){ var b=e.target.closest(".kd"); if(!b) return; sTap(); KSEL=b.dataset.k; drawKinds(); BWK.say(KB[KSEL].n); });
+function setMin(v){ MIN=Math.max(1,Math.min(180,v)); $("#mVal").textContent=MIN; fuelNote(); sTap(); }
+$("#mDown").onclick=function(){ setMin(MIN%5?MIN-MIN%5:MIN-5); }; $("#mUp").onclick=function(){ setMin(MIN%5?MIN+5-MIN%5:MIN+5); };
+function toLog(min,fromRun){ FROMRUN=!!fromRun; MIN=min||ST.lastM||15; document.body.className="m-log"; drawKinds(); BWK.sayQ(fromRun?DONE:PICK); }
+function blast(){ if(FLY) return; var m=MIN, d=new Date(); ST.lastK=KSEL; if(!FROMRUN) ST.lastM=m;
+  ST.log.unshift({k:KSEL,m:m,d:d.getTime()}); if(ST.log.length>200) ST.log.length=200; ST.tot+=m; ST.days[ymd(d)]=(ST.days[ymd(d)]||0)+m;
+  var keys=Object.keys(ST.days).sort(); while(keys.length>60) delete ST.days[keys.shift()];
+  var from=ST.vmin; ST.vmin+=m; ST.run=null; save(); var fresh=BWG.patch("rocket");
+  toChart(false); POS=from; place(from); msg("Blast off! +"+m+" minutes of rocket fuel!"); BWK.say(BLAST);
+  function after(){ if((POS||0)<ST.vmin){ fly(Math.min(ST.vmin,VOYAGE),after); return; }   /* minutes left over after a finished voyage fly on */
+      refreshChart(); var nx=STOPS[Math.min(stopAt(ST.vmin)+1,STOPS.length-1)];
+      msg("Great reading! "+leftTo()+" more minutes to "+nx.n+".");
+      if(fresh){ BWK.sheet('<h2>A new patch!</h2>'+BWG.patchLine(fresh)+'<p>You logged your first reading. Keep reading to fly to every planet!</p>'); BWK.sayQ(WINP); }
+      else if(!BWK.saying||!BWK.saying()) BWK.sayQ(WAY); }
+  setTimeout(function(){ fly(Math.min(ST.vmin,VOYAGE),after); },900); }
+
+/* ---------- Read Now: a reading clock that counts up (from a start time, so it stays right if the phone sleeps) ---------- */
+var R=null, TK=0, WL=null, stopArm=0, lastFive=0;
+function now(){ return Date.now(); }
+function rEl(){ return R?(R.paused?R.acc:R.acc+(now()-R.t)):0; }
+function startRead(){ R={t:now(),acc:0,paused:false}; ST.run=R; save(); beginRead(); BWK.sayQ(READ); }
+function beginRead(){ document.body.className="m-read"; lastFive=Math.floor(rEl()/300000); $("#rPause").textContent=R.paused?"Resume":"Pause"; $("#rStop").textContent="Cancel";
+  clearInterval(TK); TK=setInterval(rTick,500); rTick(); wake(!R.paused); $("#rmsg").textContent=R.paused?"Paused. Tap Resume when you're ready.":"Happy reading! Tap I'm Done when you finish."; }
+function rTick(){ if(!R) return; var e=rEl(), s=Math.floor(e/1000), m=Math.floor(s/60);
+  $("#rTime").textContent=(m>=60?Math.floor(m/60)+":"+("0"+m%60).slice(-2):m)+":"+("0"+s%60).slice(-2);
+  $("#rFuel").textContent=R.paused?"Paused":(m<1?"Reading time":"Rocket fuel: "+m+" min"); $("#rclock").classList.toggle("paused",R.paused);
+  var f=Math.floor(e/300000); if(f>lastFive&&!R.paused){ lastFive=f; sPage(); }
+  if(e>=180*60000&&!R.paused){ rPause(); } }
+function rPause(){ if(!R) return; sTap(); if(R.paused){ R.t=now(); R.paused=false; $("#rmsg").textContent="Back to your book!"; } else { R.acc=rEl(); R.paused=true; $("#rmsg").textContent="Paused. Tap Resume when you're ready."; }
+  ST.run=R; save(); $("#rPause").textContent=R.paused?"Resume":"Pause"; wake(!R.paused); rTick(); }
+function rDone(){ if(!R) return; var m=Math.max(1,Math.min(180,Math.round(rEl()/60000))); R.acc=rEl(); R.paused=true; ST.run=R; save(); clearInterval(TK); R=null; wake(false); sTap(); toLog(m,true); }
+function rStop(){ if(!R) return; var b=$("#rStop");
+  if(!stopArm){ stopArm=setTimeout(function(){ stopArm=0; b.textContent="Cancel"; },3000); b.textContent="Tap again"; sTap(); return; }
+  clearTimeout(stopArm); stopArm=0; clearInterval(TK); R=null; ST.run=null; save(); wake(false); BWK.sfx("close"); toChart(false); }
+function wake(onq){ try{ if(onq&&navigator.wakeLock&&!WL){ navigator.wakeLock.request("screen").then(function(l){ WL=l; l.addEventListener("release",function(){ WL=null; }); }).catch(function(){}); }
+  else if(!onq&&WL){ WL.release(); WL=null; } }catch(e){} }
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&R&&!R.paused){ wake(true); rTick(); } });
+function drawNook(){ var s=''; for(var i=0;i<70;i++){ var a=i*2.399, rr=8+((i*37)%100)*1.35; s+='<circle cx="'+(200+Math.cos(a)*rr).toFixed(1)+'" cy="'+(200+Math.sin(a)*rr*.75).toFixed(1)+'" r="'+(i%6?.8:1.6)+'" fill="#fff" opacity="'+(.35+(i%3)*.2)+'"/>'; }
+  s+='<circle cx="262" cy="170" r="20" fill="#3d63d8" opacity=".85"/><circle cx="256" cy="164" r="20" fill="#9fc4ff" opacity=".25"/>'+
+    '<rect x="60" y="360" width="280" height="60" rx="26" fill="#1c3d4a"/><rect x="72" y="350" width="80" height="34" rx="14" fill="#e9c46a" opacity=".9"/><rect x="250" y="352" width="70" height="30" rx="12" fill="#e98a6a" opacity=".85"/>';
+  $("#nookArt").innerHTML=s; }
+
+/* ---------- passport and log ---------- */
+function showPass(){ var h='<h2>Space Passport</h2><p class="tot">Voyage <b>'+ST.voy+'</b> · Minutes read: <b>'+ST.tot+'</b></p><div class="pp">';
+  STOPS.slice(1).forEach(function(s){ var got=false, lastV=0; for(var v=ST.voy;v>=1;v--) if(ST.seen[s.id+"-"+v]){ got=true; lastV=v; break; }
+    h+='<button data-s="'+s.id+'" data-v="'+lastV+'" aria-label="'+Nm(s)+'">'+stampSvg(s,got,"pp"+s.i)+'<b>'+Nm(s)+'</b><i>'+(got?'Tap to hear':(s.m+" min hop"))+'</i></button>'; });
+  h+='</div><p class="tot" style="font-size:13.5px">Tap a stamp to hear its space fact again.</p>';
+  var box=BWK.sheet(h); BWK.sayQ(PASS);
+  box.querySelector(".pp").onclick=function(e){ var b=e.target.closest("[data-s]"); if(!b) return; var s=SB[b.dataset.s], v=+b.dataset.v; sTap();
+    if(!v){ BWK.say(Nm(s)+"! Keep reading to get there."); return; } BWK.say("You made it to "+s.n+"! "+factOf(s,v)); }; }
+function showLog(){ var n=ST.log.length, MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var h='<h2>Reading Log</h2><p class="tot">Times logged: <b>'+n+'</b> · Minutes read: <b>'+ST.tot+'</b></p>';
+  h+=n?'<div class="log" data-bws="off">'+ST.log.map(function(x){ var d=new Date(x.d); return '<div>'+icon(x.k,"#7dffb0")+'<b>'+KB[x.k].n+'</b><i>'+x.m+' min · '+MO[d.getMonth()]+' '+d.getDate()+'</i></div>'; }).join("")+'</div>'
+    :'<p>Nothing logged yet. Read a little, then log it!</p>';
+  BWK.sheet(h); }
+
+/* ---------- menu and buttons ---------- */
+function toMenu(){ document.body.className="m-menu"; $("#mfoot").textContent=ST.tot?("Minutes read: "+ST.tot+" · Voyage "+ST.voy):"Ready for liftoff, reader!";
+  $("#bFly").textContent=R?"Back to My Reading":"Fly My Rocket"; }
+$("#bFly").onclick=function(){ BWK.sfx("open"); if(R) beginRead(); else toChart(true); };
+$("#bPass").onclick=showPass; $("#cPass").onclick=showPass; $("#bLog").onclick=showLog; $("#lLog").onclick=showLog;
+$("#cMenu").onclick=function(){ if(FLY) return; BWK.sfx("tap"); toMenu(); };
+$("#aRead").onclick=function(){ if(FLY) return; BWK.sfx("open"); startRead(); };
+$("#aLog").onclick=function(){ if(FLY) return; BWK.sfx("open"); toLog(); };
+$("#lBack").onclick=function(){ BWK.sfx("tap"); if(FROMRUN&&ST.run){ FROMRUN=false; R=ST.run; beginRead(); return; } FROMRUN=false; toChart(false); };
+$("#bBlast").onclick=blast;
+$("#rPause").onclick=rPause; $("#rDone").onclick=rDone; $("#rStop").onclick=rStop;
+$("#rBack").onclick=function(){ BWK.sfx("tap"); clearInterval(TK); toMenu(); };
+$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How It Works</h2><svg viewBox="-60 -110 120 130" aria-hidden="true">'+rocketSvg(100,"h")+'</svg><p>'+HOW+'</p>'+
+  '<p><b>Read Now</b> starts a reading clock. Tap <b>I\'m Done!</b> when you finish. <b>Log My Reading</b> is for reading you already did.</p>'+
+  '<p>Each new planet gives you a space fact and a stamp in your <b>Space Passport</b>. After Pluto, a new voyage starts with new facts to find.</p>'+
+  '<p>Grown-ups: everything stays on this device. The reading clock keeps time even if the screen turns off, and the screen stays awake while it counts where the browser allows it.</p></div>'); BWK.say(HOW); };
+$("#bBack").onclick=BWG.toOutpost;
+(function(){ var e=$("#rkEmb"); e.innerHTML='<g fill="#fff" opacity=".7"><circle cx="16" cy="18" r="1.5"/><circle cx="112" cy="12" r="1.2"/><circle cx="118" cy="58" r="1.5"/><circle cx="22" cy="66" r="1.1"/></g>'+
+  '<g transform="translate(36 70)"><path d="M0 -6c-9-6-20-6-30-4v26c10-2 21-2 30 4 9-6 20-6 30-4V-10c-10-2-21-2-30 4z" fill="#fff4dc" stroke="#c99a3a" stroke-width="2.2"/><path d="M0 -6v26" stroke="#c99a3a" stroke-width="2"/></g>'+
+  '<g transform="translate(86 82) rotate(22) scale(.8)">'+rocketSvg(96,"e")+'</g>'; })();
+drawNook(); drawMap();
+if(window.ResizeObserver) new ResizeObserver(function(){ if(document.body.classList.contains("m-chart")) drawMap(); }).observe($(".scrn"));
+var INTRO="Reading Rocket! Every minute you read is rocket fuel. Read to fly Brody-Bot's rocket from planet to planet!";
+var HOW="Read a book, then log how many minutes you read. Every minute is rocket fuel, and Brody-Bot's rocket flies a little farther toward the next planet.";
+var PICK="What did you read? Pick it, then tell me how many minutes.", DONE="Great reading! Now pick what you read, then tap Blast Off.";
+var READ="Happy reading! Tap I'm Done when you finish, and your minutes become rocket fuel.", BLAST="Three, two, one, blast off!";
+var WAY="Great reading! Brody-Bot's rocket is on its way!", WINP="Liftoff! You earned a new patch for your badge wall!";
+var PASS="Your Space Passport! Every planet you visit gets a stamp.";
+var VOY="Brody-Bot's rocket flew all the way to Pluto and back home to Earth. A new voyage starts now, with new facts to find!";
+var NEXT={}; STOPS.slice(1).forEach(function(s){ NEXT[s.id]="Next stop, "+s.n+"! Let's read!"; });
+var L={"rk-intro":INTRO,"rk-how":HOW,"rk-pick":PICK,"rk-done":DONE,"rk-read":READ,"rk-blast":BLAST,"rk-way":WAY,"rk-winp":WINP,"rk-pass":PASS,"rk-voy":VOY};
+STOPS.slice(1).forEach(function(s){ L["rk-next-"+s.id]=NEXT[s.id]; s.f.forEach(function(f,i){ L["rk-f-"+s.id+"-"+(i+1)]="You made it to "+s.n+"! "+f; }); L["rk-keep-"+s.id]=Nm(s)+"! Keep reading to get there."; });
+KINDS.forEach(function(k){ L["rk-k-"+k[0]]=k[1]; });
+BWK.lines(L);
+if(ST.run&&typeof ST.run.t==="number"){ R=ST.run; beginRead(); } else toMenu();
+BWK.init({here:"rocket", voice:"outpost", intro:INTRO, noHello:true});
+window.RKO={log:function(k,m){ toLog(m); KSEL=k||"chap"; MIN=m; blast(); },read:startRead,done:rDone,skip:function(ms){ if(R&&!R.paused){ R.t-=ms; ST.run=R; save(); } rTick(); },
+  set:function(v){ ST.vmin=v; save(); POS=v; drawMap(); refreshChart(); },state:function(){ return {vmin:ST.vmin,voy:ST.voy,tot:ST.tot,fly:FLY,run:!!R}; },lines:L};
+})();
+</script>
+</body>
+</html>
