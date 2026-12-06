@@ -630,7 +630,7 @@
         "o:tmap":"Captain Zayden's Map","o:snake":"Space Snake","o:rover":"Brody's Moon Rover","o:stickers":"Star Stickers",
         "o:ttt":"Tic-Tac-Toe","o:war":"War","o:jokeaday":"Joke-a-Day","o:eights":"Crazy Eights, Goofy Edition","o:four":"Four in a Row",
         "o:sophie":"Sophie's Style Studio","o:beegarden":"Jack's Bee Garden","o:smoothie":"Sophie's Smoothie Stand","o:marble":"Zayden's Marble Run",
-        "o:circuit":"Circuit Builder","o:timer":"Launch Timer","o:chores":"Chore Chart",
+        "o:circuit":"Circuit Builder","o:timer":"Launch Timer","o:chores":"Chore Chart","o:rocket":"Reading Rocket",
         "m:drops":"Moon Drops","m:fliprun":"Finley's Flip Run","m:match":"Moon Match","m:count":"Moon Counting","m:hello":"Hello World",
         "m:bubbles":"Bubble Pop","m:shapes":"Shape Sorter","m:maze":"Bunny's Maze","m:letters":"Letter Lights","m:peekaboo":"Peekaboo Animals",
         "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes","m:parade":"Pattern Parade","m:bakery":"Moon Bakery"},
