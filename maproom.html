@@ -6,7 +6,7 @@
 <title>The Map Room · BrainWhim Puzzles</title>
 <meta name="description" content="The Map Room: a daily chart puzzle at BrainWhim. Draw one closed coastline around the numbered squares; each number tells how many of its sides the coast runs along.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1122c">
+<link rel="stylesheet" href="parlor-kit.css?v=1206a">
 <style>
 /* ===== The Map Room (Puzzles & Brain Games, Nov 2): a daily coastline puzzle on a cartographer's walnut table =====
    A hand-drawn sea chart lies on the table, tilted toward you, held flat by a brass weight, a compass and a magnifying glass.
@@ -44,7 +44,7 @@ body[data-set="oak"]{--w1:#d8c8a8;--w2:#b29d78;--w3:#7c6a4c;--wf1:#a08a66;--wf2:
 @keyframes mr-flash{0%{opacity:.9}100%{opacity:0}}
 .mr-live .mr-landin{animation:mr-landin 1.4s ease-out both}
 @keyframes mr-landin{0%{opacity:0}100%{opacity:1}}
-.mr-nope{animation:mr-nope .34s ease}
+.mr-nope{animation:none} /* Dec 6 (Judy): the whole-board shake read as the board moving; the sound, the note and the red marks say it */
 @keyframes mr-nope{20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
 /* the living details: the compass needle never quite settles; daylight drifts across the paper; a glint on the glass */
 .mr-needle{transform-box:fill-box;transform-origin:50% 50%;animation:mr-needle 7s ease-in-out infinite}
@@ -717,7 +717,10 @@ function snd(name,o){ if(window.Parlor&&Parlor.defSfx) Parlor.sfx(name,o||{}); }
 })();
 
 /* ---------- playing ---------- */
-function toast(msg,ms){ TOAST.textContent=msg; TOAST.classList.add("on"); clearTimeout(TOAST._h); TOAST._h=setTimeout(hideToast,ms||2200); }
+/* Dec 6 (Judy): on an upright phone the note sits just under the board (over the notes card), never on the squares */
+function toastPlace(){ var t=TOAST.style; if(!(innerWidth<1000&&innerHeight>innerWidth)){ t.position=t.top=""; return; }
+  var r=BOARD.getBoundingClientRect(); t.position="fixed"; t.top=Math.round(r.bottom+6)+"px"; }
+function toast(msg,ms){ TOAST.textContent=msg; toastPlace(); TOAST.classList.add("on"); clearTimeout(TOAST._h); TOAST._h=setTimeout(hideToast,ms||2200); }
 function hideToast(){ clearTimeout(TOAST._h); TOAST.classList.remove("on"); }
 function nope(){ BOARD.classList.remove("mr-nope"); void BOARD.offsetWidth; BOARD.classList.add("mr-nope"); }
 function lookOnly(){ var Ls=LESSONS[lessonK]; toast(Ls.goal?"Nicely done. Tap Next to keep going.":"This page is just for looking. Tap Next to keep going.",2400);

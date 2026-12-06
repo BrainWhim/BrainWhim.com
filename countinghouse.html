@@ -6,7 +6,7 @@
 <title>The Counting House · BrainWhim Puzzles</title>
 <meta name="description" content="The Counting House: a daily number puzzle at BrainWhim. Six brass weights and an order to fill: add, subtract, multiply and divide your way to it.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1122c">
+<link rel="stylesheet" href="parlor-kit.css?v=1206a">
 <style>
 /* ===== The Counting House (Puzzles & Brain Games, Nov 1): a daily number puzzle on a Victorian merchant's desk =====
    A brass balance scale stands on a mahogany desk; the order's weight sits in its left pan. Below it, six brass weights
@@ -90,7 +90,7 @@ body[data-set="copper"]{--d1:#c99a62;--d2:#9c7040;--d3:#6a4824;--df1:#7a5430;--d
 @keyframes ch-sign{0%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(1.8)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}}
 .ch-toast{position:absolute;z-index:10;left:50%;top:2px;transform:translateX(-50%);width:max-content;max-width:94%;padding:8px 14px;border-radius:12px;background:rgba(15,23,42,.92);border:1px solid rgba(231,199,122,.6);color:#fff;font:600 14px/1.4 Montserrat,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .ch-toast.on{opacity:1}
-.ch-nope{animation:ch-nope .34s ease}
+.ch-nope{animation:none} /* Dec 6 (Judy): the whole-board shake read as the board moving; the sound, the note and the red marks say it */
 @keyframes ch-nope{20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
 /* ---------- the day book: the order, the rules and your sums, on a ruled ledger page ---------- */
 .ch-notes{position:relative;border-radius:3px;color:#2a2116;padding:12px 14px 12px 34px;
@@ -597,7 +597,10 @@ function counts(){
 function snd(name,o){ if(window.Parlor&&Parlor.defSfx) Parlor.sfx(name,o||{}); }
 
 /* ---------- playing ---------- */
-function toast(msg,ms){ TOAST.textContent=msg; TOAST.classList.add("on"); clearTimeout(TOAST._h); TOAST._h=setTimeout(hideToast,ms||2200); }
+/* Dec 6 (Judy): on an upright phone the note sits just under the board (over the notes card), never on the squares */
+function toastPlace(){ var t=TOAST.style; if(!(innerWidth<1000&&innerHeight>innerWidth)){ t.position=t.top=""; return; }
+  var r=BOARD.getBoundingClientRect(); t.position="fixed"; t.top=Math.round(r.bottom+6)+"px"; }
+function toast(msg,ms){ TOAST.textContent=msg; toastPlace(); TOAST.classList.add("on"); clearTimeout(TOAST._h); TOAST._h=setTimeout(hideToast,ms||2200); }
 function hideToast(){ clearTimeout(TOAST._h); TOAST.classList.remove("on"); }
 function nope(){ BOARD.classList.remove("ch-nope"); void BOARD.offsetWidth; BOARD.classList.add("ch-nope"); snd("ch-no"); }
 function lookOnly(){ var Ls=LESSONS[lessonK]; toast(Ls.goal?"Nicely done. Tap Next to keep going.":"This page is just for looking. Tap Next to keep going.",2400);
