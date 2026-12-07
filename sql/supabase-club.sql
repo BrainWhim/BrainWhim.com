@@ -56,3 +56,8 @@ language sql security definer stable set search_path = public as $$
 $$;
 revoke all on function public.bw_my_club() from public, anon;
 grant execute on function public.bw_my_club() to authenticated;
+
+-- Dec 6 fix: newer Supabase projects don't give new tables to the server's own key automatically,
+-- so the Edge Functions' writes were refused (silently). The service key gets these tables; browsers still don't.
+grant select, insert, update, delete on public.club_members, public.club_events, public.club_refunds to service_role;
+grant usage, select on sequence public.club_refunds_id_seq to service_role;
