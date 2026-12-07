@@ -175,7 +175,15 @@ body.pl-home .core{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kp-box li::before{content:"";position:absolute;left:4px;top:11px;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#fff1b8,#d6a53a);box-shadow:0 0 6px rgba(242,190,69,.6)}
 .kp-x{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.06);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .kp-x svg{width:12px;height:12px}
-@media (prefers-reduced-motion:reduce){.core.turn,.kp-box{animation:none}}
+/* Dec 7 (Judy): a faint warm pulse at the keyhole so visitors find it; brighter on hover; stops once it has been tapped */
+.core .kh-cue{position:absolute;left:52%;top:47%;width:44%;height:58%;margin:-29% 0 0 -22%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(255,250,225,.85) 0%,rgba(255,214,120,.5) 28%,rgba(255,180,60,.18) 50%,transparent 70%);opacity:0;animation:khCue 6.5s ease-in-out 2.5s infinite;transition:opacity .35s}
+@keyframes khCue{0%,62%,100%{opacity:0}74%{opacity:.95}84%{opacity:.3}90%{opacity:.7}}
+@media (hover:hover){.core:hover .kh-cue{animation:none;opacity:.9}}
+.core.found .kh-cue{animation:none}
+body.pl-home .core:not(.found):not(.lit):not(.turn){animation:breathe 5.5s ease-in-out infinite,khHalo 6.5s ease-in-out 2.5s infinite}
+@keyframes khHalo{0%,62%,100%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 36px rgba(242,190,69,.4),0 0 100px rgba(155,61,255,.24),inset -18px -20px 28px rgba(0,0,0,.42),inset 12px 10px 16px rgba(255,255,255,.16)}74%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 58px rgba(255,206,90,.8),0 0 130px rgba(242,190,69,.4),inset -18px -20px 28px rgba(0,0,0,.42),inset 12px 10px 16px rgba(255,255,255,.16)}84%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 36px rgba(242,190,69,.4),0 0 100px rgba(155,61,255,.24),inset -18px -20px 28px rgba(0,0,0,.42),inset 12px 10px 16px rgba(255,255,255,.16)}90%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 58px rgba(255,206,90,.8),0 0 130px rgba(242,190,69,.4),inset -18px -20px 28px rgba(0,0,0,.42),inset 12px 10px 16px rgba(255,255,255,.16)}}
+.core.lit .kh-cue{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.core.turn,.kp-box,.core .kh-cue,body.pl-home .core:not(.found):not(.lit):not(.turn){animation:none}}
 .core img{width:74%;height:74%;object-fit:contain;opacity:.6;mix-blend-mode:screen;pointer-events:none}
 .core::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(126,182,217,.3) 40%,transparent 70%);z-index:-1;animation:glow 5.5s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.35}50%{opacity:.85}}
@@ -867,6 +875,8 @@ if(PILLAR!=="home"){ $("pbProg").hidden=false; $("pbProgL").textContent=PILLAR==
 if(PILLAR==="home")(function(){
   var core=$("core"), busy=false, ac=null; if(!core) return;
   document.body.classList.add("pl-home");
+  var cue=document.createElement("span"); cue.className="kh-cue"; core.appendChild(cue);
+  try{ if(localStorage.getItem("bwKeyholeFound")) core.classList.add("found"); }catch(e){}
   core.removeAttribute("aria-hidden"); core.setAttribute("role","button"); core.tabIndex=0; core.setAttribute("aria-label","The keyhole");
   function snd(member){ try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=="running") ac.resume();
@@ -898,6 +908,7 @@ if(PILLAR==="home")(function(){
   function shut(){ var v=$("kpVeil"); if(v) v.classList.remove("on"); core.classList.remove("lit"); }
   function go(){
     if(busy) return; var member=!!(window.BW&&BW.member&&BW.member());
+    core.classList.add("found"); try{ localStorage.setItem("bwKeyholeFound","1"); }catch(e){}
     snd(member); core.classList.add("lit");
     if(member){ busy=true; var rm=matchMedia("(prefers-reduced-motion:reduce)").matches; if(!rm) core.classList.add("turn");
       setTimeout(function(){ core.classList.remove("turn"); }, rm?0:1750); setTimeout(function(){ core.classList.remove("lit"); busy=false; }, 2300); }
