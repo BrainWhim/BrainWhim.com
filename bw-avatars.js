@@ -308,10 +308,14 @@ function avatar(id,o){
   var body=a.fam==="spark"?drawSpark(p,a):a.fam==="planet"?drawPlanet(p,a):a.fam==="brain"?drawBrain(p,a):a.fam==="const"?drawConst(p,a):a.fam==="nebula"?drawNebula(p,a):a.fam==="guest"?drawGuest(p):drawHouse(p);
   var ringed=o.ring!=null&&o.ring>=0,rg=ringed?ring(p,o.ring):{d:"",g:""};
   var ch=o.charm&&CH[o.charm]?charm(p,o.charm,ringed):{d:"",g:""};
+  /* Dec 7: Club Members always wear the gold Club key, a small coin at the bottom left (the charm sits bottom right) */
+  var ky={d:"",g:""};if(o.key){var kc=ringed?9:14;ky.d=charmDefs(p+"k");
+    ky.g='<g transform="translate('+kc+' '+(ringed?91:86)+')"><circle r="12.5" fill="#0d1430" stroke="url(#'+p+'kcmg)" stroke-width="1.8"/><circle r="10.6" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>'+
+      '<image href="cl/key-club.webp?v=1207a" x="-11.5" y="-3.3" width="23" height="6.3" transform="rotate(-40)" preserveAspectRatio="xMidYMid meet"/></g>'}
   var vb=ringed?"-27 -27 154 154":(ch.g?"-4 -4 112 112":"-4 -4 108 108");
   var sz=o.size||110,title=o.title||a.name;
-  return '<svg class="bwa-svg" viewBox="'+vb+'" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'"><defs><clipPath id="'+p+'c"><circle cx="50" cy="50" r="47"/></clipPath>'+bg.d+rim.d+body.d+rg.d+ch.d+'</defs>'+
-    rg.g+bg.g+'<g clip-path="url(#'+p+'c)">'+body.g+'</g>'+rim.g+ch.g+'</svg>';
+  return '<svg class="bwa-svg" viewBox="'+vb+'" width="'+sz+'" height="'+sz+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'"><defs><clipPath id="'+p+'c"><circle cx="50" cy="50" r="47"/></clipPath>'+bg.d+rim.d+body.d+rg.d+ch.d+ky.d+'</defs>'+
+    rg.g+bg.g+'<g clip-path="url(#'+p+'c)">'+body.g+'</g>'+rim.g+ch.g+ky.g+'</svg>';
 }
 function charmSvg(id,size,dim){var p="bwc"+(++uid)+"_";return '<svg class="bwa-svg" viewBox="-15 -15 30 30" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc((CH[id]||{}).name||"")+'"'+(dim?' opacity=".32"':'')+'><defs>'+charmDefs(p)+'</defs>'+coin(p,id)+'</svg>'}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -320,19 +324,19 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
    A profile is a row from profiles (avatar, avatar_charm, charms, skill_points, member) or null for a guest.
    A Club avatar shows only while the player is a member; otherwise the default Sunny Spark. */
 function resolve(prof){
-  if(prof==="house")return {id:"house",ring:-1,charm:null,rank:null};
-  if(!prof)return {id:"guest",ring:-1,charm:null,rank:null};
+  if(prof==="house")return {id:"house",ring:-1,charm:null,rank:null,key:false};
+  if(!prof)return {id:"guest",ring:-1,charm:null,rank:null,key:false};
   var id=BY[prof.avatar]&&prof.avatar!=="house"&&prof.avatar!=="guest"?prof.avatar:DEFAULT;
   if(BY[id].tier==="club"&&!prof.member)id=DEFAULT;
   var r=rankOf(prof.skill_points),ch=prof.avatar_charm&&CH[prof.avatar_charm]?prof.avatar_charm:null;
-  return {id:id,ring:r.i,charm:ch,rank:r};
+  return {id:id,ring:r.i,charm:ch,rank:r,key:!!prof.member};
 }
 /* html(profile|"house"|null, {size, ring:true, charm:true}) */
 function html(prof,o){
   o=o||{};var R=resolve(prof),ringed=o.ring!==false&&R.ring>=0,size=o.size||40;
   /* even:true draws an avatar without a ring at the same face size as one with a ring (centred in the same box) */
-  if(o.even&&!ringed)return '<span style="display:flex;align-items:center;justify-content:center;width:'+size+'px;height:'+size+'px">'+avatar(R.id,{size:Math.round(size*108/154),charm:o.charm===false?null:R.charm,title:o.title})+'</span>';
-  return avatar(R.id,{size:size,ring:ringed?R.ring:-1,charm:o.charm===false?null:R.charm,title:o.title});
+  if(o.even&&!ringed)return '<span style="display:flex;align-items:center;justify-content:center;width:'+size+'px;height:'+size+'px">'+avatar(R.id,{size:Math.round(size*108/154),charm:o.charm===false?null:R.charm,key:o.key!==false&&R.key,title:o.title})+'</span>';
+  return avatar(R.id,{size:size,ring:ringed?R.ring:-1,charm:o.charm===false?null:R.charm,key:o.key!==false&&R.key,title:o.title});
 }
 
 /* ---------- charms earned (this device + the account) ---------- */
@@ -430,7 +434,7 @@ function studio(o){
     var show=peek||pick,a=BY[show];
     var nextTxt=rk.next!=null?(rk.pts+" points · "+(rk.next-rk.pts)+" more for "+rk.nextName):(rk.pts+" points · the top rank");
     var pct=rk.next!=null?Math.round((rk.pts-rk.min)/(rk.next-rk.min)*100):100;
-    var h='<p class="bwa-kick">Your Avatar</p><div class="bwa-top"><div class="bwa-big">'+avatar(show,{size:136,ring:rk.i,charm:charmPick})+'</div><div><h3>'+esc(a.name)+(peek?' <em class="bwa-tag">Club</em>':'')+'</h3><p><span class="bwa-rank">'+esc(rk.name)+'</span><br>'+esc(nextTxt)+'</p><div class="bwa-bar"><i style="width:'+pct+'%"></i></div><p style="font-size:11.5px;color:rgba(255,255,255,.6)">Your ring grows with your Board Games points.</p></div></div>';
+    var h='<p class="bwa-kick">Your Avatar</p><div class="bwa-top"><div class="bwa-big">'+avatar(show,{size:136,ring:rk.i,charm:charmPick,key:member})+'</div><div><h3>'+esc(a.name)+(peek?' <em class="bwa-tag">Club</em>':'')+'</h3><p><span class="bwa-rank">'+esc(rk.name)+'</span><br>'+esc(nextTxt)+'</p><div class="bwa-bar"><i style="width:'+pct+'%"></i></div><p style="font-size:11.5px;color:rgba(255,255,255,.6)">Your ring grows with your Board Games points.</p></div></div>';
     FAMS.forEach(function(F){
       h+='<div class="bwa-h">'+esc(F.title)+(F.tier==="club"?' <em>Club</em>':'')+'<span>'+esc(F.blurb)+'</span></div><div class="bwa-grid">';
       F.items.forEach(function(it){var lock=F.tier==="club"&&!member;
