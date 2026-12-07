@@ -834,10 +834,26 @@
      says what it is, with Join the Club and Done. Nothing is saved; Done (or picking an open set) puts yours back. */
   var pvBar = null;
   function setWordNow() { return C.setWord || (C.cat === "cards" ? "Table" : "Board"); }
-  function endPreview() { if (pvBar && pvBar.parentNode) pvBar.parentNode.removeChild(pvBar); pvBar = null; document.body.classList.remove("pk-previewing"); }
+  function endPreview() { if (pvBar && pvBar.parentNode) pvBar.parentNode.removeChild(pvBar); pvBar = null; pvSet = null; document.body.classList.remove("pk-previewing"); }
+  /* Dec 7 (Judy): a try-on is for looking, not playing. The first tap on the board/table while previewing puts the
+     player's own design back (that tap makes no move) and says so; the kit's bar, menus and the try-on bar still work. */
+  var pvSet = null, pvEat = 0;
+  function pvGuard(e) {
+    if (!el.stage || !el.stage.contains(e.target)) return;
+    var eat = function () { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); };
+    if (pvSet) {
+      eat(); pvEat = Date.now();
+      var tried = pvSet; renderSets();
+      var cur = document.body.getAttribute("data-set"), mine = C.sets.filter(function (x) { return x.id === cur; })[0] || C.sets[0];
+      P.toast("Back to " + mine.name + ". " + (tried.club ? "Club Members play on " + tried.name + "." : tried.name + " opens at " + tried.need + " points, or with the Club."));
+      return;
+    }
+    if (pvEat && Date.now() - pvEat < 900) { eat(); if (e.type === "click") pvEat = 0; }   /* the rest of that same tap */
+  }
+  ["pointerdown", "mousedown", "touchstart", "click"].forEach(function (t) { window.addEventListener(t, pvGuard, { capture: true, passive: false }); });
   function previewSet(s) {
     endPreview(); sheet(null);
-    document.body.setAttribute("data-set", s.id); document.body.classList.add("pk-previewing");
+    document.body.setAttribute("data-set", s.id); document.body.classList.add("pk-previewing"); pvSet = s;
     pvBar = mk("div", "pk-pv"); pvBar.setAttribute("role", "status");
     var tx = mk("div", "pk-pvt"); tx.appendChild(mk("i", "pk-key"));
     var w = mk("span"); w.appendChild(mk("b", "", s.name));
