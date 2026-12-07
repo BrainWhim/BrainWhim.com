@@ -13,7 +13,8 @@
    One page for everyone: the offer + perks + Coming to the Club + FAQ for Visitors and House Guests,
    "Your Membership" (Manage Membership) for Club Members. Checkout and the billing portal switch on with
    Stripe (CLUB.open, CLUB.portal); until then the plan buttons point to the letters.
-   Preview any view with ?view=visitor|guest|member|founding (&refund=1 shows the 7-day refund button).
+   Preview any view with ?view=visitor|guest|member|founding (&refund=1 shows the 7-day refund button;
+   founding without it shows "Cancel and Refund the Rest", Dec 7).
    The shared frame stays fresh and timeless (no vintage here).
    ========================================================================== */
 :root{
@@ -253,10 +254,15 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     </div>
     <div class="btns">
       <button class="btn gold" type="button" id="billBtn">Manage Billing</button>
-      <button class="btn" type="button" id="refundBtn" hidden>Refund My First Payment</button>
+      <button class="btn" type="button" id="refundBtn" hidden>Refund My Payment</button>
+      <button class="btn" type="button" id="restBtn" hidden>Cancel and Refund the Rest</button>
+    </div>
+    <div class="confirm" id="restAsk" hidden>
+      <p id="restTxt"></p>
+      <div class="btns"><button class="btn gold" type="button" id="restNo">Keep My Membership</button><button class="btn" type="button" id="restYes">Yes, Cancel and Refund</button></div>
     </div>
     <div class="confirm" id="refundAsk" hidden>
-      <p>Refund your first payment in full and end your membership now? Club designs, avatars and the Kids' Corner games go back to the free ones right away. Your points, streaks and charms stay yours.</p>
+      <p>Refund what you've paid in full and end your membership now? Club designs, avatars and the Kids' Corner games go back to the free ones right away. Your points, streaks and charms stay yours.</p>
       <div class="btns"><button class="btn gold" type="button" id="refundNo">Keep My Membership</button><button class="btn" type="button" id="refundYes">Yes, Refund It</button></div>
     </div>
     <p class="note" id="mineNote">Change your card, see your receipts, switch plans or cancel. Your Club perks continue until the end of the month or year you've paid for.</p>
@@ -425,13 +431,14 @@ function state(){
   if(VIEW==="guest") return {tier:"guest",name:"Judy"};
   if(VIEW==="member"||VIEW==="founding"){
     var d=new Date(); d.setDate(d.getDate()+(VIEW==="founding"?361:27));
-    return {tier:"member",name:"Judy",plan:VIEW==="founding"?"found":"month",renews:d,refund:TEST_REFUND};
+    return {tier:"member",name:"Judy",plan:VIEW==="founding"?"found":"month",renews:d,refund:TEST_REFUND,rest:VIEW==="founding"&&!TEST_REFUND};
   }
   var u=window.BW&&BW.user&&BW.user(); if(!u) return {tier:"visitor"};
   var p=(BW.profile&&BW.profile())||{}, name=p.display_name||p.username||"";
   if(!(BW.member&&BW.member())) return {tier:"guest",name:name};
   loadCD(); var d=CD||{};
-  return {tier:"member",name:name,plan:d.plan||"",renews:d.renews?new Date(d.renews):null,refund:!!d.refundOk,ends:!!d.cancelAtEnd};
+  return {tier:"member",name:name,plan:d.plan||"",renews:d.renews?new Date(d.renews):null,refund:!!d.refundOk,ends:!!d.cancelAtEnd,
+    rest:(d.plan==="year"||d.plan==="found")&&!d.refundOk&&/^(active|trialing|past_due)$/.test(d.status||"")};
 }
 var cur={tier:"visitor"};
 function fmt(d){ return d?d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):""; }
@@ -451,6 +458,7 @@ function paint(){
     $("fRenew").textContent=s.renews?fmt(s.renews):(VIEW?"Shown with billing":"");
     $("fPrice").textContent=PRICE[s.plan]||"Shown with billing";
     $("refundBtn").hidden=!s.refund; $("refundAsk").hidden=true;
+    $("restBtn").hidden=!s.rest; $("restAsk").hidden=true;
   }
   document.querySelectorAll("[data-plan]").forEach(function(b){
     if(s.tier==="member"){ b.disabled=true; return; }
@@ -493,10 +501,40 @@ $("refundYes").onclick=function(){
   if(VIEW){ n.textContent="Preview only: nothing was refunded."; return; }
   n.textContent="Refunding\u2026";
   clubFn({action:"refund"}).then(function(r){
-    if(r.ok){ n.textContent="Done. Your first payment is refunded and your membership has ended. Refunds take 5 to 10 days to reach your card.";
+    if(r.ok){ n.textContent="Done. "+(r.back?money(r.back)+" is":"Everything you paid is")+" on its way back to your card (5 to 10 days) and your membership has ended.";
       setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
     n.textContent=r.error==="not_eligible"?"The 7-day refund window has closed. For anything else, write to support@brainwhim.com."
       :"The refund didn't go through. Please write to support@brainwhim.com and we'll take care of it.";
+  });
+};
+
+/* Dec 7 (Judy): a yearly plan after the first 7 days can end early: the months started this year are kept at the
+   monthly price, the rest goes back to the card. bw-club "quote" works it out first; "prorate" does it. */
+function money(c){ return "$"+(c/100).toFixed(2); }
+$("restBtn").onclick=function(){
+  var n=$("mineNote"), t=$("restTxt"); n.className="note";
+  var show=function(q){
+    if(q.back<=0){ n.textContent="This year's payment is already used up at the monthly price, so there's nothing to refund. You can still cancel from Manage Billing; your perks continue until the end of your year."; return; }
+    t.textContent="You're in month "+q.months+" of your year. At the monthly price ($4.99 a month) that's "+money(q.keep)+", so "+money(q.back)+" goes back to your card and your membership ends now. Club designs, avatars and the Kids' Corner games go back to the free ones right away. Your points, streaks and charms stay yours.";
+    $("restAsk").hidden=false; $("restBtn").hidden=true;
+  };
+  if(VIEW){ show({months:3,keep:1497,back:1502}); return; }
+  n.textContent="Working out your refund\u2026";
+  clubFn({action:"quote"}).then(function(r){
+    if(r.error){ n.textContent=r.error==="use_refund"?"You're still in your first 7 days: Refund My Payment gives you everything back."
+      :"We couldn't work out your refund here. Please write to support@brainwhim.com and we'll take care of it."; return; }
+    n.textContent=""; show(r);
+  });
+};
+$("restNo").onclick=function(){ $("restAsk").hidden=true; $("restBtn").hidden=false; };
+$("restYes").onclick=function(){
+  var n=$("mineNote"); $("restAsk").hidden=true; n.className="note";
+  if(VIEW){ n.textContent="Preview only: nothing was refunded."; return; }
+  n.textContent="Refunding\u2026";
+  clubFn({action:"prorate"}).then(function(r){
+    if(r.ok){ n.textContent="Done. "+money(r.back)+" is on its way back to your card (5 to 10 days) and your membership has ended. Thank you for being a member.";
+      setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
+    n.textContent="The refund didn't go through. Please write to support@brainwhim.com and we'll take care of it.";
   });
 };
 

@@ -2,7 +2,11 @@
 // The signed-in grown-up's Club actions, called from member.html:
 //   { action: "checkout", plan: "month" | "year" | "found" } -> { url }  (Stripe Checkout)
 //   { action: "portal" }                                      -> { url }  (Stripe's billing portal)
-//   { action: "refund" }  -> refunds the first-ever payment within 7 days and ends the membership now
+//   { action: "refund" }  -> within 7 days of the first-ever payment: refunds EVERY payment made since then
+//                            (a plan switch in that week too) and ends the membership now (Dec 7, Judy)
+//   { action: "quote" }   -> yearly plans after the 7 days: { paid, months, keep, back } (cents) for
+//   { action: "prorate" }    "Cancel and Refund the Rest": the months started this year are kept at the
+//                            monthly price ($4.99), the rest goes back to the card, the membership ends now
 // Secrets (Supabase -> Edge Functions -> Secrets, pasted by Judy, never in the site):
 //   STRIPE_SECRET_KEY, STRIPE_PRICE_MONTH, STRIPE_PRICE_YEAR, STRIPE_PRICE_FOUND,
 //   CLUB_TESTERS (usernames or sign-in emails allowed to check out while the key is a TEST key),
@@ -23,6 +27,10 @@ const env = (k: string) => (Deno.env.get(k) || "").trim();
 const SK = env("STRIPE_SECRET_KEY");
 const TEST = /^(sk|rk)_test_/.test(SK);
 const LIVE_STATUSES = ["active", "trialing", "past_due"];
+const MONTH_CENTS = 499;                       // the monthly price, used to count a yearly plan's months
+const WEEK = 7 * 24 * 3600 * 1000;
+const MONTH_MS = 30.4375 * 24 * 3600 * 1000;
+type Inv = { id: string; amount_paid: number; payment_intent: string | null; created: number };
 
 // Stripe's API with plain fetch; the version is pinned so field names never shift under us
 function form(o: Record<string, unknown>, pre = "", out: string[] = []): string {
@@ -47,6 +55,37 @@ async function stripe(path: string, params?: Record<string, unknown>, method = "
   const j = await r.json();
   if (!r.ok) throw new Error(j?.error?.message || "stripe_error");
   return j;
+}
+
+// paid invoices for a subscription, newest first
+async function paidInvoices(sub: string): Promise<Inv[]> {
+  const inv = await stripe("invoices", { subscription: sub, status: "paid", limit: 100 }, "GET");
+  return (inv.data || []).filter((i: Inv) => i.amount_paid > 0);
+}
+// refund a total across invoices (newest first), each up to what it was paid
+async function refundAcross(invs: Inv[], total: number, uid: string, reason: string) {
+  const done: { id: string; amount: number }[] = [];
+  let left = total;
+  for (const i of invs) {
+    if (left <= 0) break;
+    if (!i.payment_intent) throw new Error("no_payment_intent");
+    const amt = Math.min(left, i.amount_paid);
+    const rf = await stripe("refunds", { payment_intent: i.payment_intent, amount: amt, metadata: { uid, reason } });
+    done.push({ id: rf.id, amount: rf.amount }); left -= amt;
+  }
+  return done;
+}
+// "Cancel and Refund the Rest": what this year's payments were and what comes back
+async function prorateQuote(row: Record<string, any>) {
+  const sub = await stripe("subscriptions/" + row.subscription_id, undefined, "GET");
+  const price = sub.items?.data?.[0]?.price;
+  if (price?.recurring?.interval !== "year") return null;
+  const start = sub.current_period_start * 1000;
+  const invs = (await paidInvoices(row.subscription_id)).filter((i) => i.created * 1000 >= start - 3600 * 1000);
+  const paid = invs.reduce((a, i) => a + i.amount_paid, 0);
+  const months = Math.min(12, Math.max(1, Math.ceil((Date.now() - start) / MONTH_MS)));
+  const keep = Math.min(paid, months * MONTH_CENTS);
+  return { invs, paid, months, keep, back: paid - keep, start };
 }
 
 Deno.serve(async (req) => {
@@ -118,21 +157,39 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "refund") {
-      const week = 7 * 24 * 3600 * 1000;
       const ok = row && row.subscription_id && row.first_paid_at && !row.refunded_at &&
-        Date.now() - new Date(row.first_paid_at).getTime() < week && ["active", "trialing"].includes(row.status);
+        Date.now() - new Date(row.first_paid_at).getTime() < WEEK && ["active", "trialing"].includes(row.status);
       if (!ok) return reply({ error: "not_eligible" });
-      const inv = await stripe("invoices", { subscription: row.subscription_id, status: "paid", limit: 100 }, "GET");
-      const paid = (inv.data || []).filter((i: { amount_paid: number }) => i.amount_paid > 0);
-      const first = paid[paid.length - 1]; // Stripe lists newest first
-      if (!first || !first.payment_intent) return reply({ error: "manual" });
-      const rf = await stripe("refunds", { payment_intent: first.payment_intent, metadata: { uid: user.id, reason: "7-day refund" } });
+      // every payment since the first one (the first week), e.g. the first month + a switch to yearly
+      const since = new Date(row.first_paid_at).getTime() - 3600 * 1000;
+      const invs = (await paidInvoices(row.subscription_id)).filter((i) => i.created * 1000 >= since);
+      if (!invs.length || invs.some((i) => !i.payment_intent)) return reply({ error: "manual" });
+      const total = invs.reduce((a, i) => a + i.amount_paid, 0);
+      const done = await refundAcross(invs, total, user.id, "7-day refund");
       await stripe("subscriptions/" + row.subscription_id, undefined, "DELETE");
       const now = new Date().toISOString();
       await admin.from("club_members").update({ refunded_at: now, status: "canceled", updated_at: now }).eq("user_id", user.id);
       await admin.from("profiles").update({ member: false }).eq("id", user.id);
-      await admin.from("club_refunds").insert({ user_id: user.id, refund_id: rf.id, amount: rf.amount });
-      return reply({ ok: true });
+      for (const d of done) await admin.from("club_refunds").insert({ user_id: user.id, refund_id: d.id, amount: d.amount });
+      return reply({ ok: true, back: total });
+    }
+
+    if (body.action === "quote" || body.action === "prorate") {
+      const ok = row && row.subscription_id && ["active", "trialing", "past_due"].includes(row.status);
+      if (!ok) return reply({ error: "not_eligible" });
+      if (row.first_paid_at && Date.now() - new Date(row.first_paid_at).getTime() < WEEK) return reply({ error: "use_refund" });
+      const q = await prorateQuote(row);
+      if (!q) return reply({ error: "not_yearly" });
+      if (row.refunded_at && new Date(row.refunded_at).getTime() >= q.start - 3600 * 1000) return reply({ error: "not_eligible" }); // already refunded this year
+      if (body.action === "quote") return reply({ paid: q.paid, months: q.months, keep: q.keep, back: q.back });
+      if (q.back <= 0) return reply({ error: "nothing" });
+      const done = await refundAcross(q.invs, q.back, user.id, "yearly rest at the monthly rate");
+      await stripe("subscriptions/" + row.subscription_id, undefined, "DELETE");
+      const now = new Date().toISOString();
+      await admin.from("club_members").update({ refunded_at: now, status: "canceled", updated_at: now }).eq("user_id", user.id);
+      await admin.from("profiles").update({ member: false }).eq("id", user.id);
+      for (const d of done) await admin.from("club_refunds").insert({ user_id: user.id, refund_id: d.id, amount: d.amount });
+      return reply({ ok: true, back: q.back, months: q.months, keep: q.keep });
     }
   } catch (e) {
     console.error("bw-club", body.action, String(e));
