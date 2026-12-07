@@ -198,7 +198,7 @@ footer a{display:inline-block;color:rgba(255,255,255,.75);margin:0 8px}
 @media (max-width:370px){ .perk .pic{flex-basis:34%} .orb.big{width:64px;height:64px} .orb.sm{width:40px;height:40px} }
 @media (prefers-reduced-motion:reduce){ .letters.flash{animation:none} }
 </style>
-<script src="bw-auth.js?v=1120c"></script>
+<script src="bw-auth.js?v=1206a"></script>
 <script src="bw-signup.js?v=1120c"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
 <link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
@@ -389,7 +389,19 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 "use strict";
 var $=function(id){ return document.getElementById(id); };
 /* switches on with Stripe (Club build step 4): checkout links per plan, and the billing portal */
-var CLUB={ open:false, checkout:{month:"", year:"", found:""}, portal:"", foundingOpen:true };
+/* Club checkout (step 4, Dec 6): the bw-club Edge Function makes the Stripe Checkout and billing-portal links.
+   open:false = only a device that opened member.html?club=test can check out (?club=off undoes it), and while
+   Stripe has a TEST key, only usernames in the CLUB_TESTERS secret. At launch: open:true. */
+var CLUB={ open:false, foundingOpen:true, test:false };
+(function(){ var m=location.search.match(/[?&]club=(test|off)/);
+  try{ if(m) localStorage.setItem("bwClubTest", m[1]==="test"?"1":""); CLUB.test=localStorage.getItem("bwClubTest")==="1"; }catch(e){} })();
+function clubFn(body){ var c=window.BW&&BW.client&&BW.client(); if(!c) return Promise.resolve({error:"signin"});
+  return Promise.resolve(c.functions.invoke("bw-club",{body:body})).then(function(r){ return (r&&r.data)||{error:"stripe"}; },function(){ return {error:"stripe"}; }); }
+/* a member's own plan, renewal date and refund window (bw_my_club) */
+var CD=null;
+function loadCD(){ var c=window.BW&&BW.client&&BW.client(); if(CD||!c||!(BW.member&&BW.member())) return;
+  CD={}; Promise.resolve(c.rpc("bw_my_club")).then(function(r){ CD=(r&&r.data)||{}; paint(); },function(){}); }
+var JOINED=/[?&]joined=1/.test(location.search), joinTries=0;
 var PRICE={month:"$4.99 a month", year:"$39.99 a year", found:"$29.99 a year"};
 var PLAN={month:"Monthly", year:"Yearly", found:"Founding Member"};
 var VIEW=(location.search.match(/[?&]view=(visitor|guest|member|founding)/)||[])[1]||"";
@@ -418,8 +430,8 @@ function state(){
   var u=window.BW&&BW.user&&BW.user(); if(!u) return {tier:"visitor"};
   var p=(BW.profile&&BW.profile())||{}, name=p.display_name||p.username||"";
   if(!(BW.member&&BW.member())) return {tier:"guest",name:name};
-  /* Club details arrive with Stripe (step 4): plan, renewal date, and the 7-day refund window */
-  return {tier:"member",name:name,plan:p.club_plan||"",renews:p.club_renews?new Date(p.club_renews):null,refund:!!p.club_refund_ok};
+  loadCD(); var d=CD||{};
+  return {tier:"member",name:name,plan:d.plan||"",renews:d.renews?new Date(d.renews):null,refund:!!d.refundOk,ends:!!d.cancelAtEnd};
 }
 var cur={tier:"visitor"};
 function fmt(d){ return d?d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):""; }
@@ -434,7 +446,8 @@ function paint(){
     $("mineH").innerHTML="Your Membership"+(f?'<span class="fbadge">Founding Member</span>':"");
     $("mineSub").textContent=f?"Your price stays $29.99 a year for as long as you stay.":"Every Club perk, for you and every child in your home.";
     $("fPlan").textContent=PLAN[s.plan]||"Club Member";
-    $("fRenew").textContent=s.renews?fmt(s.renews):"Shown with billing";
+    $("fRenewL").textContent=s.ends?"Ends":"Renews";
+    $("fRenew").textContent=s.renews?fmt(s.renews):(VIEW?"Shown with billing":"");
     $("fPrice").textContent=PRICE[s.plan]||"Shown with billing";
     $("refundBtn").hidden=!s.refund; $("refundAsk").hidden=true;
   }
@@ -448,25 +461,42 @@ function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {"&":"&a
 /* plan buttons: checkout when it's open; until then, the letters */
 document.querySelectorAll("[data-plan]").forEach(function(b){ b.onclick=function(){
   var k=b.getAttribute("data-plan");
-  if(CLUB.open&&CLUB.checkout[k]){
+  var n=$("planNote");
+  if((CLUB.open||CLUB.test)&&!VIEW){
     if(cur.tier==="visitor"&&window.BW&&BW.openAuth){ BW.openAuth({reason:"Create your free account first, then join the Club."}); return; }
-    location.href=CLUB.checkout[k]; return;
-  }
-  var n=$("planNote"); n.innerHTML="<b>Club checkout opens in January.</b> Leave your email below and we'll write the day the doors open."; n.classList.add("on");
+    n.innerHTML="<b>Opening secure checkout\u2026</b>"; n.classList.add("on"); b.disabled=true;
+    clubFn({action:"checkout",plan:k}).then(function(r){ b.disabled=false;
+      if(r.url){ location.href=r.url; return; }
+      if(r.error==="signin"&&window.BW&&BW.openAuth){ n.classList.remove("on"); BW.openAuth({reason:"Sign in first, then join the Club."}); return; }
+      n.innerHTML=r.error==="member"?"<b>You're already a Club Member.</b> Thank you!"
+        :r.error==="founding_closed"?"<b>The Founding Member offer has closed.</b> Monthly and yearly memberships are open."
+        :r.error==="closed"?"<b>Club checkout opens in January.</b> Leave your email below and we'll write the day the doors open."
+        :"<b>Checkout didn't open.</b> Please try again in a moment, or write to support@brainwhim.com.";
+    }); return;
+  } n.innerHTML="<b>Club checkout opens in January.</b> Leave your email below and we'll write the day the doors open."; n.classList.add("on");
   var L=$("letters"); if(!L.parentNode.hidden){ L.scrollIntoView({behavior:"smooth",block:"center"}); L.classList.remove("flash"); void L.offsetWidth; L.classList.add("flash"); }
 }; });
 
 /* members */
 $("billBtn").onclick=function(){
-  if(CLUB.portal){ location.href=CLUB.portal; return; }
-  var n=$("mineNote"); n.className="note"; n.textContent="Billing opens with Club checkout in January. For anything now, write to support@brainwhim.com.";
+  var n=$("mineNote");
+  if(!VIEW&&CD&&CD.plan){ n.className="note"; n.textContent="Opening billing\u2026";
+    clubFn({action:"portal"}).then(function(r){ if(r.url){ location.href=r.url; return; }
+      n.textContent="Billing didn't open. Please try again in a moment, or write to support@brainwhim.com."; }); return; } n.className="note"; n.textContent="Billing opens with Club checkout in January. For anything now, write to support@brainwhim.com.";
 };
 $("refundBtn").onclick=function(){ $("refundAsk").hidden=false; $("refundBtn").hidden=true; };
 $("refundNo").onclick=function(){ $("refundAsk").hidden=true; $("refundBtn").hidden=false; };
 $("refundYes").onclick=function(){
-  /* step 4: the bw-refund Edge Function refunds the first payment and ends the membership */
-  var n=$("mineNote"); $("refundAsk").hidden=true;
-  n.className="note"; n.textContent=VIEW?"Preview only: nothing was refunded.":"Refunds open with Club checkout. Please write to support@brainwhim.com.";
+  /* the bw-club Edge Function refunds the first payment and ends the membership now */
+  var n=$("mineNote"); $("refundAsk").hidden=true; n.className="note";
+  if(VIEW){ n.textContent="Preview only: nothing was refunded."; return; }
+  n.textContent="Refunding\u2026";
+  clubFn({action:"refund"}).then(function(r){
+    if(r.ok){ n.textContent="Done. Your first payment is refunded and your membership has ended. Refunds take 5 to 10 days to reach your card.";
+      setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
+    n.textContent=r.error==="not_eligible"?"The 7-day refund window has closed. For anything else, write to support@brainwhim.com."
+      :"The refund didn't go through. Please write to support@brainwhim.com and we'll take care of it.";
+  });
 };
 
 /* the Club avatars, drawn by bw-avatars.js */
@@ -477,7 +507,14 @@ function avs(){ var b=$("clubAvs"); if(!b||b.firstChild||!window.BWAvatar) retur
 /* the letters box: Club wording (bw-signup fills it on load) */
 function letters(){ var L=$("letters"), h=L&&L.querySelector("h2"), p=h&&h.nextElementSibling; if(!h) return;
   h.textContent="Be First Through the Door"; if(p&&p.tagName==="P") p.textContent="A short letter when Club checkout opens in January (and when a new room opens). Only a few letters a year. We never share or sell your address, and you can stop the letters anytime."; }
-window.addEventListener("load",function(){ paint(); avs(); letters(); if(window.BW&&BW.onChange) BW.onChange(function(){ paint(); }); });
+/* back from Stripe Checkout: Stripe tells us in a few seconds; check the account until the Club is on */
+function joined(){ if(!JOINED) return;
+  if(cur.tier==="member"){ JOINED=false; try{ history.replaceState(null,"",location.pathname); }catch(e){} return; }
+  var n=$("planNote"); n.innerHTML="<b>Welcome to the Club!</b> Setting up your membership\u2026"; n.classList.add("on");
+  if(joinTries++<12&&window.BW&&BW.reloadProfile) setTimeout(function(){ BW.reloadProfile(); },2500);
+  else if(joinTries>12) n.innerHTML="<b>Thank you!</b> Your membership is on its way. Refresh this page in a minute, or write to support@brainwhim.com if it doesn't appear.";
+}
+window.addEventListener("load",function(){ paint(); avs(); letters(); if(window.BW&&BW.onChange) BW.onChange(function(e){ if(e&&e.event!=="PROFILE") CD=null; paint(); joined(); }); });
 paint();
 })();
 </script>

@@ -125,7 +125,23 @@
     var q = function (cols) { return S.sb.from("profiles").select(cols).eq("id", u.id).maybeSingle(); };
     /* avatars (Oct 26): ask for the avatar columns too, and fall back if the database update hasn't been run yet */
     return Promise.resolve(q("avatar,avatar_charm,charms," + base)).then(function (r) { return (r && r.error) ? q(base) : r; })
-      .then(function (r) { S.profile = (r && r.data) || {}; return S.profile; }, function () { S.profile = {}; });
+      .then(function (r) { S.profile = (r && r.data) || {}; clubFlag(u); return S.profile; }, function () { S.profile = {}; });
+  }
+  /* Dec 6: the Kids' Corner's Club flag. Kids' pages send nothing to a server, so a grown-up page tells this
+     device: a Club Member's devices get localStorage "bwk.club" = {until: renewal date + 3 days}; a signed-in
+     non-member's device loses it (a test flag from the For Grown-ups sheet is left alone). */
+  function clubFlag(u) {
+    try {
+      if (!u || u.is_anonymous) return;
+      var K = "bwk.club", old = null;
+      try { old = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {}
+      if (!(S.profile && S.profile.member)) { if (old && !old.test) localStorage.removeItem(K); return; }
+      var put = function (ms) { localStorage.setItem(K, JSON.stringify({ until: Math.max(ms, Date.now()) + 3 * 864e5 })); };
+      put(Date.now() + 4 * 864e5);
+      Promise.resolve(S.sb.rpc("bw_my_club")).then(function (r) {
+        var d = r && r.data; if (d && d.renews) put(new Date(d.renews).getTime());
+      }, function () {});
+    } catch (e) {}
   }
   function snapshot(event) {
     return { event: event || "", user: S.user, profile: S.profile, member: !!(S.profile && S.profile.member), ready: S.ready };
@@ -544,6 +560,7 @@
     requireSession: requireSession, startMatch: startMatch, guestWin: guestWin, toast: toast,
     onChange: function (cb) { S.listeners.push(cb); if (S.ready) setTimeout(function () { try { cb(snapshot("INIT")); } catch (e) {} }, 0); else settled().then(function () { if (S.ready) try { cb(snapshot("INIT")); } catch (e) {} }); },
     user: function () { return S.user; }, profile: function () { return S.profile; }, member: function () { return !!(S.profile && S.profile.member); },
+    reloadProfile: function () { if (!S.user) return Promise.resolve(null); S.loadedFor = null; return loadProfile(S.user).then(function () { notify("PROFILE"); return S.profile; }); },
     signOut: signOut, client: client, settled: settled, guestMatchesLeft: function () { return Math.max(0, LIMIT - guestUsed()); }
   };
 
