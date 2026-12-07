@@ -139,6 +139,9 @@ main{padding:calc(var(--hdr-h) + 34px) 24px 20px}
 .mine .note{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7)}
 .mine .note.ok{color:#9be7b4}
 .mine .note.no{color:#ffc4b8}
+.refdone{max-width:560px;margin:18px auto 0;padding:16px 18px;border-radius:14px;background:rgba(6,12,28,.6);border:1px solid rgba(242,190,69,.55);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left;font-size:14.5px;line-height:1.55;color:#fff}
+.refdone b{display:block;font-size:17px;color:#F2BE45;margin-bottom:4px}
+.refdone button{margin-top:12px}
 .confirm{margin:14px 0 0;padding:14px;border-radius:10px;background:rgba(120,30,20,.25);border:1px solid rgba(255,170,150,.3)}
 .confirm p{margin:0 0 10px;font-size:13.5px;line-height:1.5}
 .confirm[hidden]{display:none}
@@ -240,6 +243,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
     <h1 id="heroH">One Membership, Every Room</h1>
     <p class="lede" id="heroP">Every board and table design, every game in the Kids' Corner, a Streak Shield and more, for you and every child in your home.</p>
     <p class="who" id="who"></p>
+    <div class="refdone" id="refDone" role="status" hidden><b id="refDoneH"></b><span id="refDoneP"></span><br><button class="btn" type="button" id="refDoneOk">OK</button></div>
   </section>
 
   <!-- members: Manage Membership -->
@@ -502,7 +506,7 @@ $("refundYes").onclick=function(){
   n.textContent="Refunding\u2026";
   clubFn({action:"refund"}).then(function(r){
     if(r.ok){ n.textContent="Done. "+(r.back?money(r.back)+" is":"Everything you paid is")+" on its way back to your card (5 to 10 days) and your membership has ended.";
-      setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
+      refDone(r.back); setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
     n.textContent=r.error==="not_eligible"?"The 7-day refund window has closed. For anything else, write to support@brainwhim.com."
       :"The refund didn't go through. Please write to support@brainwhim.com and we'll take care of it.";
   });
@@ -511,6 +515,20 @@ $("refundYes").onclick=function(){
 /* Dec 7 (Judy): a yearly plan after the first 7 days can end early: the months started this year are kept at the
    monthly price, the rest goes back to the card. bw-club "quote" works it out first; "prorate" does it. */
 function money(c){ return "$"+(c/100).toFixed(2); }
+/* Dec 7 (Judy): after a refund the page goes back to the plans; this box keeps the amount in view until OK */
+function refDone(back){
+  try{ sessionStorage.setItem("bwRefDone",String(back||0)); }catch(e){}
+  showRefDone();
+}
+function showRefDone(){
+  var v=null; try{ v=sessionStorage.getItem("bwRefDone"); }catch(e){} if(v===null) return;
+  var c=+v||0;
+  $("refDoneH").textContent=c?"Your "+money(c)+" refund is on its way":"Your refund is on its way";
+  $("refDoneP").textContent="It goes back to the card you paid with and can take 5 to 10 days to show. Your Club membership has ended; your free account, points, streaks and charms stay yours. Thank you for trying the Club.";
+  $("refDone").hidden=false; $("refDone").scrollIntoView({block:"center",behavior:"smooth"});
+}
+$("refDoneOk").onclick=function(){ try{ sessionStorage.removeItem("bwRefDone"); }catch(e){} $("refDone").hidden=true; };
+showRefDone();
 $("restBtn").onclick=function(){
   var n=$("mineNote"), t=$("restTxt"); n.className="note";
   var show=function(q){
@@ -533,7 +551,7 @@ $("restYes").onclick=function(){
   n.textContent="Refunding\u2026";
   clubFn({action:"prorate"}).then(function(r){
     if(r.ok){ n.textContent="Done. "+money(r.back)+" is on its way back to your card (5 to 10 days) and your membership has ended. Thank you for being a member.";
-      setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
+      refDone(r.back); setTimeout(function(){ CD=null; if(BW.reloadProfile) BW.reloadProfile(); },2500); return; }
     n.textContent="The refund didn't go through. Please write to support@brainwhim.com and we'll take care of it.";
   });
 };
