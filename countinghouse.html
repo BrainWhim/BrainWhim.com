@@ -6,7 +6,7 @@
 <title>The Counting House · BrainWhim Puzzles</title>
 <meta name="description" content="The Counting House: a daily number puzzle at BrainWhim. Six brass weights and an order to fill: add, subtract, multiply and divide your way to it.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Counting House (Puzzles & Brain Games, Nov 1): a daily number puzzle on a Victorian merchant's desk =====
    A brass balance scale stands on a mahogany desk; the order's weight sits in its left pan. Below it, six brass weights
@@ -282,7 +282,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script id="chCore">
 /* ===== The Counting House core (the weights, the clerk's search, the graded daily maker): shared by the page and the tests =====
@@ -751,7 +751,7 @@ function load(p,how){
   $("#chDay",stage).innerHTML=how==="daily"?esc(DAYS[wd])+" · <b>"+FEEL[wd]+"</b>":how==="practice"?"Practice":"Lesson";
   BOARD.classList.add("still"); render(); fit(); setTimeout(function(){ BOARD.classList.remove("still"); },60);
 }
-var today=new Date(), todayKey=ymd(today), DAILY=null;
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today), DAILY=null;
 function rec(){ try{ return JSON.parse(store("bwCount:"+todayKey)||"null"); }catch(e){ return null; } }
 function makeDaily(){
   if(DAILY) return DAILY;
@@ -789,8 +789,8 @@ function solved(seat){
   if(mode==="daily"&&!rec()){
     first=true; var r={s:sts,h:hints,sec:secs,neat:neat?1:0}; store("bwCount:"+todayKey,JSON.stringify(r));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwCountStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwCountStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r,!!Parlor.arch):null;
   }
   var used=slots[seat].n;
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(sts,secs,first,sk,sv,neat,used); }); },2600);
@@ -825,7 +825,7 @@ function result(sts,secs,first,sk,sv,neat,used){
   var p=b.querySelector(".ch-story p.clamp");
   setTimeout(function(){ if(p.scrollHeight>p.clientHeight+2){ var rm=mk("button","ch-rm","Read More"); rm.type="button"; rm.onclick=function(){ p.classList.remove("clamp"); rm.remove(); }; p.parentNode.appendChild(rm); } },0);
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(sts,secs,sk,neat); });
   bt(mode==="practice"?"Another Order":"Play It Again",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });

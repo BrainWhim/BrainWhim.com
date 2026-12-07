@@ -6,7 +6,7 @@
 <title>The Night Train · BrainWhim Puzzles</title>
 <meta name="description" content="The Night Train: a daily 1920s mystery at BrainWhim. Seat every passenger so the steward's clues all hold, and find out who took the necklace.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Special+Elite&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Night Train (Puzzles & Brain Games, Nov 1): a daily seating mystery aboard a 1920s sleeping car =====
    A model sleeping car stands on its rails on a walnut plinth. Its compartments are numbered from the engine end.
@@ -451,7 +451,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script id="ntCore">
 /* ===== The Night Train core (rules, solver, daily maker): shared by the page and the tests =====
@@ -827,7 +827,7 @@ function bagSvgD(id){ return '<svg viewBox="0 0 40 40" aria-hidden="true">'+(BAG
 var GEMD='<svg class="nt-gem" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10q14 18 28 0" fill="none" stroke="#f6f0e2" stroke-width="2.4" stroke-dasharray=".1 4.2" stroke-linecap="round"/><path d="M20 27l-5-6 5-6 5 6z" fill="#7fd1ff" stroke="#fff" stroke-width="1"/><path d="M20 15l5 6-5 6" fill="#3fa9e0"/></svg>';
 
 /* ---------- the puzzle ---------- */
-var today=new Date(), todayKey=ymd(today);
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today);
 var P=null;          /* the puzzle: {n, cats, cast, bags, sol, clues, m, order} */
 var seat=[[],[]], lock=[[],[]], marks={}, sel=null, hints=0, t0=0, done=false, mode="daily", lessonK=0;
 function itemName(c,i){ return c?"the "+P.bags[i].name:P.cast[i].name; }
@@ -1208,8 +1208,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; var r={s:st,h:hints,sec:secs}; store("bwTrain:"+todayKey,JSON.stringify(r));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwTrainStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwTrainStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r,!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(st,secs,first,sk,sv); }); },2600);
 }
@@ -1226,7 +1226,7 @@ function result(st,secs,first,sk,sv){
   var p=b.querySelector(".nt-story p");
   setTimeout(function(){ if(p.scrollHeight>p.clientHeight+2){ var rm=mk("button","nt-rm","Read More"); rm.type="button"; rm.onclick=function(){ p.classList.remove("clamp"); rm.remove(); }; p.parentNode.appendChild(rm); } },0);
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(st,secs,sk); });
   bt(mode==="practice"?"Another Mystery":"Play It Again",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });

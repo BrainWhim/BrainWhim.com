@@ -6,7 +6,7 @@
 <title>The Observatory · BrainWhim Puzzles</title>
 <meta name="description" content="The Observatory: a daily star-chart puzzle at BrainWhim. Join the stars with the right lines and a real constellation appears, with its story.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Observatory (Puzzles & Brain Games, Oct 31; the chart in perspective, raised stars and wire, Oct 31 later): a daily star-chart puzzle =====
    The stars of a real constellation, each showing how many lines it needs, and dotted sight lines between some of them.
@@ -134,7 +134,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script src="observatory-sky.js?v=1031c"></script>
 <script>
@@ -393,7 +393,7 @@ function niceDate(d){ return OB.DAYS[d.getDay()].name+", "+MONTHS[d.getMonth()]+
 
 /* ---------- state ---------- */
 var P=null, ink=null, hist=[], hints=0, sel=-1, t0=0, done=false, mode="daily", hintK=-1;
-var today=new Date(), todayKey=ymd(today);
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today);
 
 /* ---------- the chart (Oct 31, later: a raised brass-framed chart under glass; a perspective tilt was tried and set aside) ----------
    The puzzle lives on a flat 1000 x 1000 chart. It's drawn tilted away from you in true perspective (straight lines
@@ -908,8 +908,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; store("bwObs:"+todayKey,JSON.stringify({c:P.C.id,s:st,h:hints,sec:secs}));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwObsStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,{c:P.C.id,s:st,h:hints,sec:secs}):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwObsStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,{c:P.C.id,s:st,h:hints,sec:secs},!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(st,secs,first,sk,sv); }); },1900);
 }
@@ -928,7 +928,7 @@ function result(st,secs,first,sk,sv){
   var row=b.querySelector(".pk-row"), more=b.querySelector(".ob-more"), story=b.querySelector(".ob-story");
   more.onclick=function(){ var o=story.classList.toggle("open"); more.textContent=o?"Show Less":"Read More"; };
   requestAnimationFrame(function(){ if(story.scrollHeight<=story.clientHeight+2) more.style.display="none"; });   /* short stories need no button */
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);   /* guests: keep your streak; accounts: saved */
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);   /* guests: keep your streak; accounts: saved */
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(st,secs,sk); });
   bt("Look at the Sky",function(){ v.classList.remove("on"); });

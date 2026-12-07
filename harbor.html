@@ -6,7 +6,7 @@
 <title>The Harbor · BrainWhim Puzzles</title>
 <meta name="description" content="The Harbor: a daily sliding puzzle at BrainWhim. Slide the carved boats around a crowded marina until your sailboat can sail out of the harbor mouth.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Harbor (Puzzles & Brain Games, Nov 1): a daily sliding puzzle on a harbormaster's chart table =====
    A pale oak tray of blue water, six berths by six, with the harbor mouth in the right side of the third row.
@@ -228,7 +228,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script id="hbCore">
 /* ===== The Harbor core (the marina, the harbormaster's search, the graded daily pool): shared by the page and the tests =====
@@ -1224,7 +1224,7 @@ function load(pz,how){
 }
 /* a puzzle from its 36 letters: the boats, the start, the fewest moves (checked) and the day's paint */
 function fromStr(s,seed,d,flip){ var z=HB.decode(s,flip), pz={B:z.B,P0:z.P,d:d}; if(d==null){ var p=HB.solve(z.B,z.P); pz.d=p?p.length:0; } pz.looks=HB.dress(z.B,seed); return pz; }
-var today=new Date(), todayKey=ymd(today), DAILY=null;
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today), DAILY=null;
 function rec(){ try{ return JSON.parse(store("bwHarbor:"+todayKey)||"null"); }catch(e){ return null; } }
 function makeDaily(){
   if(DAILY) return DAILY;
@@ -1269,8 +1269,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; var r={s:sts,h:hints,sec:secs,mv:moves,neat:neat?1:0}; store("bwHarbor:"+todayKey,JSON.stringify(r));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwHarborStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwHarborStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r,!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(sts,secs,first,sk,sv,neat,moves); }); },3000);
 }
@@ -1304,7 +1304,7 @@ function result(sts,secs,first,sk,sv,neat,moves){
   var p=b.querySelector(".hb-story p.clamp");
   setTimeout(function(){ if(p.scrollHeight>p.clientHeight+2){ var rm=mk("button","hb-rm","Read More"); rm.type="button"; rm.onclick=function(){ p.classList.remove("clamp"); rm.remove(); }; p.parentNode.appendChild(rm); } },0);
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(sts,secs,sk,neat,moves); });
   bt(mode==="practice"?"Another Harbor":"Play It Again",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });

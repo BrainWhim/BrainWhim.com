@@ -6,14 +6,14 @@
 <title>The Writing Desk · Hone Your Writing Skills · BrainWhim</title>
 <meta name="description" content="The Writing Desk: hone your writing skills at BrainWhim. A fresh prompt and a short writing lesson every day, a quiet page with a word goal you choose, and suggestions to make your writing stronger. Your writing stays on your device.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Writing Desk (Create · The Studio, Nov 21, 2026): a prompt a day, a quiet page, a word goal, a streak =====
    One prompt a day, the same for everyone (by the writer's own date). Each weekday has its own kind of writing (writing-prompts.js).
    The page is a sheet of writing paper on the desk: the prompt card, then the page itself (a lined textarea).
    The writing is saved ONLY on this device (localStorage "bwWdText:<date>"); nothing written is ever sent to BrainWhim.
    Reaching the goal (50 / 150 / 300 words, the writer's pick) finishes the day and keeps the streak ("bwWrite:<date>").
-   Club Members: Past Prompts (last 30 days; writing a missed day mends the streak), the Notebook (every page, by date), Deckled Cotton paper. */
+   Club Members: Past Prompts (every past day, Dec 7; writing a missed day from the last 30 days mends the streak), the Notebook (every page, by date), Deckled Cotton paper. */
 .wd-pad{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .wd-paper{--ink:#26201a;--soft:#6a5c48;--gold:#9a6a1c;--rule:rgba(110,80,40,.2);--line:rgba(80,110,160,.22);--margin:rgba(190,70,70,.32);--edgeA:#efe8d6;--edgeB:#d6ccb4;--lh:32px;
   position:relative;width:min(100%,720px);height:var(--wd-h,560px);display:flex;flex-direction:column;color:var(--ink);border-radius:4px;
@@ -229,7 +229,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script src="writing-prompts.js?v=1121b"></script>
 <script>
@@ -539,16 +539,16 @@ function share(w,sk){
   try{ navigator.clipboard.writeText(txt).then(function(){ Parlor.toast("Result copied: paste it to a friend."); }); }catch(e){ Parlor.toast(txt); }
 }
 
-/* ---------- Past Prompts (Club): the last 30 days ---------- */
+/* ---------- Past Prompts (Club): every past day (Dec 7) ---------- */
 function pastPrompts(){
   var v=veil("wdPast"), b=v.firstChild, club=member(), items="";
-  for(var i=1;i<=30;i++){
-    var d=new Date(today); d.setDate(d.getDate()-i); var Px=promptFor(d); if(!Px) continue; var k=ymd(d), r=rec(k), pg=page(k);
-    items+='<button type="button" class="wd-li'+(club?"":" lock")+'" data-k="'+k+'"><span class="d">'+esc(shortDate(d))+'</span><span class="t"><small>'+esc(kindOf(d).name)+'</small>'+esc(Px.title)+'</span><span class="s">'+(r?'<i class="wd-seal"></i> '+r.w:pg&&pg.w?pg.w+" so far":club?"":'<i class="wd-lock"></i>')+'</span></button>';
+  for(var i=1;i<=400;i++){
+    var d=new Date(today); d.setDate(d.getDate()-i); if(d<EPOCH) break; var Px=promptFor(d); if(!Px) continue; var k=ymd(d), r=rec(k), pg=page(k);
+    items+='<button type="button" class="wd-li'+(club?"":" lock")+'" data-k="'+k+'"><span class="d">'+esc(shortDate(d))+'</span><span class="t"><small>'+esc(kindOf(d).name)+'</small>'+esc(Px.title)+'</span><span class="s">'+(r?'<i class="wd-seal"></i> '+r.w:pg&&pg.w?pg.w+" so far":club?"":'<i class="pk-key"></i>')+'</span></button>';
   }
   b.innerHTML='<p class="pk-kick">The Writing Desk</p><h2>Past Prompts</h2>'+
-    (club?'<p class="wd-note">Any prompt from the last 30 days. Writing a day you missed mends your streak.</p>'
-         :'<div class="wd-club">Past prompts open with the <b>Club</b>: write any of the last 30 days, and a missed day mends your streak. Today’s prompt is always free.</div>')+
+    (club?'<p class="wd-note">Any past prompt. Writing a day you missed in the last 30 days mends your streak.</p>'
+         :'<div class="wd-club">Every past prompt opens with the <b>Club</b>, and a day you missed mends your streak. Today’s prompt is always free.</div>')+
     '<div class="wd-list">'+items+'</div><div class="pk-row" style="flex-wrap:wrap"></div>';
   var row=b.querySelector(".pk-row");
   if(!club) btnIn(row,"Join the Club",null,"member.html");

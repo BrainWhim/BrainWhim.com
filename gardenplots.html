@@ -6,7 +6,7 @@
 <title>The Garden Plots · BrainWhim Puzzles</title>
 <meta name="description" content="The Garden Plots: a daily garden puzzle at BrainWhim. Plant one rose bush in every row, column and flowerbed, with no two touching.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Garden Plots (Puzzles & Brain Games, Nov 1): a daily rose-planting puzzle in a raised garden bed =====
    A cedar planter stands on the garden table, tilted toward you, its soil split into flowerbeds by brick edging.
@@ -226,7 +226,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script id="gpCore">
 /* ===== The Garden Plots core (rules, graded solver, daily maker): shared by the page and the tests =====
@@ -920,7 +920,7 @@ function load(p,how,locks){
   $("#gpDay",stage).innerHTML=how==="daily"?esc(DAYS[wd])+" · "+P.n+" × "+P.n+" · <b>"+FEEL[wd]+"</b>":how==="practice"?"Practice · "+P.n+" × "+P.n:"Lesson · "+P.n+" × "+P.n;
   drawBase(); paint(); fit();
 }
-var today=new Date(), todayKey=ymd(today), DAILY=null;
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today), DAILY=null;
 function rec(){ try{ return JSON.parse(store("bwGarden:"+todayKey)||"null"); }catch(e){ return null; } }
 /* today's garden: kept on the device once made (making a big Sunday garden can take a moment on an older phone) */
 function cached(){ try{ var c=JSON.parse(store("bwGardenP:"+todayKey)||"null"); if(c&&c.n&&c.reg&&c.sol&&GP.count(c.n,c.reg,2).n===1) return c; }catch(e){} return null; }
@@ -973,8 +973,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; var r={s:sts,h:hints,sec:secs}; store("bwGarden:"+todayKey,JSON.stringify(r));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwGardenStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwGardenStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r,!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(sts,secs,first,sk,sv); }); },2700);
 }
@@ -1008,7 +1008,7 @@ function result(sts,secs,first,sk,sv){
   var p=b.querySelector(".gp-story p.clamp");
   setTimeout(function(){ if(p.scrollHeight>p.clientHeight+2){ var rm=mk("button","gp-rm","Read More"); rm.type="button"; rm.onclick=function(){ p.classList.remove("clamp"); rm.remove(); }; p.parentNode.appendChild(rm); } },0);
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(sts,secs,sk); });
   bt(mode==="practice"?"Another Garden":"Play It Again",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });

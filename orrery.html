@@ -6,7 +6,7 @@
 <title>The Orrery · BrainWhim Puzzles</title>
 <meta name="description" content="The Orrery: a daily brass-and-gears puzzle at BrainWhim. Turn the rings, mind the gears and set every planet on its mark.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Orrery (Puzzles & Brain Games, Oct 30; 3-D look and smooth dragging Oct 31): a daily puzzle on a tilted brass orrery =====
    A turned walnut base with engraved spokes, brass rings round a gold sun, enamel planets on brass arms.
@@ -104,7 +104,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script>
 /* ===== Orrery core (rules, solver, daily maker) — shared by the page and the tests ===== */
@@ -317,7 +317,7 @@ function niceDate(d){ return OR.DAYS[d.getDay()].name+", "+MONTHS[d.getMonth()]+
 /* ---------- state ---------- */
 var P=null, dist=null, t=null, hist=[], moves=0, hints=0, sel=-1, t0=0, done=false, busy=false;
 var mode="daily";   /* daily | practice | lesson */
-var today=new Date(), todayKey=ymd(today);
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today);
 var GEO={};          /* ring radii etc. in drawing units (1000 x 1000) */
 
 /* ---------- the drawing (Oct 31: a tilted, three-dimensional orrery) ----------
@@ -811,8 +811,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; store("bwOrrery:"+todayKey,JSON.stringify({m:moves,par:P.par,s:st,h:hints,sec:secs}));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwOrreryStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,{m:moves,par:P.par,s:st,h:hints,sec:secs}):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwOrreryStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,{m:moves,par:P.par,s:st,h:hints,sec:secs},!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(st,secs,first,sk,sv); }); },700);
 }
@@ -829,7 +829,7 @@ function result(st,secs,first,sk,sv){
     (mode==="daily"?(first?" A new orrery is laid out every day.":" You'd already set today's planets; your first result is the one kept."):"")+'</p>'+
     '<div class="pk-row" style="flex-wrap:wrap"></div>';
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);   /* guests: keep your streak; accounts: saved */
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);   /* guests: keep your streak; accounts: saved */
   function bt(label,cls,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"+(cls?" "+cls:""); x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result","",function(){ share(st,secs,sk); });
   bt(mode==="practice"?"Another Practice Puzzle":"Play It Again","",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });

@@ -6,12 +6,12 @@
 <title>The Reading Room · A Fascinating Fact a Day · BrainWhim</title>
 <meta name="description" content="The Reading Room: a fascinating fact a day at BrainWhim. A five-minute lesson, a few short pages and three quick questions, with a new subject each weekday.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Reading Room (Learn · The Library Wing, Nov 21, 2026): a five-minute lesson a day, three questions, a streak =====
    One lesson a day, the same for everyone (by the reader's own date). Each weekday has its own subject (reading-lessons.js).
    The lesson is a page of the book on the library table: the title page, four short pages, "Remember This", then three questions.
-   Stars by answers right the first time (3 → ★★★). Club Members can open any of the last 30 days' lessons (Past Lessons).
+   Stars by answers right the first time (3 → ★★★). Club Members can open any past lesson (Past Lessons; a missed day from the last 30 days mends the streak, Dec 7).
    Pages (the Pages card): Cream Linen and Evening Lamp free, Gilt-Edged Vellum for Club Members. */
 .rr-pad{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .rr-book{--ink:#2b2218;--soft:#6a5a44;--gold:#9a6a1c;--rule:rgba(110,80,40,.22);--edgeA:#efe6d2;--edgeB:#d8cbb0;
@@ -102,6 +102,7 @@ body[data-set="vellum"] .rr-book::after{content:"";position:absolute;inset:7px;b
 .rr-pl{appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;text-align:left;cursor:pointer;
   color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font:inherit}
 .rr-pl:hover{background:rgba(255,255,255,.1)}
+.rr-pl .s{display:flex;align-items:center;gap:1px}.rr-mini{width:13px;height:13px;fill:#f2be45;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.5))}.rr-mini-seal{display:inline-block;width:16px;height:16px;background:var(--rr-seal) center/contain no-repeat}.rr-pl .s .pk-key{width:22px;height:22px}   /* Dec 7: drawn stars and the gold keyhole in Past Lessons */
 .rr-pl .d{flex:none;width:76px;font:700 12px/1.3 Montserrat,system-ui,sans-serif;color:#f2be45;letter-spacing:.04em;text-transform:uppercase}
 .rr-pl .t{flex:1;min-width:0;font:600 15px/1.35 Georgia,serif}
 .rr-pl .t small{display:block;font:600 11.5px/1.3 Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.55);letter-spacing:.04em;text-transform:uppercase}
@@ -187,7 +188,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script src="reading-lessons.js?v=1121c"></script>
 <script>
@@ -401,16 +402,16 @@ function share(s,sk){
   try{ navigator.clipboard.writeText(txt).then(function(){ Parlor.toast("Result copied: paste it to a friend."); }); }catch(e){ Parlor.toast(txt); }
 }
 
-/* ---------- Past Lessons (Club): the last 30 days ---------- */
+/* ---------- Past Lessons (Club): every past day (Dec 7: was the last 30; a missed day from the last 30 still mends the streak) ---------- */
 function pastLessons(){
   var v=veil("rrPast"), b=v.firstChild, club=member(), items="";
-  for(var i=1;i<=30;i++){
-    var d=new Date(today); d.setDate(d.getDate()-i); var Lx=lessonFor(d); if(!Lx) continue; var r=rec(ymd(d));
-    items+='<button type="button" class="rr-pl'+(club?"":" lock")+'" data-k="'+ymd(d)+'"><span class="d">'+esc(shortDate(d))+'</span><span class="t"><small>'+esc(trackOf(d).name)+'</small>'+esc(Lx.title)+'</span><span class="s">'+(r?"★★★".slice(0,r.s)+(r.s?"":"✓"):club?"":"🔒")+'</span></button>';
+  for(var i=1;i<=400;i++){
+    var d=new Date(today); d.setDate(d.getDate()-i); if(d<EPOCH) break; var Lx=lessonFor(d); if(!Lx) continue; var r=rec(ymd(d));
+    items+='<button type="button" class="rr-pl'+(club?"":" lock")+'" data-k="'+ymd(d)+'"><span class="d">'+esc(shortDate(d))+'</span><span class="t"><small>'+esc(trackOf(d).name)+'</small>'+esc(Lx.title)+'</span><span class="s">'+(r?(r.s?new Array(r.s+1).join("<svg viewBox=\"0 0 40 40\" class=\"rr-mini\"><path d=\"M20 3.5l4.9 10.3 11.3 1.4-8.3 7.8 2.1 11.2L20 28.7l-10 5.5 2.1-11.2-8.3-7.8 11.3-1.4z\"/></svg>"):'<i class="rr-mini-seal"></i>'):club?"":'<i class="pk-key"></i>')+'</span></button>';
   }
   b.innerHTML='<p class="pk-kick">The Reading Room</p><h2>Past Lessons</h2>'+
-    (club?'<p class="rr-note">Any lesson from the last 30 days. Reading a day you missed mends your streak.</p>'
-         :'<div class="rr-club">Past lessons open with the <b>Club</b>: read any of the last 30 days, and a missed day mends your streak. Today’s lesson is always free.</div>')+
+    (club?'<p class="rr-note">Any past lesson. Reading a day you missed in the last 30 days mends your streak.</p>'
+         :'<div class="rr-club">Every past lesson opens with the <b>Club</b>, and a day you missed mends your streak. Today’s lesson is always free.</div>')+
     '<div class="rr-past">'+items+'</div><div class="pk-row" style="flex-wrap:wrap"></div>';
   var row=b.querySelector(".pk-row");
   if(!club){ var j=document.createElement("a"); j.className="pk-btn"; j.href="member.html"; j.textContent="Join the Club"; row.appendChild(j); }

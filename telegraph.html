@@ -6,7 +6,7 @@
 <title>The Telegraph Office · BrainWhim Puzzles</title>
 <meta name="description" content="The Telegraph Office: a daily coded telegram at BrainWhim. Every letter stands for another. Crack the code and read the day's message.">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Special+Elite&family=Courier+Prime:wght@700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="parlor-kit.css?v=1207a">
+<link rel="stylesheet" href="parlor-kit.css?v=1207b">
 <style>
 /* ===== The Telegraph Office (Puzzles & Brain Games, Oct 31): a daily coded telegram =====
    A cream telegram form lies on the honey-oak counter, its message pasted on in strips of ticker tape, in code:
@@ -293,7 +293,7 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
 <script src="bw-avatars.js?v=1206a"></script>
-<script src="parlor-kit.js?v=1207a"></script>
+<script src="parlor-kit.js?v=1207b"></script>
 <script src="bw-share.js?v=1121b"></script>
 <script src="telegraph-wires.js?v=1102a"></script>
 <script>
@@ -320,7 +320,7 @@ function makeKey(seed){ var r=rng(seed), a;
   var k={}; AZ.split("").forEach(function(c,i){ k[c]=a[i]; }); return k; }
 
 /* ---------- the puzzle ---------- */
-var today=new Date(), todayKey=ymd(today);
+var today=(window.Parlor&&Parlor.archDay&&Parlor.archDay(EPOCH))||new Date(), todayKey=ymd(today);
 var T=null;            /* {text, author, source, key{plain:code}, given{plain:1}, cells[], syms[]} */
 var guess={}, op={}, sel=null, cur=-1, hints=0, t0=0, done=false, mode="daily", lessonK=0;
 function build(w,seed,how){
@@ -590,8 +590,8 @@ function solved(){
   if(mode==="daily"&&!rec()){
     first=true; var r={s:st,h:hints,sec:secs}; store("bwTele:"+todayKey,JSON.stringify(r));
     var y=new Date(today); y.setDate(y.getDate()-1);
-    sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwTeleStreak",JSON.stringify(sk));
-    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r):null;
+    if(!(window.Parlor&&Parlor.arch)){ sk.n=sk.last===ymd(y)?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwTeleStreak",JSON.stringify(sk)); }
+    srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r,!!Parlor.arch):null;
   }
   setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(st,secs,first,sk,sv); }); },1900);
 }
@@ -606,7 +606,7 @@ function result(st,secs,first,sk,sv){
     '<p class="tg-note">'+(mode==="daily"?(first?"A new telegram arrives every day at midnight.":"You'd already decoded today's telegram; your first result is the one kept."):"Practice telegrams don't count toward your streak.")+'</p>'+
     '<div class="pk-row" style="flex-wrap:wrap"></div>';
   var row=b.querySelector(".pk-row");
-  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  if(mode==="daily"&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.arch&&Parlor.archNote?Parlor.archNote(sv):Parlor.dailyNote(sk.n||1,sv),row);
   function bt(label,fn){ var x=document.createElement("button"); x.type="button"; x.className="pk-btn"; x.textContent=label; x.onclick=fn; row.appendChild(x); return x; }
   if(mode==="daily") bt("Share Result",function(){ share(st,secs,sk); });
   bt(mode==="practice"?"Another Telegram":"Play It Again",function(){ v.classList.remove("on"); if(mode==="practice") startPractice(); else startDaily(true); });
