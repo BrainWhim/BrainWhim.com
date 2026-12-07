@@ -497,6 +497,31 @@ function ringHtml(member,keys){
   return h+'</div>';
 }
 
+/* Dec 7: the keyring row on Your Seat (hub pages call BWAvatar.seatKeys(rankLineEl) when a player is signed in) */
+var KRCSS='.bwa-krow{display:inline-flex;align-items:center;gap:2px;margin:8px auto 0;padding:5px 10px 5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:rgba(255,255,255,.72);font:700 9.5px Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'+
+'.bwa-krow:hover{border-color:rgba(230,194,90,.6);color:#e6c25a}.bwa-krow span{margin-right:5px}'+
+'.bwa-krow img{width:34px;height:10px;object-fit:contain;margin:0 -7px 0 0;transform:rotate(-38deg);filter:drop-shadow(1px 1.5px 1px rgba(0,0,0,.6))}.bwa-krow img:last-of-type{margin-right:0}'+
+'.bwa-krow em{font-style:normal;margin-left:6px;letter-spacing:0;color:#e6c25a}#seatKeys{display:block;text-align:center}#seatKeys[hidden]{display:none}'+
+'.seat-ck{display:inline-block;width:30px;height:9px;object-fit:contain;margin:0 6px 0 -2px;vertical-align:1px;transform:rotate(-24deg);filter:drop-shadow(1px 1.5px 1px rgba(0,0,0,.55))}';
+function krCss(){if(document.getElementById("bwaKrCss"))return;var st=document.createElement("style");st.id="bwaKrCss";st.textContent=KRCSS;document.head.appendChild(st)}
+function keyRow(el){
+  if(!el)return;krCss();
+  function paint(k){var u=myUser(),ks=u&&!u.is_anonymous?keyList(k):[];el.hidden=!ks.length;if(!ks.length){el.innerHTML="";return}
+    var max=5,h='';ks.slice(0,max).forEach(function(x){h+='<img src="'+keyImg(x.kind)+'" alt="" title="'+esc((x.kind==="gold"?"Gold key: ":"Silver key: ")+KEYROOMS[x.g])+'">'});
+    if(ks.length>max)h+='<em>+'+(ks.length-max)+'</em>';
+    el.innerHTML='<button type="button" class="bwa-krow" aria-label="Your keyring: '+ks.length+' key'+(ks.length>1?'s':'')+'"><span>Keyring</span>'+h+'</button>';
+    el.firstChild.onclick=function(){studio({ring:true})}}
+  paint(keysCached());keysLoad().then(paint);
+}
+function seatKeys(srk){
+  if(!srk||!srk.parentNode)return;krCss();
+  [].forEach.call(srk.querySelectorAll(".seat-club"),function(c){if(!c.querySelector(".seat-ck"))c.insertAdjacentHTML("afterbegin",'<img class="seat-ck" src="'+keyImg("club")+'" alt="">')});
+  var el=document.getElementById("seatKeys");if(!el){el=document.createElement("div");el.id="seatKeys";el.hidden=true}
+  if(el.previousSibling!==srk)srk.parentNode.insertBefore(el,srk.nextSibling);
+  keyRow(el);
+  if(!el._w&&window.BW&&BW.onChange){el._w=1;BW.onChange(function(){var u=myUser();if(!u||u.is_anonymous){el.hidden=true;el.innerHTML=""}})}
+}
+
 window.BWAvatar={svg:avatar,html:html,resolve:resolve,rank:rankOf,RANKS:RANKS,CHARMS:CHARMS,FAMILIES:FAMS,charm:charmSvg,
-  studio:studio,close:close,earn:earn,keys:keysLoad,keyRooms:KEYROOMS,keyImg:keyImg,earned:earned,fetch:fetchProfiles,cols:COLS};
+  studio:studio,close:close,earn:earn,keys:keysLoad,keyRow:keyRow,seatKeys:seatKeys,keyRooms:KEYROOMS,keyImg:keyImg,earned:earned,fetch:fetchProfiles,cols:COLS};
 })();
