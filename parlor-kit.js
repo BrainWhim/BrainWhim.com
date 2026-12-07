@@ -1194,11 +1194,19 @@
       if (nk) box.appendChild(keyCard(nk));
       else if (!member) clubCard();   /* the day a key is earned is for the key, not the Club card */
     }
+    /* Dec 7: the line names what the Club adds in THIS room: the Shield, its past days, its own Club sets */
+    function clubLine() {
+      var past = C.game === "reading" ? "every past lesson" : C.game === "writing" ? "every past prompt" : (C.archive !== false ? "every past puzzle in the Catch-up Archive" : "");
+      var cs = (C.sets || []).filter(function (s) { return s && s.club; }).map(function (s) { return String(s.name || "").replace(/^The /, ""); });
+      var setTxt = cs.length ? "the " + cs.join(" and ") + " " + String(cs.length > 1 ? (C.setsLabel || "sets") : (C.setWord || "set")).toLowerCase() : "";
+      var parts = ["a weekly Streak Shield"]; if (past) parts.push(past); if (setTxt) parts.push(setTxt);
+      return "Club Members get " + (parts.length > 2 ? parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1] : parts.join(" and ")) + ".";
+    }
     /* signed in but not in the Club: what the Club adds (perks that exist only) */
     function clubCard() {
       var c = mk("div", "pk-clubcard");
       var hd = mk("b", "t"); hd.appendChild(mk("i", "pk-shield")); hd.appendChild(document.createTextNode("Keep Your Streak Safe")); c.appendChild(hd);
-      c.appendChild(mk("p", "", "Club Members get a weekly Streak Shield: miss a day and your streak is safe."));
+      c.appendChild(mk("p", "", clubLine()));
       c.appendChild(btn("See the Club", "", function () { location.href = "member.html"; }));
       box.appendChild(c);
     }
