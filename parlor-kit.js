@@ -1148,8 +1148,21 @@
   P.dailyFinish = async function (day, result, catchup) {
     if (!C.daily || !realUser()) return null;
     if (dailySyncing) { try { await dailySyncing.p; } catch (e) {} }   /* device days go up first, so the streak counts them */
-    return takeServer(await rpc("bw_puzzle_finish", { p_game: C.game, p_day: day, p_result: result || null, p_catchup: !!catchup }));
+    var pb = dailyLive ? (dailyLive.best || 0) : (localStreak().best || 0);   /* the best run before this finish (Dec 7: streak keys) */
+    var r = takeServer(await rpc("bw_puzzle_finish", { p_game: C.game, p_day: day, p_result: result || null, p_catchup: !!catchup }));
+    if (r) { var nb = r.best || 0; r.newKey = pb < 30 && nb >= 30 ? "gold" : pb < 7 && nb >= 7 ? "silver" : null; if (r.newKey && window.BWAvatar && BWAvatar.keys) BWAvatar.keys(); }
+    return r;
   };
+  /* Dec 7: a streak key earned just now (silver at 7 days in a row, gold at 30; kept forever, on the keyring) */
+  function keyCard(kind) {
+    var c = mk("div", "pk-keynew " + kind), im = mk("img"); im.src = "cl/key-" + kind + ".webp?v=1207a"; im.alt = ""; c.appendChild(im);
+    var nm = (window.BWAvatar && BWAvatar.keyRooms && BWAvatar.keyRooms[C.game]) || C.title || "This Room", t = mk("div", "pk-keytxt");
+    t.appendChild(mk("b", "", "A " + (kind === "gold" ? "Gold" : "Silver") + " Key for " + nm));
+    t.appendChild(mk("p", "", (kind === "gold" ? "Thirty" : "Seven") + " days in a row. It\u2019s yours to keep, on your keyring."));
+    c.appendChild(t);
+    if (window.BWAvatar && BWAvatar.studio) { c.setAttribute("role", "button"); c.tabIndex = 0; c.addEventListener("click", function () { BWAvatar.studio({ ring: true }); }); }
+    return c;
+  }
   P.dailyStreak = function () { return dailyLive; };
   P.dailySync = dailySync;
   /* the streak card in a result window: n = the streak shown; server = what dailyFinish returned (or null) */
@@ -1157,9 +1170,9 @@
     var box = mk("div", "pk-streak");
     function guest() {
       box.className = "pk-streak";
-      var days = Math.max(1, n || 1);
-      box.appendChild(mk("b", "t", days > 1 ? "Keep Your " + days + "-Day Streak" : "Start a Streak That Lasts"));
-      box.appendChild(mk("p", "", (days > 1 ? "Right now it's kept on this device only. " : "Come back tomorrow to make it 2 days. ") + "Create a free account and your streak is saved, on any phone or computer."));
+      var days = Math.max(1, n || 1), kk = days >= 30 ? "gold" : days >= 7 ? "silver" : "";
+      box.appendChild(mk("b", "t", kk ? "Your " + (kk === "gold" ? "Gold" : "Silver") + " Key Is Waiting" : days > 1 ? "Keep Your " + days + "-Day Streak" : "Start a Streak That Lasts"));
+      box.appendChild(mk("p", "", kk ? days + " days in a row, kept on this device only. Create a free account and your streak is saved, on any phone or computer, with this room's " + kk + " key to keep." : (days > 1 ? "Right now it's kept on this device only. " : "Come back tomorrow to make it 2 days. ") + "Create a free account and your streak is saved, on any phone or computer."));
       box.appendChild(btn("Create a Free Account", "", async function () {
         if (!window.BW) return;
         var a = await BW.openAuth({ reason: "Create a free account to keep your puzzle streak, on any phone or computer." });
@@ -1176,7 +1189,10 @@
         if (sv && sv.shielded) { var d = new Date(sv.shielded + "T12:00:00"); box.appendChild(mk("p", "pk-gold", "Your Streak Shield covered " + ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()] + ", so your streak is safe.")); }
         else if (member && r.shieldReady) box.appendChild(mk("p", "pk-gold", "Streak Shield ready: miss a day and your streak is safe."));
       }
-      if (!member) { box.className = "pk-streak saved plain"; var f = box.firstChild; if (f && r) f.textContent = "✓ Your streak is saved to your account."; clubCard(); }
+      var nk = sv && sv.newKey;
+      if (!member) { box.className = "pk-streak saved plain"; var f = box.firstChild; if (f && r) f.textContent = "✓ Your streak is saved to your account."; }
+      if (nk) box.appendChild(keyCard(nk));
+      else if (!member) clubCard();   /* the day a key is earned is for the key, not the Club card */
     }
     /* signed in but not in the Club: what the Club adds (perks that exist only) */
     function clubCard() {
@@ -1296,6 +1312,7 @@
     box.appendChild(mk("p", "", niceD(d) + "."));
     if (sv && sv.ok) box.appendChild(mk("p", "pk-gold", "This day is mended: your streak is now " + (sv.n || 0) + " day" + (sv.n === 1 ? "" : "s") + "."));
     else box.appendChild(mk("p", "", d >= cut && realUser() ? "Your result is kept on your calendar." : "Your result is kept on your calendar in the Catch-up Archive."));
+    if (sv && sv.newKey) box.appendChild(keyCard(sv.newKey));
     var r = mk("div", "pk-row"); r.style.flexWrap = "wrap";
     r.appendChild(btn("Catch-up Archive", "", function () { var v = $("#pkEnd"); if (v) v.classList.remove("on"); [].forEach.call(document.querySelectorAll(".pk-veil.on"), function (x) { x.classList.remove("on"); }); P.archive(); }));
     r.appendChild(btn("Back to Today", "", function () { location.href = archUrl(null); }));

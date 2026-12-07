@@ -396,6 +396,11 @@ var CSS='.bwa-veil{position:fixed;inset:0;z-index:2147480000;display:none;align-
 '.bwa-btn.quiet{background:transparent;color:rgba(255,255,255,.75)}'+
 '.bwa-btn[disabled]{opacity:.5;cursor:default}'+
 '.bwa-av{display:inline-flex;flex:none;line-height:0}.bwa-av svg{width:100%;height:100%}'+
+'.bwa-h.bwa-ringh{display:block}.bwa-ringh span{margin-left:8px}@media (max-width:480px){.bwa-ringh span{margin-left:0}}.bwa-ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}'+
+'.bwa-key{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font:600 10.5px Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.88);text-align:center;line-height:1.2}'+
+'.bwa-key img{width:86px;height:25px;object-fit:contain;transform:rotate(-14deg);margin:7px 0 9px;filter:drop-shadow(1px 2.5px 2px rgba(0,0,0,.55))}'+
+'.bwa-key small{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e6c25a}.bwa-key.silver small{color:#d3dae2}'+
+'.bwa-key.club{border-color:rgba(230,194,90,.5);background:rgba(230,194,90,.09)}'+
 '@media (max-width:480px){.bwa-h{display:block}.bwa-h span{display:block;margin-top:2px}.bwa-h em{margin-left:6px}.bwa-top{gap:10px}.bwa-top .bwa-big svg{width:104px;height:104px}.bwa-grid{grid-template-columns:repeat(4,1fr)}}';
 var veil=null,box=null;
 function ensureUI(){
@@ -407,7 +412,7 @@ function ensureUI(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&veil.classList.contains("on"))close()});
 }
 function close(){if(veil)veil.classList.remove("on")}
-function studio(){
+function studio(o){
   ensureUI();
   var u=myUser(),p=myProfile();
   var guest=!u||u.is_anonymous||(p&&p.is_guest);
@@ -420,7 +425,7 @@ function studio(){
   }
   p=p||{};
   var noCols=!("avatar" in p);
-  var member=!!p.member,cur=resolve(p),pick=cur.id,charmPick=cur.charm,have=earned(),rk=rankOf(p.skill_points),peek=null;   /* peek: a Club avatar tried on by a non-member (Dec 6) */
+  var keys=keysCached(),member=!!p.member,cur=resolve(p),pick=cur.id,charmPick=cur.charm,have=earned(),rk=rankOf(p.skill_points),peek=null;   /* peek: a Club avatar tried on by a non-member (Dec 6) */
   function render(){
     var show=peek||pick,a=BY[show];
     var nextTxt=rk.next!=null?(rk.pts+" points · "+(rk.next-rk.pts)+" more for "+rk.nextName):(rk.pts+" points · the top rank");
@@ -436,7 +441,7 @@ function studio(){
     h+='<button type="button" class="bwa-pick'+(!charmPick?' on':'')+'" data-ch=""><span class="bwa-none">None</span><span>No Charm</span></button>';
     CHARMS.forEach(function(c){var got=have.indexOf(c.id)>=0;
       h+='<button type="button" class="bwa-pick'+(c.id===charmPick?' on':'')+(got?'':' lock')+'" data-ch="'+c.id+'">'+charmSvg(c.id,48,false)+'<span>'+esc(c.name)+'</span></button>'});
-    h+='</div><p class="bwa-note" id="bwaNote">'+(peek?'Trying on a Club avatar. Club Members can wear it in every room. <a href="member.html" style="color:#e6c25a">See the Club</a>':noCols?'Saving avatars switches on once the database update is run.':'')+'</p>';
+    h+='</div>'+ringHtml(member,keys)+'<p class="bwa-note" id="bwaNote">'+(peek?'Trying on a Club avatar. Club Members can wear it in every room. <a href="member.html" style="color:#e6c25a">See the Club</a>':noCols?'Saving avatars switches on once the database update is run.':'')+'</p>';
     h+='<div class="bwa-row"><button class="bwa-btn go" type="button" data-a="save"'+(noCols||peek?' disabled':'')+'>Save</button><button class="bwa-btn quiet" type="button" data-a="close">Cancel</button></div>';
     box.innerHTML=h;
     var note=box.querySelector("#bwaNote");
@@ -461,8 +466,33 @@ function studio(){
   }
   render();veil.classList.add("on");
   syncCharms();
+  function toRing(){var r=o&&o.ring&&box.querySelector(".bwa-ringh");if(r)r.scrollIntoView({block:"start"})}
+  toRing();
+  keysLoad().then(function(k){if(JSON.stringify(k)!==JSON.stringify(keys)){keys=k;if(veil.classList.contains("on")){render();toRing()}}});
+}
+
+/* ---------- streak keys (Dec 7): a silver key for 7 days in a row in a daily room, gold for 30; kept forever.
+   From the account's best run in each room (sql/supabase-keys.sql, bw_puzzle_keys); accounts only. One key per room
+   on the keyring (the best one), plus the Club key for members. Pictures: cl/key-silver|gold|club.webp. ---------- */
+var KEYROOMS={orrery:"The Orrery",observatory:"The Observatory",telegraph:"The Telegraph Office",nighttrain:"The Night Train",gardenplots:"The Garden Plots",
+  countinghouse:"The Counting House",harbor:"The Harbor",study:"The Locked Study",maproom:"The Map Room",clockmaker:"The Clockmaker\u2019s Bench",
+  printshop:"The Print Shop",reading:"The Reading Room",writing:"The Writing Desk"};
+function keyImg(kind){return "cl/key-"+kind+".webp?v=1207a"}
+function keysCached(){var u=myUser();if(!u)return [];try{return JSON.parse(localStorage.getItem("bwKeys:"+u.id)||"[]")}catch(e){return []}}
+function keysLoad(){var c=client(),u=myUser();if(!c||!u||u.is_anonymous)return Promise.resolve([]);
+  return Promise.resolve(c.rpc("bw_puzzle_keys")).then(function(r){var k=r&&!r.error&&r.data&&r.data.ok?(r.data.keys||[]):null;if(!k)return keysCached();
+    try{localStorage.setItem("bwKeys:"+u.id,JSON.stringify(k))}catch(e){}return k},function(){return keysCached()})}
+function keyList(k){var out=[];[].concat(k||[]).forEach(function(x){if(x&&KEYROOMS[x.g]&&x.b>=7)out.push({g:x.g,kind:x.b>=30?"gold":"silver"})});
+  out.sort(function(a,b){return a.kind!==b.kind?(a.kind==="gold"?-1:1):(KEYROOMS[a.g]<KEYROOMS[b.g]?-1:1)});return out}
+function ringHtml(member,keys){
+  var ks=keyList(keys),h='<div class="bwa-h bwa-ringh">Your Keyring<span>'+(ks.length?'7 days in a row earns a room\u2019s silver key; 30, its gold. Yours to keep.':'Play a daily room 7 days in a row to earn its silver key; 30 days for gold. Keys are yours to keep.')+'</span></div>';
+  if(!member&&!ks.length)return h;
+  h+='<div class="bwa-ring">';
+  if(member)h+='<div class="bwa-key club"><img src="'+keyImg("club")+'" alt=""><span>The Club</span><small>Club Key</small></div>';
+  ks.forEach(function(k){h+='<div class="bwa-key '+k.kind+'"><img src="'+keyImg(k.kind)+'" alt=""><span>'+esc(KEYROOMS[k.g].replace(/^The /,""))+'</span><small>'+(k.kind==="gold"?"Gold":"Silver")+'</small></div>'});
+  return h+'</div>';
 }
 
 window.BWAvatar={svg:avatar,html:html,resolve:resolve,rank:rankOf,RANKS:RANKS,CHARMS:CHARMS,FAMILIES:FAMS,charm:charmSvg,
-  studio:studio,close:close,earn:earn,earned:earned,fetch:fetchProfiles,cols:COLS};
+  studio:studio,close:close,earn:earn,keys:keysLoad,keyRooms:KEYROOMS,keyImg:keyImg,earned:earned,fetch:fetchProfiles,cols:COLS};
 })();
