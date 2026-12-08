@@ -108,16 +108,18 @@
     }
     S.session = session; S.user = u;
     var recovering = event === "PASSWORD_RECOVERY" || (flag("bwRecovery") === "1" && u && (event === "INITIAL_SESSION" || event === "SIGNED_IN"));
-    if (event === "SIGNED_OUT") { flag("bwRecovery", null); S.profile = null; S.loadedFor = null; }
+    if (event === "SIGNED_OUT") { flag("bwRecovery", null); S.profile = null; S.loadedFor = null; S.loading = null; }
     var done = function () {
       S.ready = true;
       if (S.firstRes) { S.firstRes(); S.firstRes = null; }
       notify(event);
       if (recovering && u && !S.recoveryShown) { S.recoveryShown = true; flag("bwRecovery", "1"); openAuth({ state: "recovery" }); }
     };
-    if (u && S.loadedFor !== u.id) {
-      loadProfile(u).then(done, done);
-    } else done();
+    /* Dec 8: getSession and the auth listener can both arrive on load for the same user; the second one used to
+       call done() while the first was still loading the profile, so pages heard "ready, not a member" (a Club
+       Member's past-day puzzle was sent back to today). Both now wait for the same profile load. */
+    if (u && S.loadedFor !== u.id) S.loading = loadProfile(u);
+    if (u && S.loading) S.loading.then(done, done); else done();
   }
   function loadProfile(u) {
     S.loadedFor = u.id;
