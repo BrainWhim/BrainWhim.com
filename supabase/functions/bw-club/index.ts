@@ -15,6 +15,12 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SITE = "https://brainwhim.com";
+// the renewal terms Checkout shows above the pay button (keep in step with member.html and terms.html)
+const RENEW_TEXT: Record<string, string> = {
+  month: "Your Club membership renews automatically at $4.99 a month, charged to this card, until you cancel. Cancel online anytime from Manage Membership at brainwhim.com/member.html. Your perks continue to the end of the month you've paid for.",
+  year: "Your Club membership renews automatically at $39.99 a year, charged to this card, until you cancel. Cancel online anytime from Manage Membership at brainwhim.com/member.html. Your perks continue to the end of the year you've paid for.",
+  found: "Your Founding membership renews automatically at $29.99 a year, charged to this card, until you cancel, and your price stays $29.99 for as long as it renews without a break. Cancel online anytime from Manage Membership at brainwhim.com/member.html. Your perks continue to the end of the year you've paid for.",
+};
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -144,6 +150,13 @@ Deno.serve(async (req) => {
         line_items: [{ price, quantity: 1 }],
         metadata: { uid: user.id, plan },
         subscription_data: { metadata: { uid: user.id, plan } },
+        // auto-renewal terms shown right above the pay button, and a required "I agree" box
+        // (needs the Terms of Service URL set in Stripe: Settings > Business > Public details)
+        consent_collection: { terms_of_service: "required" },
+        custom_text: {
+          submit: { message: RENEW_TEXT[plan] },
+          terms_of_service_acceptance: { message: "I agree to the BrainWhim [Terms of Service](" + SITE + "/terms.html) and [Refund Policy](" + SITE + "/refunds.html), and that my Club membership renews automatically until I cancel." },
+        },
         success_url: SITE + "/member.html?joined=1",
         cancel_url: SITE + "/member.html",
       });
