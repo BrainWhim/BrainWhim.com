@@ -498,7 +498,7 @@ function ringHtml(member,keys){
 }
 
 /* Dec 7: the keyring row on Your Seat (hub pages call BWAvatar.seatKeys(rankLineEl) when a player is signed in) */
-var KRCSS='.bwa-krow{display:inline-flex;align-items:center;gap:2px;margin:8px auto 0;padding:5px 10px 5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:rgba(255,255,255,.72);font:700 9.5px Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'+
+var KRCSS='.bwa-krow{display:inline-flex;align-items:center;gap:2px;max-width:100%;box-sizing:border-box;white-space:nowrap;margin:8px auto 0;padding:5px 10px 5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:rgba(255,255,255,.72);font:700 9.5px Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'+
 '.bwa-krow:hover{border-color:rgba(230,194,90,.6);color:#e6c25a}.bwa-krow span{margin-right:5px}'+
 '.bwa-krow img{width:34px;height:10px;object-fit:contain;margin:0 -7px 0 0;transform:rotate(-38deg);filter:drop-shadow(1px 1.5px 1px rgba(0,0,0,.6))}.bwa-krow img:last-of-type{margin-right:0}'+
 '.bwa-krow em{font-style:normal;margin-left:6px;letter-spacing:0;color:#e6c25a}#seatKeys{display:block;text-align:center}#seatKeys[hidden]{display:none}'+
@@ -510,7 +510,11 @@ function keyRow(el){
     var max=5,h='';ks.slice(0,max).forEach(function(x){h+='<img src="'+keyImg(x.kind)+'" alt="" title="'+esc((x.kind==="gold"?"Gold key: ":"Silver key: ")+KEYROOMS[x.g])+'">'});
     if(ks.length>max)h+='<em>+'+(ks.length-max)+'</em>';
     el.innerHTML='<button type="button" class="bwa-krow" aria-label="Your keyring: '+ks.length+' key'+(ks.length>1?'s':'')+'"><span>Keyring</span>'+h+'</button>';
-    el.firstChild.onclick=function(){studio({ring:true})}}
+    el.firstChild.onclick=function(){studio({ring:true})};
+    /* Dec 7: never wider than the Seat card: drop keys from the end (the +N count grows) until the pill fits */
+    var b=el.firstChild;function fit(){var w=el.clientWidth;if(!w)return;var im=b.querySelectorAll("img"),em=b.querySelector("em"),n=im.length;
+      while(b.scrollWidth>w&&n>1){im[--n].remove();if(!em){em=document.createElement("em");b.appendChild(em)}em.textContent="+"+(ks.length-n)}}
+    fit();if(window.requestAnimationFrame)requestAnimationFrame(fit);setTimeout(fit,400)}
   paint(keysCached());keysLoad().then(paint);
 }
 function seatKeys(srk){
