@@ -1254,13 +1254,28 @@
   function archGate(snap) {
     if (!P.arch || !snap || !snap.ready) return;
     if (snap.member) { if (!P._archSat) { P._archSat = true; if (!seated) P.sitHouse(); } return; }
-    try { sessionStorage.setItem("bwArchNo", "1"); } catch (e) {}
+    try { sessionStorage.setItem("bwArchNo", P.arch); } catch (e) {}
     location.replace(archUrl(null));
   }
   function archSaid() {
     var no = null; try { no = sessionStorage.getItem("bwArchNo"); sessionStorage.removeItem("bwArchNo"); } catch (e) {}
-    if (no) setTimeout(function () { P.toast("Past puzzles open with the Club."); }, 900);
+    if (no) setTimeout(function () { P.archPitch(/^\d{4}-\d{2}-\d{2}$/.test(no) ? no : null); }, 900);
   }
+  /* Dec 8 (Judy): a past day tried without the Club gets a centered gold window, not a small toast */
+  P.archPitch = function (k) {
+    if (!C || !C.daily) return;
+    if (!el.archPitch) { el.archPitch = modal("pkArchClub"); el.archPitch.box.classList.add("pk-acp"); }
+    sheet(null); closeAll();
+    var b = el.archPitch.box, d = k ? dOf(k) : null,
+      noun = C.game === "reading" ? "lesson" : C.game === "writing" ? "prompt" : "puzzle", Noun = noun.charAt(0).toUpperCase() + noun.slice(1);
+    b.innerHTML = '<i class="pk-acp-coin" aria-hidden="true"></i><p class="pk-kick">' + (C.title || "") + '</p><h2>Past ' + Noun + 's Open with\u00a0the\u00a0Club</h2>' +
+      (d && !isNaN(d) ? '<p class="pk-acp-day">' + niceD(d) + ' is waiting in the Catch-up Archive.</p>' : "") +
+      '<p>Club Members can play every past ' + noun + ', and finishing a day you missed in the last 30 days mends your streak. Today\u2019s ' + noun + ' is always free.</p>' +
+      '<div class="pk-row pk-ac-row"></div>';
+    var row = b.querySelector(".pk-ac-row"), j = mk("a", "pk-btn primary", "Join the Club"); j.href = "member.html"; row.appendChild(j);
+    row.appendChild(btn("Not Now", "quiet", function () { el.archPitch.veil.classList.remove("on"); }));
+    el.archPitch.veil.classList.add("on");
+  };
   function recOf(k) { try { return JSON.parse(store(C.daily.key + k) || "null"); } catch (e) { return null; } }
   var STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5l4.9 10.3 11.3 1.4-8.3 7.8 2.1 11.2L20 28.7l-10 5.5 2.1-11.2-8.3-7.8 11.3-1.4z"/></svg>';
   var SEAL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#3a2808" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1307,7 +1322,7 @@
     [].forEach.call(b.querySelectorAll("button.pk-ac-d"), function (x) { x.onclick = function () {
       var k = x.getAttribute("data-k");
       if (k === "today") { if (P.arch) location.href = archUrl(null); else { el.arch.veil.classList.remove("on"); if (!seated) P.openSeat(); } return; }
-      if (!isMember()) { P.toast("Past puzzles open with the Club."); return; }
+      if (!isMember()) { P.archPitch(k); return; }
       if (k === P.arch) { el.arch.veil.classList.remove("on"); return; }
       location.href = archUrl(k);
     }; });
