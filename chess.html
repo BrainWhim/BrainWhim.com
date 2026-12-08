@@ -109,8 +109,8 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
-<script src="bw-avatars.js?v=1207c"></script>
-<script src="parlor-kit.js?v=1207d"></script>
+<script src="bw-avatars.js?v=1207d"></script>
+<script src="parlor-kit.js?v=1207e"></script>
 <script id="csEngine">
 /* =================== chess rules (no drawing here) ===================
    Board: 64 squares, index = row*8 + col, row 0 = Black's back rank (rank 8). Pieces are letters: white upper case, black lower case, "" empty.
@@ -400,7 +400,7 @@ var DESIGNS={
   walnut:design({name:"Limestone",ph:{f:.0493},seed:73,sqType:"stone",sqL:[226,217,198],sqD:[70,79,89],sqWear:.15,crack:0,border:[162,166,172],borderType:"pewter",
     sD:{base:[70,79,89],lay:.2,cloud:.16},sL:{base:[228,219,200],lay:.06,cloud:.1},pieces:"classic",dots:["#e4dbc8","#464f59"]}),
   /* Dec 7 (Club): Rose Quartz: pale rose quartz and smoky taupe stone, a rose-gold painted edge, for the Rose Gold · Onyx set */
-  rose:design({name:"Rose Quartz",ph:{f:.0493},seed:89,sqType:"marble",sqL:[234,188,187],sqD:[144,125,111],sqWear:.1,crack:0,border:[214,150,128],borderType:"brass",stencil:[196,132,112],
+  rose:design({name:"Rose Quartz",ph:{f:.0493},seed:89,sqType:"marble",sqL:[234,188,187],sqD:[144,125,111],sqWear:.1,crack:0,border:[214,150,128],borderType:"brass",stencil:[196,132,112],table:"cs-table-rose",
     mL:{base:[238,194,192],cloud:[246,214,212],vein:[252,232,230],amt:.4},mD:{base:[144,125,111],cloud:[126,108,96],vein:[196,180,168],amt:.45,pw:12},pieces:"gold",dots:["#eabcbb","#8f7c6e"]})
 };
 /* Judy's piece sets (the same files the old chess room used); heights in table units, so they scale with the table */
@@ -425,15 +425,15 @@ function applyDesign(k){
 }
 /* photo tables (Nov 19, Judy's ChatGPT pictures in cs/): her garden table, each style's border, and 64 squares each cut
    from a different spot (and turn) of its tile, composed on a canvas; the drawn table shows until the pictures are in */
-var CSV="1207a",csImg={},csReady={};
+var CSV="1207b",csImg={},csReady={};
 function csLoad(f,cb){ if(csImg[f]){ if(csImg[f].complete&&csImg[f].naturalWidth) cb(); else csImg[f].addEventListener("load",cb); return; }
   var im=new Image(); im.onload=cb; im.src="cs/"+f+".webp?v="+CSV; csImg[f]=im; }
-(function(){ Object.keys(DESIGNS).forEach(function(k){ var fs=["cs-table","t-"+k+"-L","t-"+k+"-D"],left=fs.length;
+(function(){ Object.keys(DESIGNS).forEach(function(k){ var fs=[DESIGNS[k].table||"cs-table","t-"+k+"-L","t-"+k+"-D"],left=fs.length;
   fs.forEach(function(f){ csLoad(f,function(){ if(--left) return; csReady[k]=1; if(curDesign===k){ curDesign=null; applyDesign(k); } }); }); }); })();
 function photoTable(d,k){
   var N=1400,R=N/2,c=document.createElement("canvas");c.width=c.height=N;var g=c.getContext("2d");
   g.fillStyle="rgb("+d.top.join(",")+")";g.fillRect(0,0,N,N);
-  g.drawImage(csImg["cs-table"],0,0,N,N);
+  g.drawImage(csImg[d.table||"cs-table"],0,0,N,N);
   var half=BH*R,sq=2*half/8,x0=R-half,rr=rng(d.seed+101),tL=csImg["t-"+k+"-L"],tD=csImg["t-"+k+"-D"];
   for(var r=0;r<8;r++)for(var cc=0;cc<8;cc++){
     var t=(r+cc)%2?tD:tL,tw=t.naturalWidth,cw=tw*(.42+rr()*.16),sx=rr()*(tw-cw),sy=rr()*(tw-cw),rot=Math.floor(rr()*4);

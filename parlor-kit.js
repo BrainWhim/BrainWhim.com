@@ -1327,7 +1327,17 @@
     box.appendChild(r);
     /* the room's own "Streak" fact shows the mended streak, or a dash (a past day doesn't touch it) */
     setTimeout(function () { var m = box.closest(".pk-modal"); if (!m) return; [].forEach.call(m.querySelectorAll("small,span,i,em"), function (x) {
-      if (x.children.length || !/^streak$/i.test(x.textContent.trim()) || box.contains(x)) return; var v = x.previousElementSibling; if (v && !v.children.length) v.textContent = sv && sv.ok ? String(sv.n || 0) : "\u2013"; }); }, 0);
+      if (x.children.length || !/^streak$/i.test(x.textContent.trim()) || box.contains(x)) return; var v = x.previousElementSibling; if (v && !v.children.length) v.textContent = sv && sv.ok ? String(sv.n || 0) : "\u2013"; }); 
+      /* a past day (Dec 7, Judy): drop the room's "every day at midnight / today's / tomorrow" sentences and its
+         Play It Again + Back to the Puzzles buttons (the archive card has its own two), so the window fits a phone */
+      var TD = /midnight|\btoday|tomorrow/i;
+      [].forEach.call(m.querySelectorAll("p,div,span,small"), function (x) {
+        if (box.contains(x) || x.children.length || !TD.test(x.textContent)) return;
+        var keep = (x.textContent.match(/[^.!?]+[.!?]+\S*\s*|[^.!?]+$/g) || []).filter(function (z) { return !TD.test(z); }).join("").trim();
+        if (keep) x.textContent = keep; else x.style.display = "none"; });
+      [].forEach.call(m.querySelectorAll("button,a"), function (x) {
+        if (!box.contains(x) && /^(Play It Again|Back to the Puzzles)$/i.test(x.textContent.trim())) x.style.display = "none"; });
+    }, 0);
     return box;
   };
 

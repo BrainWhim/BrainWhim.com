@@ -309,8 +309,8 @@ function avatar(id,o){
   var ringed=o.ring!=null&&o.ring>=0,rg=ringed?ring(p,o.ring):{d:"",g:""};
   var ch=o.charm&&CH[o.charm]?charm(p,o.charm,ringed):{d:"",g:""};
   /* Dec 7: Club Members always wear the gold Club key, a small coin at the bottom left (the charm sits bottom right) */
-  var ky={d:"",g:""};if(o.key){var kc=ringed?9:14;ky.d=charmDefs(p+"k");
-    ky.g='<g transform="translate('+kc+' '+(ringed?91:86)+')"><circle r="12.5" fill="#0d1430" stroke="url(#'+p+'kcmg)" stroke-width="1.8"/><circle r="10.6" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>'+
+  var ky={d:"",g:""};if(o.key){var kc=ringed?6:13;ky.d=charmDefs(p+"k");
+    ky.g='<g transform="translate('+kc+' '+(ringed?92:87)+') scale('+(ringed?1.45:1.2)+')"><circle r="12.5" fill="#0d1430" stroke="url(#'+p+'kcmg)" stroke-width="1.8"/><circle r="10.6" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>'+
       '<image href="cl/key-club.webp?v=1207a" x="-11.5" y="-3.3" width="23" height="6.3" transform="rotate(-40)" preserveAspectRatio="xMidYMid meet"/></g>'}
   var vb=ringed?"-27 -27 154 154":(ch.g?"-4 -4 112 112":"-4 -4 108 108");
   var sz=o.size||110,title=o.title||a.name;
