@@ -1146,6 +1146,7 @@
   }
   /* a first finish of a day's puzzle: saved to the account (resolves to the account's streak, or null for guests/offline) */
   P.dailyFinish = async function (day, result, catchup) {
+    if (catchup && P.arch) archMark(P.arch);
     if (!C.daily || !realUser()) return null;
     if (dailySyncing) { try { await dailySyncing.p; } catch (e) {} }   /* device days go up first, so the streak counts them */
     var pb = dailyLive ? (dailyLive.best || 0) : (localStreak().best || 0);   /* the best run before this finish (Dec 7: streak keys) */
@@ -1276,6 +1277,10 @@
     row.appendChild(btn("Not Now", "quiet", function () { el.archPitch.veil.classList.remove("on"); }));
     el.archPitch.veil.classList.add("on");
   };
+  /* Dec 9 (Judy): days finished from the Catch-up Archive get a sage "Solved from the Archive" seal on the calendar */
+  function archSolved() { try { return JSON.parse(store("bwArchDone:" + C.game) || "{}") || {}; } catch (e) { return {}; } }
+  function archMark(k) { if (!C || !C.daily || !k) return; var o = archSolved(); if (o[k]) return; o[k] = 1; try { store("bwArchDone:" + C.game, JSON.stringify(o)); } catch (e) {} }
+  var ASEAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.8" r="10" fill="#1f3a22" opacity=".45"/><circle cx="12" cy="12" r="9.6" fill="#8fb58a" stroke="#e9cf86" stroke-width="1.6"/><path d="M7.6 12.3l3 3.1 5.9-6.6" fill="none" stroke="#fffbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function recOf(k) { try { return JSON.parse(store(C.daily.key + k) || "null"); } catch (e) { return null; } }
   var STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5l4.9 10.3 11.3 1.4-8.3 7.8 2.1 11.2L20 28.7l-10 5.5 2.1-11.2-8.3-7.8 11.3-1.4z"/></svg>';
   var SEAL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#3a2808" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1298,9 +1303,13 @@
     if (archMon > new Date(t.getFullYear(), t.getMonth(), 1)) archMon = new Date(t.getFullYear(), t.getMonth(), 1);
     var y = archMon.getFullYear(), mo = archMon.getMonth(), first = new Date(y, mo, 1), n = new Date(y, mo + 1, 0).getDate();
     var canPrev = first > f, canNext = new Date(y, mo + 1, 1) <= t, cut = new Date(t); cut.setDate(cut.getDate() - 30);
+    var recent = new Date(t); recent.setDate(recent.getDate() - 14); if (recent < f) recent = f;
+    var aDone = club ? archSolved() : {}, anyA = false, waiting = 0;
+    if (!club) for (var q = new Date(recent); q < t; q.setDate(q.getDate() + 1)) if (!recOf(ymdK(q))) waiting++;
+    var noun = C.game === "reading" ? "lesson" : C.game === "writing" ? "prompt" : "puzzle";
     var h = '<p class="pk-kick">' + (C.title || "") + '</p><h2>Catch-up Archive</h2>' +
       (club ? '<p class="pk-ac-note">Play any day you missed, or one you loved. A missed day from the last 30 days mends your streak.</p>'
-            : '<div class="pk-ac-club"><i class="pk-key"></i><p>Every past puzzle opens with the <b>Club</b>, and a day you missed mends your streak. Today’s puzzle is always free.</p></div>') +
+            : '<div class="pk-ac-club"><i class="pk-key"></i><p>' + (waiting ? '<b class="pk-ac-wait">' + waiting + " " + noun + (waiting === 1 ? " from the last two weeks is" : "s from the last two weeks are") + " waiting.</b> " : "") + 'Every past ' + noun + ' opens with the <b>Club</b>, and a day you missed mends your streak. Today’s ' + noun + ' is always free.</p></div>') +
       '<div class="pk-ac-head"><button type="button" class="pk-ac-nav" data-d="-1"' + (canPrev ? "" : " disabled") + ' aria-label="Earlier month">‹</button><b>' + MONS[mo] + " " + y + '</b><button type="button" class="pk-ac-nav" data-d="1"' + (canNext ? "" : " disabled") + ' aria-label="Later month">›</button></div>' +
       '<div class="pk-ac-grid' + (club ? "" : " lock") + '">' + ["S","M","T","W","T","F","S"].map(function (w) { return '<span class="pk-ac-w">' + w + "</span>"; }).join("");
     for (var i = 0; i < first.getDay(); i++) h += '<span class="pk-ac-e"></span>';
@@ -1310,9 +1319,14 @@
       if (+d === +t) { h += '<button type="button" class="' + cls + ' today' + (r ? " done" : "") + '" data-k="today"><b>' + dd + "</b><small>Today</small>" + marks(r) + "</button>"; continue; }
       if (r) cls += " done";
       if (P.arch === k) cls += " cur";
-      h += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + niceD(d) + (r ? ", played" : "") + '"><b>' + dd + "</b>" + marks(r) + "</button>";
+      var sol = club && r && aDone[k], lk = !club && !r && d >= recent;
+      if (sol) { cls += " arch"; anyA = true; }
+      if (!club && d >= recent) cls += " recent";
+      if (lk) cls += " lk";
+      h += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + niceD(d) + (sol ? ", solved from the Archive" : r ? ", played" : lk ? ", opens with the Club" : "") + '"><b>' + dd + "</b>" + marks(r) +
+        (sol ? '<i class="pk-ac-as">' + ASEAL + "</i>" : "") + (lk ? '<i class="pk-ac-lk"></i>' : "") + "</button>";
     }
-    h += '</div><div class="pk-row pk-ac-row"></div>';
+    h += "</div>" + (anyA ? '<p class="pk-ac-leg"><i class="pk-ac-as">' + ASEAL + "</i>Solved from the Archive</p>" : "") + '<div class="pk-row pk-ac-row"></div>';
     b.innerHTML = h;
     var row = b.querySelector(".pk-ac-row");
     if (!club) { var j = mk("a", "pk-btn primary", "Join the Club"); j.href = "member.html"; row.appendChild(j); }
@@ -1330,6 +1344,7 @@
   };
   /* the result window's card for a past day (in place of the streak card) */
   P.archNote = function (sv) {
+    if (P.arch) archMark(P.arch);
     var box = mk("div", "pk-streak saved pk-ac-res"), d = P.arch ? dOf(P.arch) : new Date(), cut = midnight(new Date()); cut.setDate(cut.getDate() - 30);
     box.appendChild(mk("b", "t", "From the Archive"));
     box.appendChild(mk("p", "", niceD(d) + "."));
