@@ -86,6 +86,7 @@ html.ph #board::before{border-image-source:url("ss/st-frame.webp?v=1116a");borde
 #trail path{fill:none;stroke:rgba(255,250,235,.85);stroke-width:2.2;stroke-dasharray:1 6;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(40,20,0,.9))}
 #marble{position:absolute;z-index:6;pointer-events:none;will-change:transform;left:0;top:0}
 #marble .ball{position:absolute;inset:0;will-change:transform}
+#marble.tapme::after{content:"";position:absolute;inset:-28%;border-radius:50%;box-shadow:0 0 0 3px #ffe08a,0 0 16px 6px rgba(242,190,69,.9);animation:hring .8s ease-in-out infinite}
 #marble .ball svg,#marble .ball img{display:block;width:100%;height:100%}
 #marble .sh{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;box-shadow:2px 3px 2px rgba(20,10,0,.45),5px 7px 8px rgba(20,10,0,.25)}
 /* the picked piece's tools: flip it, or put it back in the tray */
@@ -334,7 +335,7 @@ function rumbleOff(){ if(!RUM) return; var r=RUM; RUM=null; var t=AC.currentTime
 /* ---------- the words (every line has a clip in the Outpost voice) ---------- */
 var NAME={ramp:"Ramp",funnel:"Funnel",spiral:"Spiral",loop:"Loop",saw:"See-saw",bounce:"Bouncer",block:"Block"};
 var INTRO="Zayden's Marble Run! Build a run on the pegboard so the marble rolls through every gem and lands in the cup.";
-var HOW="Tap a piece in the tray, then tap the pegboard to put it there. Tap a piece on the board to flip it or take it back, or drag it to move it. When the marble can reach every gem and the cup, tap Roll!";
+var HOW="Tap a piece in the tray, then tap the pegboard to put it there. Tap a piece on the board to flip it or take it back, or drag it to move it. When the marble can reach every gem and the cup, tap Roll, or tap the marble!";
 var FIRST="Tap a piece in the tray, then tap the pegboard to put it there.", START="Get every gem, then land in the cup!", EXTRA="There are extra pieces today. You might not need them all!";
 var NEW={funnel:"Today's new piece is the funnel! It catches the marble and drops it out the middle.",
   bounce:"Today's new piece is the bouncer! Boing! It bounces the marble up and away.",
@@ -434,6 +435,7 @@ function tryPlace(t,x,y){ var s=SZ[t], c0=Math.round(x-s[0]/2), r0=Math.round(y-
 function gemIn(c,r){ for(var g=0;g<B.gems.length;g++) if(Math.floor(B.gems[g][0])===c&&Math.floor(B.gems[g][1])===r) return true; return false; }
 function pieceAt(x,y){ var a=all(); for(var i=a.length-1;i>=0;i--){ var p=a[i], s=SZ[p.t]; if(x>=p.c&&x<p.c+s[0]&&y>=p.r&&y<p.r+s[1]) return i; } return -1; }
 function tapAt(x,y){ if(!P||busy||P.done) return; clearHint();
+  if(y<.05&&y>-1.15&&Math.abs(x-(B.s+.5))<.75){ roll(); return; }  /* tap the marble to let it go (Judy, Dec 9) */
   if(P.free&&y>=B.H&&y<B.H+1.1&&x>=0&&x<B.W){ var g=Math.floor(x); if(g!==B.g){ B.g=g; sPlace(); LASTP=null; saveCur(); drawAll(); } return; }
   if(P.free&&y<0&&y>-1&&x>=0&&x<B.W){ var s=Math.floor(x); if(s!==B.s){ B.s=s; sPlace(); LASTP=null; saveCur(); drawAll(); } return; }
   if(x<0||x>=B.W||y<0||y>=B.H){ if(PICK>=0){ PICK=-1; drawAll(); } return; }
@@ -445,9 +447,12 @@ function tapAt(x,y){ if(!P||busy||P.done) return; clearHint();
   if(!SEL||left(SEL)<=0){ var o=null; for(var k in B.inv) if(left(k)>0){ o=k; break; } if(o) SEL=o; else { sNope(); ringEl($("#aRoll")); msg(NONE); sayOnce("none",NONE); return; } }
   var p=tryPlace(SEL,x,y); if(!p){ sNope(); msg(FULL); sayOnce("full",FULL); return; }
   P.pl.push(p); PICK=P.pl.length-1; sPlace(); changed(); var e2=EL[nf+PICK]; if(e2) e2.classList.add("drop");
-  var tot=0; for(var q in B.inv) tot+=Math.max(0,left(q)); if(!P.free&&tot===0){ msg(READY); sayOnce("ready"+P.i,READY); }
+  var tot=0; for(var q in B.inv) tot+=Math.max(0,left(q)); if(!P.free&&tot===0){ msg(READY); sayOnce("ready"+P.i,READY); tapMe(); }
   else msg(p.t==="block"?"Drag it to move it.":p.t==="bounce"?"Tap the arrows to tip it. Drag it to move it.":"Tap the arrows to flip it. Drag it to move it."); }
-function changed(){ LASTP=null; if(SEL&&left(SEL)<=0){ var o=null; for(var k in B.inv) if(left(k)>0){ o=k; break; } SEL=o; } drawAll(); drawTray(); saveCur(); }
+var TM=null;
+function tapMe(){ clearTimeout(TM); var g=gen; TM=setTimeout(function(){ if(g===gen&&!busy&&P&&!P.done) $("#marble").classList.add("tapme"); },5000); }
+function untap(){ clearTimeout(TM); $("#marble").classList.remove("tapme"); }
+function changed(){ untap(); LASTP=null; if(SEL&&left(SEL)<=0){ var o=null; for(var k in B.inv) if(left(k)>0){ o=k; break; } SEL=o; } drawAll(); drawTray(); saveCur(); }
 function flipPick(){ if(PICK<0||busy) return; var p=P.pl[PICK], q={t:p.t,c:p.c,r:p.r,f:p.t==="bounce"?(p.f<0?0:p.f===0?1:-1):-p.f};
   if(p.t==="block") return; if(!M.fits(B,B.fixed.concat(P.pl.filter(function(x,i){ return i!==PICK; })),q)){ sNope(); bad(EL[B.fixed.length+PICK]); msg("There's no room to flip it here."); return; }
   P.pl[PICK]=q; sFlip(); say(FLIP); changed(); }
@@ -495,7 +500,7 @@ function capPos(cp,f){ var p=all()[cp.pid], c=p.c, r=p.r, d=p.f>=0?1:-1, TAU=6.2
   var tm=Math.min(2.4,cp.s*cp.s/(2*M.G*Rr)+.4), uu=f<.5?f*2:(1-f)*2, th2=tm*uu, base=f<.5?cp.fx+(cx2-cp.fx)*Math.min(1,uu*2.5):cx2+(cp.x-cx2)*Math.min(1,(1-uu)*1.4);
   return {x:f<.15||f>.85?base:cx2+d*Rr*Math.sin(th2), y:f<.15||f>.85?fy:cy+Rr*Math.cos(th2)}; }
 function stopRun(){ gen++; rumbleOff(); RUN=null; busy=false; }
-function roll(){ if(!P||busy||P.done) return; clearHint(); PICK=-1; busy=true; var g=gen; RUN=new M.Run(B,all()); LASTP=[]; drawAll(); drawGems(); $("#aRoll").disabled=true; $("#aClear").disabled=true; msg("");
+function roll(){ if(!P||busy||P.done) return; clearHint(); untap(); PICK=-1; busy=true; var g=gen; RUN=new M.Run(B,all()); LASTP=[]; drawAll(); drawGems(); $("#aRoll").disabled=true; $("#aClear").disabled=true; msg("");
   noise(0,.06,.1,2000,6000); tone(500,0,.05,.06,"square",300); rumbleOn();
   var last=null, acc=0, spin=0, n=0;
   function tick(ts){ if(g!==gen){ rumbleOff(); return; } if(last===null) last=ts; var dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt;
@@ -568,7 +573,7 @@ document.addEventListener("keydown",function(e){ if(!document.body.classList.con
   if(k===" "||k==="enter"){ e.preventDefault(); roll(); } else if(k==="f") flipPick(); else if(k==="delete"||k==="backspace") backPick(); else if(k==="h") hint(); });
 
 /* ---------- menu ---------- */
-function toMenu(){ stopRun(); clearHint(); document.body.className="m-menu"; var t=today(), lv=lvOf(t.wd);
+function toMenu(){ untap(); stopRun(); clearHint(); document.body.className="m-menu"; var t=today(), lv=lvOf(t.wd);
   var doneToday=ST.day===t.n&&ST.cur&&ST.cur.done;
   $("#bPlay").textContent=doneToday?"Today's Runs ✓":"Today's Runs"; $("#bPlay").classList.toggle("k-ghost",!!doneToday);
   $("#bBonus").style.display=doneToday?"":"none";
@@ -594,8 +599,8 @@ function howPcs(){ var L=[["ramp","<b>Ramp:</b> the marble rolls down and flies 
   return '<div class="pcs">'+L.map(function(x){ var sz=SZ[x[0]]; return '<svg viewBox="-6 -6 '+(sz[0]*100+12)+' '+(sz[1]*100+12)+'">'+art(x[0],x[0]==="bounce"?0:1)+'</svg><p>'+x[1]+'</p>'; }).join("")+'</div>'; }
 $("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+HOW+'</p>'+howPcs()+
   '<p><b>Gems:</b> the marble must roll through every gem before it lands in the cup. Dark pieces are glued down. <b>Wooden blocks</b> are in the way.</p>'+
-  '<p><b>Rolling is free.</b> Try as many times as you like. A dotted line shows where the marble went last time. Each day gets a little harder, and <b>Free Build</b> has every piece.</p>'+
-  '<p>On a computer, press Space to roll, F to flip the piece you picked, Delete to put it back, H for a hint.</p></div>'); say(HOW); };
+  '<p><b>To roll,</b> tap Roll or tap the marble in its chute. <b>Rolling is free.</b> Try as many times as you like. A dotted line shows where the marble went last time. Each day gets a little harder, and <b>Free Build</b> has every piece.</p>'+
+  '<p>On a computer, click the marble or press Space to roll, F to flip the piece you picked, Delete to put it back, H for a hint.</p></div>'); say(HOW); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
 function emb(){ $("#mrEmb").innerHTML='<g transform="translate(4 2) scale(.3)">'+inner(chuteSVG())+'</g><g transform="translate(6 26) scale(.36)">'+art("ramp",1)+'</g>'+
