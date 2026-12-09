@@ -110,9 +110,39 @@
       ".k-sheet.bwg-c.bwg-more::after{border-radius:0 0 18px 18px}"+
       "@media (hover:none),(pointer:coarse){.bwg-kb{display:none!important}}"+
       ".bwg-mk{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.17em;flex:none;overflow:visible}.bwg-okw{display:inline-flex;vertical-align:middle;margin:0 .12em}.bwg-stw{display:inline-flex;vertical-align:middle}.bwg-okw .bwg-mk{vertical-align:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}"+
+      ".how .bwg-hp{display:block;width:min(290px,100%);height:auto;margin:2px auto 12px;overflow:visible}"+
+      "@media (orientation:landscape) and (max-height:560px){.how .bwg-hp{float:left;width:min(240px,44%);margin:2px 16px 8px 0}.how h2{margin-bottom:6px}}"+
       ".bwg-st{width:1em;height:1.05em;display:block;overflow:visible}.bwg-st.on{filter:drop-shadow(0 0 6px rgba(246,198,79,.35))}";
     document.head.appendChild(st);
     new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="characterData"){ nbName(m.target); if(hasMk(m.target.nodeValue)) okMarks(m.target); } else m.addedNodes.forEach(starScan); }); }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
     function first(){ if(document.body) starScan(document.body); } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',first); else first(); })();
-  window.BWG={mk:mk,ac:ac,on:on,tone:tone,noise:noise,who:who,patch:patch,patchLine:patchLine,toOutpost:toOutpost,store:LS};
+  /* Dec 9 (round 2): How to Play pictures. One look for every Outpost game's look-only picture of its first trap:
+     the game's own photos and drawings, gold arrows, cream labels with a dark edge, drawn right/wrong coins. */
+  var HN=0;
+  var HP={
+    svg:function(w,h,s){ return '<svg class="bwg-hp" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>'; },
+    img:function(src,x,y,w,h,o){ o=o||''; return '<image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(/preserveAspectRatio/.test(o)?'':' preserveAspectRatio="none"')+o+'/>'; },
+    at:function(svg,x,y,w,h){ return svg.replace(/^<svg/,'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'); },
+    /* a gold arrow from (x1,y1) to (x2,y2), bent sideways by b; o.dash = dotted path, o.both = heads at both ends */
+    arrow:function(x1,y1,x2,y2,b,o){ o=o||{}; var mx=(x1+x2)/2, my=(y1+y2)/2, dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1,
+        cx=mx-dy/L*(b||0), cy=my+dx/L*(b||0), col=o.col||"#ffe08a", w=o.w||3.2;
+      function head(px,py,qx,qy){ var a=Math.atan2(qy-py,qx-px), h=w*2.6; return "M"+(qx-h*Math.cos(a-.5)).toFixed(1)+" "+(qy-h*Math.sin(a-.5)).toFixed(1)+"L"+qx+" "+qy+"L"+(qx-h*Math.cos(a+.5)).toFixed(1)+" "+(qy-h*Math.sin(a+.5)).toFixed(1); }
+      var d="M"+x1+" "+y1+"Q"+cx.toFixed(1)+" "+cy.toFixed(1)+" "+x2+" "+y2, hd=head(cx,cy,x2,y2)+(o.both?head(cx,cy,x1,y1):""), da=o.dash?' stroke-dasharray="'+o.dash+'"':'';
+      return '<path d="'+d+'" fill="none" stroke="rgba(30,18,4,.55)" stroke-width="'+(w+3)+'" stroke-linecap="round"'+da+'/><path d="'+hd+'" fill="none" stroke="rgba(30,18,4,.55)" stroke-width="'+(w+3)+'" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'+da+'/><path d="'+hd+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'; },
+    label:function(x,y,t,a,sz,col){ return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||"middle")+'" font-size="'+(sz||11)+'" font-weight="800" fill="'+(col||"#fff6d8")+'" stroke="#1d130a" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="Outfit,system-ui,sans-serif">'+t+'</text>'; },
+    /* the drawn gold "yes" coin and the cherry "no" coin, centered on (x,y), radius r */
+    ok:function(x,y,r){ HN++; var g="bwgHpO"+HN, k=r/10;
+      return '<g transform="translate('+x+' '+y+') scale('+k+')"><defs><radialGradient id="'+g+'" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#f2be45"/><stop offset="1" stop-color="#b47c16"/></radialGradient></defs>'+
+        '<circle cy="1.4" r="10.3" fill="#2a1804" opacity=".5"/><circle r="10" fill="url(#'+g+')" stroke="#8a5f12" stroke-width="1.2"/><circle r="7.6" fill="none" stroke="rgba(255,248,220,.55)" stroke-width=".8"/>'+
+        '<path d="M-4.6 .3l3.1 3.2 6.2-6.9" fill="none" stroke="#3a2306" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'; },
+    no:function(x,y,r){ HN++; var g="bwgHpN"+HN, k=r/10;
+      return '<g transform="translate('+x+' '+y+') scale('+k+')"><defs><radialGradient id="'+g+'" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".55" stop-color="#d8382b"/><stop offset="1" stop-color="#8c1a12"/></radialGradient></defs>'+
+        '<circle cy="1.4" r="10.3" fill="#2a0804" opacity=".5"/><circle r="10" fill="url(#'+g+')" stroke="#6e130c" stroke-width="1.2"/><circle r="7.6" fill="none" stroke="rgba(255,230,220,.45)" stroke-width=".8"/>'+
+        '<path d="M-3.6-3.6l7.2 7.2M3.6-3.6l-7.2 7.2" stroke="#fff3e6" stroke-width="2.6" stroke-linecap="round"/></g>'; },
+    /* a soft gold glow ring around a box (a "tap this" piece) */
+    glow:function(x,y,w,h,r){ return '<rect x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="'+(w+5)+'" height="'+(h+5)+'" rx="'+((r||4)+2.5)+'" fill="none" stroke="#ffe27a" stroke-width="5" opacity=".35"/><rect x="'+(x-1.2)+'" y="'+(y-1.2)+'" width="'+(w+2.4)+'" height="'+(h+2.4)+'" rx="'+((r||4)+1.2)+'" fill="none" stroke="#ffe27a" stroke-width="2.4"/>'; },
+    shadow:function(cx,cy,rx,ry,o){ return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="#000" opacity="'+(o||.35)+'"/>'; }
+  };
+  window.BWG={hp:HP,mk:mk,ac:ac,on:on,tone:tone,noise:noise,who:who,patch:patch,patchLine:patchLine,toOutpost:toOutpost,store:LS};
 })();

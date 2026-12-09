@@ -153,7 +153,7 @@
   </section>
 </main>
 <script src="kids.js?v=1206b"></script>
-<script src="kids-games.js?v=1209b"></script>
+<script src="kids-games.js?v=1209c"></script>
 <script>
 (function(){
 "use strict";
@@ -713,11 +713,25 @@ function toMenu(){ gen++; busy=false; document.body.className="m-menu"; var t=to
 $("#bPlay").onclick=function(){ BWK.sfx("open"); start("day"); };
 $("#bBonus").onclick=function(){ BWK.sfx("open"); start("bonus"); };
 $("#bFree").onclick=function(){ BWK.sfx("open"); start("free"); };
+/* Dec 9: the How to Play picture (look-only): an outfit board needs a top AND bottoms, or one dress, and then shoes.
+   White pieces are painted after the sheet opens (tinted() is a promise), like the tray's. */
+function howPic(){ var H=BWG.hp, bw=80, bh=bw*BH/BW, s="";
+  function pc(id,ck,cx,y,w,h){ return '<image data-id="'+id+'" data-ck="'+(ck||"")+'" href="ss/t-'+id+'.webp?v='+AV+'" x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet" filter="url(#ssHpSh)"/>'; }
+  function board(x,y,items,l1,l2){ var t='<rect x="'+(x+2)+'" y="'+(y+3)+'" width="'+bw+'" height="'+bh+'" rx="4" fill="#1a0c02" opacity=".4"/><rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="4" fill="url(#ssHpP)" stroke="#b98f55" stroke-width="2.2"/><rect x="'+(x+2.5)+'" y="'+(y+2.5)+'" width="'+(bw-5)+'" height="'+(bh-5)+'" rx="2.5" fill="none" stroke="rgba(255,248,230,.7)" stroke-width=".8"/>';
+    items.forEach(function(q){ t+=pc(q[0],q[1],x+q[2]*bw,y+q[3]*bh,q[4]*bw,q[5]*bh); });
+    return t+H.label(x+bw/2,y+bh+14,l1,"middle",10)+H.label(x+bw/2,y+bh+26,l2,"middle",10); }
+  s+='<defs><linearGradient id="ssHpP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#e6dbc6"/></linearGradient><filter id="ssHpSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".8" dy="1.6" stdDeviation="1.2" flood-color="#46301a" flood-opacity=".35"/></filter></defs>';
+  s+=board(8,4,[["top-tee","blush",.42,.05,.5,.36],["bottom-denimshorts","",.42,.42,.46,.34],["shoes-sneakers","",.8,.8,.3,.16]],"Top + bottoms","+ shoes");
+  s+=board(112,4,[["dress-sundress","sky",.42,.05,.56,.72],["shoes-maryjanes","",.8,.8,.3,.16]],"A dress","+ shoes");
+  s+=H.label(100,4+bh/2+5,"or","middle",14)+H.ok(8+bw-2,8,7)+H.ok(112+bw-2,8,7);
+  return H.svg(200,bh+52,s+H.label(100,bh+48,"Then tap Runway!")); }
+function howTint(){ [].forEach.call(document.querySelectorAll(".bwg-hp image[data-ck]"),function(im){ var ck=im.getAttribute("data-ck"); if(!ck) return;
+  tinted("t",im.getAttribute("data-id"),ck,"").then(function(c){ if(c&&im.isConnected) im.setAttribute("href",c.toDataURL?c.toDataURL():c.src); }).catch(function(){}); }); }
 $("#bHow").onclick=function(){
-  BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+INTRO+'</p><p>'+HOW+'</p>'+
+  BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+INTRO+'</p><p>'+HOW+'</p>'+
    '<p><b>Reading the brief:</b> the <b>vibe</b> line needs 2 or more pieces with that vibe (preppy, sporty, summer and so on). <b>Pop colors</b> are sage, butter yellow, cherry red, blush pink, lilac and sky blue. <b>Neutrals</b> are white, cream, black, navy, denim, camel, tan, brown, straw and champagne. Jewelry and sunglasses don\'t count as colors.</p>'+
    '<p><b>Statement pieces:</b> the tiered maxi, the satin slip dress, the varsity jacket, the straw sun hat and the cat-eye sunglasses. On Thursday to Sunday the brief is only checked when you tap Runway.</p>'+
-   '<p>Tap a white piece again to change its color. Tap an extra again to take it off. Tap any line on the brief to hear it. On a computer, press 1-9 to pick, the arrow keys to switch tabs, H for a hint and R for the runway.</p></div>'); talkNow(HOW); };
+   '<p>Tap a white piece again to change its color. Tap an extra again to take it off. Tap any line on the brief to hear it.</p><p>On a computer, press 1-9 to pick, the arrow keys to switch tabs, H for a hint and R for the runway.</p></div>'); howTint(); talkNow(HOW); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
 $("#tHint").onclick=hint;

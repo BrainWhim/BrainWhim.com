@@ -123,7 +123,7 @@
   </section>
 </main>
 <script src="kids.js?v=1206b"></script>
-<script src="kids-games.js?v=1209b"></script>
+<script src="kids-games.js?v=1209c"></script>
 <script>
 (function(){
 "use strict";
@@ -266,7 +266,21 @@ if(window.ResizeObserver) new ResizeObserver(function(){ if(document.body.classL
 function toMenu(){ gen++; busy=false; setAuto(false); document.body.className="m-menu";
   $("#mfoot").textContent=(ST.w+ST.l+ST.t)?("Games won: "+ST.w+" · Brody-Bot: "+ST.l+(ST.t?" · Ties: "+ST.t:"")):(matchMedia("(hover:hover) and (pointer:fine)").matches?"On a computer, press Space to flip.":""); }
 $("#bPlay").onclick=function(){ document.body.className="m-play"; BWK.sfx("open"); requestAnimationFrame(deal); };
-$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+HOW1+'</p><p>'+HOW2+'</p><p>On a computer, press Space to flip.</p></div>'); BWK.say(HOW1+" "+HOW2); };
+/* Dec 9: the How to Play picture (look-only): two 7s make a War; three cards down, one up, and the higher card takes them all */
+function howPic(){ var H=BWG.hp, w=30, h=43, s="";
+  function card(x,y,r,su){ var red=su===1||su===2, col=red?"#c8322b":"#1d2433", t='<g filter="url(#waHpSh)">'+H.img("jt/jt-face.webp?v=1115a",x,y,w,h)+'</g>';
+    return t+'<text x="'+(x+w*.16)+'" y="'+(y+w*.27)+'" text-anchor="middle" font-size="'+(w*.24)+'" font-weight="800" fill="'+col+'" font-family="Outfit,system-ui,sans-serif">'+RK[r]+'</text>'+
+      '<text x="'+(x+w*.16)+'" y="'+(y+w*.47)+'" text-anchor="middle" font-size="'+(w*.19)+'" fill="'+col+'">'+SU[su]+'</text>'+
+      '<text x="'+(x+w/2)+'" y="'+(y+h/2+w*.17)+'" text-anchor="middle" font-size="'+(w*.46)+'" fill="'+col+'">'+SU[su]+'</text>'; }
+  function back(x,y,rot){ return '<g filter="url(#waHpSh)" transform="rotate('+rot+' '+(x+w/2)+' '+(y+h/2)+')">'+H.img("jt/jt-back.webp?v=1115a",x,y,w,h*.965)+'</g>'; }
+  s+='<defs><filter id="waHpSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2" stdDeviation="1.4" flood-opacity=".5"/></filter></defs>';
+  s+=card(62,4,5,3)+card(108,4,5,2)+H.label(100,64,"Same card? It's War!");
+  [0,1,2].forEach(function(i){ s+=back(18+i*6,78,-6+i*3)+back(98+i*6,78,-6+i*3); });
+  s+=card(52,80,2,0)+card(132,80,7,1);
+  s+=H.label(57,29,"Brody\u2011Bot","end")+H.label(143,29,"You","start");
+  s+=H.arrow(40,129,146,129,9,{w:2.8})+H.ok(170,86,9);
+  return H.svg(200,158,s+H.label(100,154,"The higher card takes them all!")); }
+$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+HOW1+'</p><p>'+HOW2+'</p><p>On a computer, press Space to flip.</p></div>'); BWK.say(HOW1+" "+HOW2); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
 

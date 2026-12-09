@@ -149,7 +149,7 @@
   </section>
 </main>
 <script src="kids.js?v=1206b"></script>
-<script src="kids-games.js?v=1209b"></script>
+<script src="kids-games.js?v=1209c"></script>
 <script>
 (function(){
 "use strict";
@@ -644,7 +644,23 @@ function toMenu(){ gen++; busy=false; document.body.className="m-menu"; var t=to
 $("#bPlay").onclick=function(){ BWK.sfx("open"); start(false); };
 $("#bBonus").onclick=function(){ BWK.sfx("open"); start(true); };
 $("#bBox").onclick=function(){ BWK.sfx("open"); recipeBox(); };
-$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+INTRO+'</p><p>'+HOW+'</p>'+
+/* Dec 9: the How to Play picture (look-only): the order card's BOTTOM layer is made first; the cup fills from the bottom up */
+function howPic(){ var H=BWG.hp, ids=["strawberry","banana","kiwi"], o={L:ids.map(function(id){ var L={f:[id]}; L.c=layerColor(L); return L; }),T:[]}, s="", HN=0;
+  function cup(n,x,y,w){ HN++; var h=w*CH/CW, lq=liquid(o,n,function(v){ return v; },"smHp"+HN), t='<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+CW+' '+CH+'" preserveAspectRatio="none" overflow="visible"><defs><clipPath id="smHpIn'+HN+'"><path d="'+IN+'"/></clipPath>'+lq.defs+'</defs>';
+    t+='<ellipse cx="'+(CW/2)+'" cy="'+(CH-30)+'" rx="'+(CW*.46)+'" ry="50" fill="#000" opacity=".35"/><g clip-path="url(#smHpIn'+HN+')">'+lq.body+'</g>';
+    t+=PH.cupglass?'<image href="'+PH.cupglass.src+'" width="'+CW+'" height="'+CH+'" preserveAspectRatio="none"/>':'<path d="M8 40L785 40L680 1460L113 1460Z" fill="rgba(220,240,255,.12)" stroke="rgba(255,255,255,.75)" stroke-width="10"/>';
+    return t+'</svg>'; }
+  var cw=38, ch=cw*CH/CW, cx=26, cy=14;
+  s+='<rect x="10" y="6" width="78" height="'+(ch+28)+'" rx="7" fill="#2a1406" opacity=".35" transform="translate(2 3)"/><rect x="10" y="6" width="78" height="'+(ch+28)+'" rx="7" fill="#fbf3df" stroke="#c9a66b" stroke-width="1.2"/>';
+  s+=cup(3,cx,cy,cw);
+  [0,1,2].forEach(function(k){ var my=cy+(layerTop(k,3)+(LBOT-LTOP)/6)*ch/CH; s+=H.img("sm/"+ids[k]+".webp?v="+AV,cx+cw+4,my-8,16,16);
+    s+='<circle cx="18" cy="'+my+'" r="6.5" fill="'+(k?"#e8dcc2":"#f2be45")+'" stroke="'+(k?"#a89272":"#8a5f12")+'" stroke-width="1"/><text x="18" y="'+(my+3.4)+'" text-anchor="middle" font-size="9" font-weight="900" fill="#3a2306" font-family="Outfit,system-ui,sans-serif">'+(k+1)+'</text>'; });
+  s+=H.label(49,ch+30,"Order card","middle",9.5,"#5a3a14").replace('stroke="#1d130a"','stroke="none"');
+  s+=cup(1,128,10,54)+H.label(155,8,"Make layer 1 first","middle",10)+H.ok(186,40,8);
+  var by=cy+(layerTop(0,3)+(LBOT-LTOP)/6)*ch/CH;
+  s+=H.arrow(84,by+2,128,by+30,-10,{w:2.4,dash:"1.5 4.5"});
+  return H.svg(200,ch+58,s+H.label(100,ch+54,"Bottom layer first, then up!")); }
+$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+INTRO+'</p><p>'+HOW+'</p>'+
   '<p><b>Bottom first!</b> A smoothie is poured from the bottom of the cup up, so the bottom layer on the card is the first one you make.</p>'+
   '<p>A layer can blend two fruits, like Strawberry-Banana. Creamy things (ice cream, yogurt, coconut milk) make a layer paler, and juices make it brighter. The card always shows them.</p>'+
   '<p>Each day gets a little harder. On Friday the card shows names instead of pictures. On the weekend, the card turns over once you start: remember the order, or tap Peek (the first peek is free).</p>'+

@@ -125,7 +125,7 @@
   </section>
 </main>
 <script src="kids.js?v=1206b"></script>
-<script src="kids-games.js?v=1209b"></script>
+<script src="kids-games.js?v=1209c"></script>
 <script>
 (function(){
 "use strict";
@@ -706,8 +706,21 @@ function toMenu(){ gen++; busy=false; drag=null; document.body.className="m-menu
   $("#mfoot").textContent=(ST.n?("Slimes made: "+ST.n+". "):"")+DAYN[t.wd]+": "+FOOT[lvOf(t.wd)]; }
 $("#bPlay").onclick=function(){ BWK.sfx("open"); start(false); };
 $("#bBonus").onclick=function(){ BWK.sfx("open"); start(true); };
+/* Dec 9: the How to Play picture (look-only): color drops mix in the bowl (red + yellow make orange) until the slime matches the order card */
+function howPic(){ var H=BWG.hp, o=mixRGB([1,1,0,0]), oc="rgb("+o.join(",")+")", ol="rgb("+o.map(function(v){ return Math.min(255,v+60); }).join(",")+")", s="";
+  s+='<radialGradient id="slHpS" cx=".4" cy=".2" r=".9"><stop offset="0" stop-color="'+ol+'"/><stop offset="1" stop-color="'+oc+'"/></radialGradient><clipPath id="slHpIn"><path d="'+BOWL0+'A118 22 0 0 0 82 132Z"/></clipPath>';
+  s+='<g transform="translate(-14 14) scale(.5)"><ellipse cx="200" cy="218" rx="122" ry="12" fill="#000" opacity=".35"/><g clip-path="url(#slHpIn)"><rect x="60" y="156" width="280" height="80" fill="url(#slHpS)"/><ellipse cx="200" cy="157" rx="112" ry="15" fill="'+oc+'"/><ellipse cx="200" cy="155" rx="90" ry="9" fill="'+ol+'" opacity=".6"/><ellipse cx="170" cy="153" rx="40" ry="5" fill="#fff" opacity=".35"/></g>'+
+    H.img("sl/bowl.webp?v="+AV,73.4,106.65,253.2,115.3)+'</g>';
+  function dr(k,x,y,a){ return '<g transform="rotate('+a+' '+(x+12)+' '+(y+16)+')">'+H.at(dropperIcon(k),x,y,24,31)+'</g>'; }
+  s+=dr(0,40,2,-24)+dr(1,92,2,24);
+  [[0,57,38],[0,60,48],[1,95,38],[1,92,48]].forEach(function(d){ s+='<path d="M'+d[1]+' '+(d[2]-3)+'q3 4 0 6q-3-2 0-6z" fill="'+DROP[d[0]].c+'" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>'; });
+  s+=H.label(46,46,"Red","end",10)+H.label(108,46,"Yellow","start",10);
+  s+='<g transform="translate(146 18)"><rect x="2" y="3" width="50" height="62" rx="6" fill="#2a1406" opacity=".35"/><rect width="50" height="62" rx="6" fill="#fbf3df" stroke="#c9a66b" stroke-width="1.2"/>'+H.img("sl/c-pickle.webp?v="+AV,10,3,30,31)+
+    '<circle cx="25" cy="47" r="9" fill="'+oc+'" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><circle cx="22" cy="44" r="3" fill="#fff" opacity=".4"/></g>'+H.label(171,96,"The order","middle",10);
+  s+=H.arrow(122,82,150,70,-6,{w:2.4,dash:"1.5 4.5"})+H.ok(186,72,8);
+  return H.svg(200,134,s+H.label(100,130,"Mix the drops to match the card!")); }
 $("#bHow").onclick=function(){ var sw=function(k){ return '<span class="sw" style="background:'+DROP[k].c+'"></span>'; };
-  BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+INTRO+'</p><p>'+HOW+'</p>'+
+  BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+INTRO+'</p><p>'+HOW+'</p>'+
    '<p><b>Mixing tips:</b> '+sw(0)+' red + '+sw(1)+' yellow = orange. '+sw(1)+' yellow + '+sw(2)+' blue = green. '+sw(0)+' red + '+sw(2)+' blue = purple. '+sw(3)+' White makes any color lighter. Two drops of one color and one of another leans toward the first.</p>'+
    '<p>Making real slime at home? Ask a grown-up to help.</p><p>On a computer, press 1-5 to use the shelf, H for a hint.</p></div>'); talk(HOW); };
 $("#bBack").onclick=BWG.toOutpost;

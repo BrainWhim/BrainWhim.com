@@ -128,7 +128,7 @@
   </section>
 </main>
 <script src="kids.js?v=1206b"></script>
-<script src="kids-games.js?v=1209b"></script>
+<script src="kids-games.js?v=1209c"></script>
 <script>
 (function(){
 "use strict";
@@ -359,7 +359,16 @@ function whoChips(){ $("#who").innerHTML=ORDER.map(function(id){ return '<button
 function toMenu(){ gen++; over=true; busy=false; document.body.className="m-menu"; whoChips();
   $("#mfoot").textContent=ST.g?("Games won: "+ST.w+" of "+ST.g):(matchMedia("(hover:hover) and (pointer:fine)").matches?"On a computer, press 1-9 to play a card, or D to draw.":""); }
 $("#bPlay").onclick=function(){ document.body.className="m-play"; BWK.sfx("open"); BWK.say("Let's play!",true); requestAnimationFrame(deal); };
-$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2><p>'+HOW+'</p><p>A glowing card is one you can play. When an 8 is played, the bubble by the pile shows the new picture.</p><p>On a computer, press 1-9 to play a card, or D to draw.</p></div>'); BWK.say(HOW); };
+/* Dec 9: the How to Play picture (look-only): on a 5 of Bananas you can play another 5, any Bananas card or an 8; a card that matches neither waits */
+function howPic(){ var H=BWG.hp, w=36, h=50.4, s="";
+  function cd(c,x,y,dim){ return '<g filter="url(#ceHpSh)"'+(dim?' opacity=".72"':'')+'>'+H.at(faceSvg(c),x,y,w,h)+'</g>'; }
+  s+='<defs><filter id="ceHpSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity=".5"/></filter></defs>';
+  s+=cd({r:5,s:0},82,4)+H.label(76,32,"Top card","end");
+  var hand=[[{r:5,s:3},"Same","number"],[{r:9,s:0},"Same","picture"],[{r:8,s:2},"Any 8,","any time"],[{r:12,s:1},"Doesn\x27t","match"]];
+  hand.forEach(function(q,i){ var x=8+i*48, y=74, can=i<3, c=can?"#fff6d8":"#d9cbb4"; if(can) s+=H.glow(x,y,w,h,4); s+=cd(q[0],x,y,!can); s+=H.label(x+w/2,y+h+14,q[1],"middle",10,c)+H.label(x+w/2,y+h+26,q[2],"middle",10,c); });
+  s+=H.no(8+3*48+w-2,76,8);
+  return H.svg(200,154,s); }
+$("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+HOW+'</p><p>A glowing card is one you can play. When an 8 is played, the bubble by the pile shows the new picture.</p><p>On a computer, press 1-9 to play a card, or D to draw.</p></div>'); BWK.say(HOW); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
 
