@@ -184,7 +184,7 @@ body.free .tbtn{width:84px}
 </main>
 <script src="kids.js?v=1206b"></script>
 <script src="kids-games.js?v=1209c"></script>
-<script src="marble-sim.js?v=1209a"></script>
+<script src="marble-sim.js?v=1209b"></script>
 <script>
 (function(){
 "use strict";
@@ -193,16 +193,30 @@ var ST=LS.get("marble",{}); if(!ST||typeof ST!=="object") ST={}; ST.n=ST.n||0;
 function save(){ LS.set("marble",ST); }
 
 /* ---------- photos (Judy's ChatGPT pictures in mr/): html.ph once they've all loaded; the drawn art stays as the fallback ---------- */
-var PH=false, PICS=["board.jpg","block.webp","gem.webp","marble.webp","cup.webp","chute.webp","../ss/st-frame.webp"];
-function pic(f){ return "mr/"+f+"?v="+AV; }
+var PH=false, NEWP=["track.webp","funnel.webp","spiral.webp","loop.webp","plank.webp","stand.webp","bounce-base.webp","spring.webp","pad.webp","bell.webp"], PV="1209a",
+  PICS=["board.jpg","block.webp","gem.webp","marble.webp","cup.webp","chute.webp","../ss/st-frame.webp"].concat(NEWP);
+function pic(f){ return "mr/"+f+"?v="+(NEWP.indexOf(f)>=0?PV:AV); }
 (function(){ var n=0; PICS.forEach(function(f){ var i=new Image(); i.onload=function(){ if(++n<PICS.length) return; PH=true; document.documentElement.classList.add("ph");
-  if(P) drawAll(); drawTray(); }; i.src=pic(f); }); })();
+  if(P) drawAll(); drawTray(); emb(); }; i.src=pic(f); }); })();
 
 /* ---------- drawn wooden pieces (cell = 100 units; light from the top left). Each piece's surfaces sit exactly on its colliders in marble-sim.js ---------- */
 var UID=0; function uid(p){ return "mr"+p+(++UID); }
 function grad(id,a,b,c,vert){ return '<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(vert?0:1)+'" y2="'+(vert?1:0)+'"><stop offset="0" stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>'; }
 function screw(x,y,r){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#d9b24c" stroke="#6b4a10" stroke-width="1"/><path d="M'+(x-r*.6)+' '+(y-r*.6)+'L'+(x+r*.6)+' '+(y+r*.6)+'" stroke="#6b4a10" stroke-width="1.1"/>'; }
 function mir(w,f,inner){ return f<0?'<g transform="translate('+w+' 0) scale(-1 1)">'+inner+'</g>':inner; }
+function im(f,x,y,w,h,ex){ return '<image href="'+pic(f)+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"'+(ex||'')+'/>'; }
+function shd(f,x,y,w,h,dx,dy){ return im(f,x+(dx||4),y+(dy||5),w,h,' style="filter:brightness(0);opacity:.26"'); }
+var PHOTO={
+  ramp:function(f){ return mir(200,f,'<rect x="3.5" y="4" width="8" height="30" rx="2" fill="#d08a42" stroke="#7a4a1c" stroke-width="1.2"/><path d="M5 6h3v26h-3z" fill="#f5c98a" opacity=".6"/>'+
+    '<g transform="rotate(12 6 26.5)">'+shd("track.webp",6,26.5,192.2,10.8,2,5)+im("track.webp",6,26.5,192.2,10.8)+'</g>'); },
+  funnel:function(){ return shd("funnel.webp",6,2,188,104)+im("funnel.webp",6,2,188,104); },
+  spiral:function(f){ return mir(100,f,shd("spiral.webp",7,0,100,200)+im("spiral.webp",7,0,100,200)); },
+  loop:function(f){ return mir(200,f,shd("loop.webp",-6,-6,212,212,3,4)+im("loop.webp",-6,-6,212,212)); },
+  saw:function(f){ var a=f>=0?18.3:-18.3; return shd("stand.webp",80,63,40,32,3,3)+im("stand.webp",80,63,40,32)+
+    '<g class="plank" style="transform-origin:100px 62px;transform-box:view-box;transform:rotate('+a+'deg)">'+shd("plank.webp",10,53.6,180,20.3,2,5)+im("plank.webp",10,53.6,180,20.3)+'</g>'; },
+  bounce:function(f){ var a=f>0?17.5:f<0?-17.5:0; return shd("bounce-base.webp",24,72,52,24,3,3)+'<g class="coil">'+im("spring.webp",36.75,56,26.5,18)+'</g>'+im("bounce-base.webp",24,72,52,24)+
+    '<g class="pad" style="transform-origin:50px 54px;transform-box:view-box;transform:rotate('+a+'deg)">'+im("pad.webp",12,49.5,76,13)+'</g>'; }
+};
 var ART={
   ramp:function(f){ var g=uid("r"); return '<defs>'+grad(g,"#f0cf98","#d9a868","#b17a3e",true)+'</defs>'+mir(200,f,
     '<path d="M6 30L194 70L194 82L6 42Z" fill="rgba(30,15,0,.28)" transform="translate(3 5)"/>'+
@@ -250,7 +264,8 @@ var ART={
     '<path d="M6 18L18 6H94L82 18Z" fill="#e0aa6c" stroke="#6e451f" stroke-width="1.6" stroke-linejoin="round"/><path d="M82 18L94 6V82L82 94Z" fill="#a46b35" stroke="#6e451f" stroke-width="1.6" stroke-linejoin="round"/>'+
     '<path d="M12 40Q40 36 76 42M12 60Q38 56 76 62M12 80Q44 76 76 82" stroke="#6e451f" stroke-opacity=".3" fill="none"/>'; }
 };
-function svgPiece(t,f,extra){ var s=SZ[t]; return '<svg viewBox="0 0 '+(s[0]*100)+' '+(s[1]*100)+'" aria-hidden="true"><g class="wd">'+ART[t](f)+'</g>'+(extra||'')+'</svg>'; }
+function art(t,f){ return PH&&PHOTO[t]?PHOTO[t](f):ART[t](f); }
+function svgPiece(t,f,extra){ var s=SZ[t]; return '<svg viewBox="0 0 '+(s[0]*100)+' '+(s[1]*100)+'" aria-hidden="true"><g class="wd">'+art(t,f)+'</g>'+(extra||'')+'</svg>'; }
 function glueMarks(t,f){ /* gold glue screws on a glued piece */ var s=SZ[t], w=s[0]*100, h=s[1]*100;
   return screw(14,14,5)+screw(w-14,14,5)+(h>100?screw(14,h-14,5)+screw(w-14,h-14,5):''); }
 function gemSVG(){ return '<svg viewBox="0 0 100 100"><path d="M30 26H70L86 44L50 86L14 44Z" fill="rgba(0,0,0,.25)" transform="translate(3 4)"/>'+
@@ -393,14 +408,14 @@ function mkPiece(p,cls){ var e=document.createElement("div"), s=SZ[p.t]; e.class
   place(e,p.c,p.r,s[0],s[1]); $("#board").appendChild(e); return e; }
 function drawAll(){ if(!B||!GEO) return; var b=$("#board"); [].slice.call(b.querySelectorAll(".pc")).forEach(function(e){ e.remove(); });
   var ch=document.createElement("div"); ch.className="pc chute"; ch.innerHTML=PH?'<img alt="" src="'+pic("chute.webp")+'">':chuteSVG(); place(ch,B.s,-.86,1,.86); b.appendChild(ch);
-  var cu=document.createElement("div"); cu.className="pc cup"; cu.innerHTML=(PH?'<img alt="" src="'+pic("cup.webp")+'">':cupSVG())+'<span class="bell" style="position:absolute;right:-18%;top:-6%;width:38%;height:38%">'+bellSVG()+'</span>';
+  var cu=document.createElement("div"); cu.className="pc cup"; cu.innerHTML=(PH?'<img alt="" src="'+pic("cup.webp")+'">':cupSVG())+'<span class="bell" style="position:absolute;right:-16%;top:-10%;width:36%;height:42%">'+(PH?'<img alt="" src="'+pic("bell.webp")+'" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(1px 2px 1.5px rgba(30,15,0,.5))">':bellSVG())+'</span>';
   place(cu,B.g+.02,B.H+.02,.96,.96); b.appendChild(cu);
   EL=[]; all().forEach(function(p,i){ EL[i]=mkPiece(p,i<B.fixed.length?(p.fx?"fx":"blk"):"mine"+(i-B.fixed.length===PICK?" sel":"")); });
   B.gems.forEach(function(g,i){ var e=document.createElement("div"); e.className="pc gem"+(RUN&&RUN.got[i]?" got":""); e.dataset.g=i; e.innerHTML=gemArt(); place(e,g[0]-.28,g[1]-.28,.56,.56); b.appendChild(e); });
   drawTrail(); tools(); if(!busy) putMarble(B.s+.5,-.55,0); }
 function drawTrail(){ var t=$("#trail"); if(!LASTP||!GEO){ t.innerHTML=""; return; } var d="", pen=false;
   LASTP.forEach(function(q){ if(q[2]){ pen=false; return; } d+=(pen?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1); pen=true; }); t.innerHTML='<path d="'+d+'"/>'; }
-function trayPic(k){ var s=SZ[k], w=s[0]*100, h=s[1]*100, f=k==="bounce"?0:1; return '<svg viewBox="'+(-6)+' '+(-6)+' '+(w+12)+' '+(h+12)+'" preserveAspectRatio="xMidYMid meet">'+ART[k](f)+'</svg>'; }
+function trayPic(k){ var s=SZ[k], w=s[0]*100, h=s[1]*100, f=k==="bounce"?0:1; return '<svg viewBox="'+(-6)+' '+(-6)+' '+(w+12)+' '+(h+12)+'" preserveAspectRatio="xMidYMid meet">'+art(k,f)+'</svg>'; }
 function drawTray(){ if(!B||!P) return; var h=""; M.KINDS.concat(["block"]).forEach(function(k){ if(!(B.inv[k]>0)) return; var n=left(k);
     h+='<button class="kp'+(SEL===k&&n>0?" on":"")+(n<=0?" none":"")+'" data-k="'+k+'" aria-label="'+NAME[k]+'"><span class="pic">'+trayPic(k)+'</span><b>'+NAME[k]+'</b>'+(P.free?'':'<span class="n">'+n+'</span>')+'</button>'; });
   $("#tlist").innerHTML=h; [].slice.call($("#tlist").querySelectorAll(".kp")).forEach(function(e){ e.onclick=function(){ pickKind(e.dataset.k); }; });
@@ -474,7 +489,7 @@ function capPos(cp,f){ var p=all()[cp.pid], c=p.c, r=p.r, d=p.f>=0?1:-1, TAU=6.2
     return {x:cx+sg*A*Math.cos(ph), y:r+.3+(.74*Math.pow(f,1.25)), sc:1-.12*Math.sin(ph)*(1-f), op:1}; }
   if(p.t==="spiral"){ if(f<.9){ var g=f/.9, a=TAU*3.6*g, z=Math.cos(a); return {x:c+.5+d*.3*Math.sin(a), y:r+.18+1.5*g, sc:.86+.14*(z+1)/2, op:z<-.3?.6:1}; }
     var h=(f-.9)/.1; return {x:c+.5+(cp.x-(c+.5))*h, y:r+1.68+(cp.y-(r+1.68))*h, sc:1, op:1}; }
-  var cx2=c+1, cy=r+1.04, Rr=.62, fy=r+1.94-M.TH-M.R;
+  var Rr=.58, fy=r+1.94-M.TH-M.R, cx2=c+1, cy=fy-Rr;
   if(cp.full){ if(f<.12){ var u=f/.12; return {x:cp.fx+(cx2-cp.fx)*u, y:cp.fy+(fy-cp.fy)*u}; } if(f>.88){ var w=(f-.88)/.12; return {x:cx2+(cp.x-cx2)*w, y:fy}; }
     var th=TAU*(f-.12)/.76; return {x:cx2+d*Rr*Math.sin(th), y:cy+Rr*Math.cos(th)}; }
   var tm=Math.min(2.4,cp.s*cp.s/(2*M.G*Rr)+.4), uu=f<.5?f*2:(1-f)*2, th2=tm*uu, base=f<.5?cp.fx+(cx2-cp.fx)*Math.min(1,uu*2.5):cx2+(cp.x-cx2)*Math.min(1,(1-uu)*1.4);
@@ -566,8 +581,8 @@ function howPic(){ /* look-only: the marble drops, a ramp rolls it over, a funne
   var s='<svg class="hp" viewBox="0 0 220 240" aria-hidden="true"><rect x="0" y="0" width="220" height="240" rx="12" fill="#d2ad7c" stroke="#6e451f" stroke-width="3"/>';
   for(var r=0;r<5;r++) for(var c=0;c<5;c++) s+='<circle cx="'+(30+c*40)+'" cy="'+(50+r*40)+'" r="3" fill="#5a3812" opacity=".5"/>';
   s+='<g transform="translate(14 4) scale(.32)">'+inner(chuteSVG())+'</g>';
-  s+='<g transform="translate(10 52) scale(.4)">'+ART.ramp(1)+'</g>';
-  s+='<g transform="translate(70 116) scale(.4)">'+ART.funnel(1)+'</g>';
+  s+='<g transform="translate(10 52) scale(.4)">'+art("ramp",1)+'</g>';
+  s+='<g transform="translate(70 116) scale(.4)">'+art("funnel",1)+'</g>';
   s+='<g transform="translate(103 150) scale(.26)">'+inner(gemSVG())+'</g>';
   s+='<g transform="translate(96 194) scale(.38)">'+inner(cupSVG())+'</g>';
   s+='<path d="M30 30V60Q36 64 90 76Q104 80 110 96L112 124M110 162V200" stroke="#2f6fb8" stroke-width="3" stroke-dasharray="5 5" fill="none"/><circle cx="30" cy="34" r="7" fill="#3c8ad8" stroke="#0d3a70" stroke-width="2"/>';
@@ -576,16 +591,17 @@ function howPic(){ /* look-only: the marble drops, a ramp rolls it over, a funne
 function howPcs(){ var L=[["ramp","<b>Ramp:</b> the marble rolls down and flies off the end. Flip it to face the other way."],["funnel","<b>Funnel:</b> catches the marble anywhere across its top and drops it out the middle."],
   ["bounce","<b>Bouncer:</b> boings the marble up and away. Tip it left, right or flat."],["saw","<b>See-saw:</b> tips toward the side where the marble lands."],
   ["spiral","<b>Spiral:</b> the marble spins down and rolls out the bottom."],["loop","<b>Loop:</b> a fast marble zooms all the way around. A slow one rolls back."]];
-  return '<div class="pcs">'+L.map(function(x){ var sz=SZ[x[0]]; return '<svg viewBox="-6 -6 '+(sz[0]*100+12)+' '+(sz[1]*100+12)+'">'+ART[x[0]](x[0]==="bounce"?0:1)+'</svg><p>'+x[1]+'</p>'; }).join("")+'</div>'; }
+  return '<div class="pcs">'+L.map(function(x){ var sz=SZ[x[0]]; return '<svg viewBox="-6 -6 '+(sz[0]*100+12)+' '+(sz[1]*100+12)+'">'+art(x[0],x[0]==="bounce"?0:1)+'</svg><p>'+x[1]+'</p>'; }).join("")+'</div>'; }
 $("#bHow").onclick=function(){ BWK.sheet('<div class="how"><h2>How to Play</h2>'+howPic()+'<p>'+HOW+'</p>'+howPcs()+
   '<p><b>Gems:</b> the marble must roll through every gem before it lands in the cup. Dark pieces are glued down. <b>Wooden blocks</b> are in the way.</p>'+
   '<p><b>Rolling is free.</b> Try as many times as you like. A dotted line shows where the marble went last time. Each day gets a little harder, and <b>Free Build</b> has every piece.</p>'+
   '<p>On a computer, press Space to roll, F to flip the piece you picked, Delete to put it back, H for a hint.</p></div>'); say(HOW); };
 $("#bBack").onclick=BWG.toOutpost;
 $("#tMenu").onclick=function(){ BWK.sfx("tap"); toMenu(); };
-(function(){ $("#mrEmb").innerHTML='<g transform="translate(4 2) scale(.3)">'+inner(chuteSVG())+'</g><g transform="translate(6 26) scale(.36)">'+ART.ramp(1)+'</g>'+
-  '<g transform="translate(70 50) scale(.32)">'+ART.funnel(1)+'</g><g transform="translate(92 70) scale(.22)">'+inner(cupSVG())+'</g>'+
-  '<g transform="translate(16 22) scale(.13)">'+inner(marbleSVG())+'</g><g transform="translate(104 8) scale(.24)">'+inner(gemSVG())+'</g>'; })();
+function emb(){ $("#mrEmb").innerHTML='<g transform="translate(4 2) scale(.3)">'+inner(chuteSVG())+'</g><g transform="translate(6 26) scale(.36)">'+art("ramp",1)+'</g>'+
+  '<g transform="translate(70 50) scale(.32)">'+art("funnel",1)+'</g><g transform="translate(92 70) scale(.22)">'+inner(cupSVG())+'</g>'+
+  '<g transform="translate(16 22) scale(.13)">'+inner(marbleSVG())+'</g><g transform="translate(104 8) scale(.24)">'+inner(gemSVG())+'</g>'; }
+emb();
 var RO=null; if(window.ResizeObserver){ RO=new ResizeObserver(function(){ var t=$("#top"); t.style.minHeight=Math.max(parseFloat(t.style.minHeight)||0,t.offsetHeight)+"px"; layout(); }); RO.observe($("#stage")); RO.observe($("#top")); }
 window.addEventListener("resize",layout);
 

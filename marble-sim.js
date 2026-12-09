@@ -19,7 +19,7 @@ function pieceCols(p,i,L,C){ var c=p.c, r=p.r, f=p.f, o={pid:i};
     else { seg(L,c+1.94,r+.3,c+.06,r+.7,o); seg(L,c+1.93,r+.06,c+1.93,r+.3,o); } }
   else if(p.t==="funnel"){ seg(L,c+.03,r+.08,c+.76,r+.92,o); seg(L,c+1.97,r+.08,c+1.24,r+.92,o); }
   else if(p.t==="spiral"){ box(L,c+.16,r+.22,c+.84,r+1.94,o); }
-  else if(p.t==="loop"){ seg(L,c+.02,r+1.94,c+1.98,r+1.94,o); C.push({x:c+1,y:r+1.04,rad:.82,pid:i}); }
+  else if(p.t==="loop"){ seg(L,c+.02,r+1.94,c+1.98,r+1.94,o); C.push({x:c+1,y:r+1.04,rad:.92,pid:i}); }
   else if(p.t==="saw"){ var e=sawEnds(p,f>=0?1:-1); seg(L,e[0],e[1],e[2],e[3],{pid:i,saw:1}); }
   else if(p.t==="bounce"){ var a=f>0?[c+.12,r+.42,c+.88,r+.66]:f<0?[c+.12,r+.66,c+.88,r+.42]:[c+.12,r+.54,c+.88,r+.54];
     seg(L,a[0],a[1],a[2],a[3],{pid:i,spring:1}); box(L,c+.24,r+.72,c+.76,r+.96,o); } }
@@ -33,10 +33,10 @@ function capOf(p,x,y,vx,vy){ var c=p.c, r=p.r;
   if(p.t==="funnel") return vy>0&&x>c+.2&&x<c+1.8&&y>r+.1&&y<r+.5 ? {T:1.05,x:c+1,y:r+1.04,vx:0,vy:1.1} : null;
   if(p.t==="spiral"){ if(!(vy>0&&x>c+.12&&x<c+.88&&y>r-.04&&y<r+.3)) return null; var d=p.f>=0?1:-1;
     return {T:1.7,x:d>0?c+1+R+.04:c-R-.04,y:r+1.78,vx:2.5*d,vy:.2}; }
-  if(p.t==="loop"){ var d2=p.f>=0?1:-1, inx=d2>0?(x>c+.02&&x<c+.42):(x>c+1.58&&x<c+1.98);
-    if(!(inx&&y>r+1.38&&y<r+1.86&&vx*d2>.25)) return null; var s=Math.sqrt(vx*vx+vy*vy);
-    if(s>=VLOOP) return {T:.35+4.6/s,x:d2>0?c+1.82:c+.18,y:r+1.94-TH-R,vx:d2*s*.86,vy:0,full:1,s:s};
-    return {T:.5+1.6/s,x:d2>0?c+.16:c+1.84,y:r+1.94-TH-R,vx:-d2*s*.72,vy:0,full:0,s:s}; }
+  if(p.t==="loop"){ var d2=p.f>=0?1:-1, inx=d2>0?(x>c-.08&&x<c+.42):(x>c+1.58&&x<c+2.08);
+    if(!(inx&&y>r+1.15&&y<r+1.86&&vx*d2>.25)) return null; var s=Math.sqrt(vx*vx+vy*vy);
+    if(s>=VLOOP) return {T:.35+4.6/s,x:d2>0?c+1.9:c+.1,y:r+1.94-TH-R,vx:d2*s*.86,vy:0,full:1,s:s};
+    return {T:.5+1.6/s,x:d2>0?c+.1:c+1.9,y:r+1.94-TH-R,vx:-d2*s*.72,vy:0,full:0,s:s}; }
   return null; }
 
 /* ---------- one run ---------- */
@@ -110,7 +110,8 @@ function anchors(t,x,y){ var c=Math.floor(x), r=Math.floor(y), A=[];
   else if(t==="spiral"){ A.push([c,r+1],[c,r+2],[c,r]); }
   return A; }
 /* a loop must meet a fast marble at its open side, rolling the right way */
-function loopAnchors(x,y,d){ var A=[], c0=d>0?Math.floor(x-.22):Math.floor(x-1.78), r0=Math.floor(y-1.62); A.push([c0,r0],[c0+d,r0],[c0,r0+1],[c0+d,r0+1]); return A; }
+function loopAnchors(x,y,d){ var A=[], cs=d>0?[Math.floor(x+.1),Math.floor(x)+1,Math.floor(x)+2]:[Math.ceil(x-.1)-2,Math.floor(x)-2,Math.floor(x)-3], r0=Math.floor(y-1.62);
+  for(var i=0;i<3;i++) for(var j=0;j<3;j++) A.push([cs[j],r0+i]); return A; }
 function good(pcs,res,upto){ for(var j=0;j<=upto;j++){ var t=pcs[j].t; if(!res.hit[j]) return false;
     if((t==="funnel"||t==="spiral"||t==="loop"||t==="bounce")&&res.used[j]!==1) return false; } return true; }
 function attempt(lv,rn){ var L=LV[lv], W=L.W, H=L.H, s=1+Math.floor(rn()*(W-2)), B={W:W,H:H,s:s,g:-9,gems:[]}, pcs=[], total=L.k+L.fx, hasNew=L.kinds.length===1;
