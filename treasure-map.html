@@ -636,9 +636,10 @@ function hint(){
   for(e=0;e<G.E;e++){ if(st[e]===1&&P.sol[e]!==1){ wrong=e; break; } if(st[e]===-1&&P.sol[e]===1){ wrong=e; break; } }
   if(wrong>=0){ ringEdge(wrong); var was=st[wrong];
     pend={hint:true,set:[[wrong,was===1?0:1]]};
-    coach({t:"Spyglass",h:true,txt:was===1?"Oops! This line isn't part of the coast. Tap it until it's clear.":"Oops! This side is really coast, so it needs a <b>line</b>, not an X.",btn:"Fix it for me"}); return; }
+    var ot=was===1?"Oops! This line isn't part of the coast. Tap it until it's clear.":"Oops! This side is really coast, so it needs a <b>line</b>, not an X.";
+    coach({t:"Spyglass",h:true,txt:ot,btn:"Fix it for me"}); BWK.say(ot.replace(/<[^>]+>/g,"")); return; }
   var s=MR.solver(G,cluesNow()).step(Int8Array.from(st),4);
-  if(!s||s.k==="bad"){ pend={hint:true,set:[]}; coach({t:"Spyglass",h:true,txt:"Everything you've drawn is right! Keep going.",btn:null}); return; }
+  if(!s||s.k==="bad"){ pend={hint:true,set:[]}; coach({t:"Spyglass",h:true,txt:"Everything you've drawn is right! Keep going.",btn:null}); BWK.say("Everything you've drawn is right! Keep going."); return; }
   s.set.forEach(function(x){ ringEdge(x[0]); }); if(s.cell!=null) ringCell(s.cell); if(s.v!=null) ringPin(s.v);
   pend={hint:true,set:s.set};
   var tx=hintText(s,0,cluesNow()); coach({t:"Spyglass",h:true,txt:tx,btn:"Do it for me"}); BWK.say(tx.replace(/<[^>]+>/g,""));
@@ -764,6 +765,14 @@ $("#tMenu").onclick=function(){ BWK.sfx("tap"); clearRing(); toMenu(); };
 
 var TM_FOUND="Treasure found! Great job!", TM_FOUNDP="Treasure found! Great job! New patch! You played every game in The Telescope. Its patch is on your badge wall.";
 (function(){ var M={"tmap-found":TM_FOUND,"tmap-found-patch":TM_FOUNDP}; WDN.forEach(function(d,i){ M["tmap-day-"+i]=d+"'s map! Draw the coast all the way around the island."; }); FACTS.forEach(function(f,i){ M["tmap-fact-"+(i+1)]="Map fact: "+f; }); BWK.lines(M); })();  /* recorded pieces (Dec 3) */
+/* Dec 9: the Spyglass hints, every text hintText() can make, in the Outpost voice (tmap-h-*) */
+(function(){ var M={}, q;
+  function T(k,n,tried){ return hintText({k:k,cell:n==null?null:0,tried:tried},0,[n]); }
+  M["tmap-h-full0"]=T("full",0); for(q=1;q<4;q++){ M["tmap-h-full"+q]=T("full",q); M["tmap-h-need"+q]=T("need",q); }
+  ["vfull","vgo","vdead","loop","close","done"].forEach(function(k){ M["tmap-h-"+k]=T(k); });
+  M["tmap-h-c1"]=T("c1",1); M["tmap-h-c3"]=T("c3",3); M["tmap-h-ahead-sea"]=T("ahead",null,1); M["tmap-h-ahead-coast"]=T("ahead",null,0); M["tmap-h-look"]="Look here!";
+  M["tmap-h-oops-line"]="Oops! This line isn't part of the coast. Tap it until it's clear."; M["tmap-h-oops-x"]="Oops! This side is really coast, so it needs a line, not an X.";
+  M["tmap-h-allright"]="Everything you've drawn is right! Keep going."; BWK.lines(M); })();
 toMenu();
 BWK.lines({"tmap-intro":"Captain Zayden's Map. A storm washed the coastlines off the captain's island maps. Draw each coast back to find the treasure. Tap Learn to Play to see how.",
   "tmap-learn-1":"A storm washed the coastline off Captain Zayden's map! Your job: draw one path along the dotted lines, all the way around the island. It must join up into one loop: no branches and no loose ends. Just look for now, then tap Next.",
