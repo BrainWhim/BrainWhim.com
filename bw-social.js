@@ -22,19 +22,20 @@
   var CSS =
     ".bw-social{display:block;margin:0 0 10px;text-align:center;--bwso:22px}" +
     ".bw-social .bwso-k{display:block;margin:0 0 9px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.75;line-height:1.2}" +
-    ".bw-social .bwso-l{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 20px}" +
-    "@media (max-width:480px){.bw-social .bwso-l{gap:10px 12px}}" +
+    ".bw-social .bwso-l{display:block;text-wrap:balance;line-height:0;margin:0 -4px}" +
+    ".bw-social .bwso-l a.bwso{margin:6px 10px!important;vertical-align:middle}" +
+    "@media (max-width:480px){.bw-social .bwso-l a.bwso{margin:5px 3px!important}}" +
     ".bw-social a.bwso{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:4px!important;border:0!important;background:none!important;line-height:0;border-radius:6px;transition:transform .15s}" +
     ".bw-social a.bwso img{display:block;height:var(--bwso);width:auto}" +
     "@media (hover:hover){.bw-social a.bwso:hover{transform:translateY(-2px)}}" +
     ".bw-social a.bwso:focus-visible{outline:2px solid #F2BE45;outline-offset:2px}" +
     /* Home, Play, Puzzles, Learn, Live, Create: the phone ☰ menu */
     ".phone-menu .bw-social{margin:2px 0 4px;padding:6px 8px 4px;text-align:left}" +
-    ".phone-menu .bw-social .bwso-l{justify-content:flex-start;gap:10px 16px}" +
+    ".phone-menu .bw-social .bwso-l{text-align:left;text-wrap:wrap}.phone-menu .bw-social .bwso-l a.bwso{margin:5px 8px 5px 0!important}" +
     /* the legal pages' footer (a row of three): the follow line gets its own row underneath */
     ".site-footer:has(.bw-social){flex-wrap:wrap;position:relative;z-index:1}.site-footer .bw-social{flex:1 0 100%;order:9;margin:10px 0 0}" +
     /* the room Menu card (parlor-kit) */
-    ".pk-social{margin:8px 0 0;--bwso:18px}.pk-social .bwso-k{font-size:9.5px;margin-bottom:6px}.pk-social .bwso-l{gap:8px 13px}";
+    ".pk-social{margin:8px 0 0;--bwso:18px}.pk-social .bwso-k{font-size:9.5px;margin-bottom:6px}.pk-social .bwso-l a.bwso{margin:4px 6px!important}";
   function css() {
     if (document.getElementById("bw-social-css")) return;
     var s = document.createElement("style"); s.id = "bw-social-css"; s.textContent = CSS;
