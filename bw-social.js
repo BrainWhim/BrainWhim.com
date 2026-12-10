@@ -3,7 +3,8 @@
    To add or change an account, edit BW_SOCIAL here and bump bw-social.js?v= on the pages that load it (parlor-kit.js loads it by itself: bump its sj.src too).
    Icons (Nov 24, Judy): each platform's OFFICIAL one-color icon from its own brand kit, unchanged except for size and trimming the empty margin
    (originals in _private/social-icons/). White icons on dark backgrounds; on a light background (dark text) the black/brand-color versions (-k).
-   Don't recolor, outline, rotate or restyle them: the platforms' brand rules forbid it. Substack came only in orange: substack.png is its white one-color shape. */
+   Don't recolor, outline, rotate or restyle them: the platforms' brand rules forbid it. Substack came only in orange: substack.png is its white one-color shape.
+   Pinterest (Dec 10): pinterest-k.png = its official red P badge (P-Badge-Red-RGB.png); pinterest.png = the same shape as Pinterest's own white badge (white circle, P cut out). */
 (function () {
   if (window.BWSocial) return;
   var V = "1124a";
@@ -15,6 +16,7 @@
     { name: "YouTube", f: "youtube.png", w: 1.43, url: "https://www.youtube.com/@BrainWhimStudios" },
     { name: "X", f: "x.svg", url: "https://x.com/brainwhim" },
     { name: "Bluesky", f: "bluesky.svg", w: 1.13, url: "https://bsky.app/profile/brainwhim.bsky.social" },
+    { name: "Pinterest", f: "pinterest.png", url: "https://www.pinterest.com/BrainWhim/" },
     { name: "Substack", f: "substack.png", w: .88, url: "https://brainwhim.substack.com" }
   ];
   var CSS =
