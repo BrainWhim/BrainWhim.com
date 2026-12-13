@@ -27,7 +27,7 @@
   /* the Learn wing (Nov 21): the Library Wing's rooms; a room without a page yet shows dimmed */
   var LEARN_GAMES = [["reading","Reading Room","reading.html"],["bookclub","Book Club","bookclub.html"],["catalog","Card Catalog",""],["curio","Cabinet of Curiosities",""],["atlas","Atlas Room",""]];
   var LIVE_GAMES = [["habits","Habit Garden","habits.html"],["daybook","Daybook",""],["bell","Morning Bell",""],["pantry","Pantry",""]];
-  var CREATE_GAMES = [["writing","Writing Desk","writing.html"],["mood","Mood Board",""],["brainstorm","Brainstorm Table",""],["type","Type Case",""]];
+  var CREATE_GAMES = [["writing","Writing Desk","writing.html"],["mood","Mood Board","moodboard.html"],["brainstorm","Brainstorm Table",""],["type","Type Case",""]];
   function gameLink(g, cls) {
     if (!g[2]) { var x = mk("span", "soon" + (cls ? " " + cls : ""), g[1]); x.title = "Opening Soon"; return x; }
     var a = mk("a", cls, g[1]); a.href = g[2]; return a;
@@ -1197,7 +1197,7 @@
     }
     /* Dec 7: the line names what the Club adds in THIS room: the Shield, its past days, its own Club sets */
     function clubLine() {
-      var past = C.game === "reading" ? "every past lesson" : C.game === "writing" ? "every past prompt" : (C.archive !== false ? "every past puzzle in the Catch-up Archive" : "");
+      var past = C.game === "reading" ? "every past lesson" : C.game === "writing" ? "every past prompt" : C.game === "mood" ? "every past brief" : (C.archive !== false ? "every past puzzle in the Catch-up Archive" : "");
       var cs = (C.sets || []).filter(function (s) { return s && s.club; }).map(function (s) { return String(s.name || "").replace(/^The /, ""); });
       var setTxt = cs.length ? "the " + cs.join(" and ") + " " + String(cs.length > 1 ? (C.setsLabel || "sets") : (C.setWord || "set")).toLowerCase() : "";
       var parts = ["a weekly Streak Shield"]; if (past) parts.push(past); if (setTxt) parts.push(setTxt);
