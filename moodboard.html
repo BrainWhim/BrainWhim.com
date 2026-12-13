@@ -33,7 +33,7 @@
   background:linear-gradient(135deg,#e2c495,#c99a5f 45%,#b98a52 55%,#d7b47f);
   box-shadow:inset 1px 1px 0 rgba(255,246,222,.7),inset -1px -1px 0 rgba(80,50,20,.45),0 2px 3px rgba(0,0,0,.35),0 14px 26px -6px rgba(40,30,20,.45),0 30px 50px -20px rgba(40,30,20,.35)}
 .mv-board::after{content:"";position:absolute;left:5%;right:5%;bottom:-14px;height:22px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(40,28,16,.42),rgba(0,0,0,0))}
-.mv-surf{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden;touch-action:none;
+.mv-surf{position:relative;width:100%;height:100%;container-type:inline-size;overflow:visible;touch-action:none;
   background-color:#c79d68;
   background-image:linear-gradient(135deg,rgba(255,240,210,.18),rgba(0,0,0,.08)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   box-shadow:inset 3px 4px 10px rgba(60,35,10,.45),inset 0 0 0 1px rgba(60,35,10,.35)}
@@ -174,6 +174,16 @@ body[data-set="wood"] .mv-card::before{width:22px;height:22px;margin-left:-11px;
 }
 @media (max-width:380px){.mv-ib{width:34px}.mv-ib.wide{padding:0 8px;font-size:12.5px}.mv-tools .mv-btn{padding:0 9px;font-size:13px}}
 @media (max-width:999px) and (orientation:portrait){body.pk.seated .pk-hint.on{top:3px!important;bottom:auto!important;width:calc(100vw - 12px)!important;left:6px!important;right:auto!important;transform:none!important}}
+@media (max-width:440px){.mv-tools [data-t="brief"] span{display:none}.mv-tools [data-t="brief"]{width:40px;padding:0}}
+@media (max-width:400px){.mv-cnt{display:none}}
+/* the studio's props stand in front of the board's lower corners on wide screens (Judy's ChatGPT pictures; pointer-events off so pieces stay draggable) */
+.mv-props{display:none}
+.mv-room.side.has-props .mv-col{position:relative}
+.mv-room.side.has-props .mv-props{display:block;position:absolute;left:0;top:0;width:var(--mv-b);height:var(--mv-b);pointer-events:none;z-index:15}
+.mv-props img{position:absolute;bottom:calc(var(--mv-b) * .012);height:auto;filter:drop-shadow(2px 6px 5px rgba(40,28,16,.38)) drop-shadow(0 2px 1px rgba(40,28,16,.3))}
+.mv-props .v{left:calc(var(--mv-b) * -.16);width:calc(var(--mv-b) * .36)}
+.mv-props .b{right:calc(var(--mv-b) * .05);width:calc(var(--mv-b) * .3);bottom:calc(var(--mv-b) * .008)}
+.mv-props .j{right:calc(var(--mv-b) * -.09);width:calc(var(--mv-b) * .15)}
 </style>
 <script src="bw-auth.js?v=1208a"></script>
 <script src="bw-scroll.js?v=1026a" defer></script>
@@ -236,7 +246,7 @@ function findBrief(id){ for(var k in MV_BRIEFS){ var l=MV_BRIEFS[k]; for(var i=0
    bwMood:<date>    = the finished day {n, c, id} (the kit's daily key; streaks)
    bwMvBoard:<date> = the board itself {id, items:[{i,p,c,x,y,r,s,z}], upd}
    bwMoodStreak     = {n, best, last}   ·   IndexedDB "bwMoodBoard" / "photos": your own photos, {id, url} */
-var SZ=1.15, NEED=5, MAXP=40, MAXPHOTOS=8, FREEBOARDS=3;
+var SZ=1.4, NEED=5, MAXP=40, MAXPHOTOS=8, FREEBOARDS=3;
 function rec(k){ return jget("bwMood:"+(k||todayKey)); }
 function streak(){ return jget("bwMoodStreak")||{n:0,best:0,last:""}; }
 function member(){ try{ return !!(window.BW&&BW.member&&BW.member()); }catch(e){ return false; } }
@@ -289,14 +299,22 @@ var PIECES={
   shell:{name:"Seashell",w:8.5,ar:.92,hold:"none",flat:1},
   feather:{name:"Feather",w:12,ar:3.1,hold:"tape1",flat:1},
   seaglass:{name:"Sea Glass",w:6,ar:.86,hold:"none",flat:1},
-  photo:{name:"Your Photo",w:22,ar:.75,hold:"tape"}
+  photo:{name:"Your Photo",w:22,ar:.75,hold:"tape"},
+  mnt:{name:"Mounted Flower",w:13,ar:1.28,hold:"pin"},
+  floral:{name:"Floral Print",w:15,ar:1,hold:"pin",tint:1,fab:1,pat:1},
+  toile:{name:"Toile",w:15,ar:1,hold:"pin",tint:1,fab:1,pat:1},
+  gingham:{name:"Gingham",w:15,ar:1,hold:"pin",tint:1,fab:1,pat:1},
+  ticking:{name:"Ticking Stripe",w:15,ar:1,hold:"pin",tint:1,fab:1,pat:1},
+  sprig:{name:"Sprig Paper",w:14,ar:1,hold:"tape",tint:1,pat:1},
+  marble:{name:"Marbled Paper",w:14,ar:1,hold:"tape",tint:1,pat:1}
 };
 Object.keys(PRINTS).forEach(function(k){ PIECES[k]={name:PRINTS[k],w:21,ar:.74,hold:"pin",print:1}; });
 function phSrc(k){ return "mv/"+k+(MVPH[k]==="jpg"?".jpg":".webp")+"?v="+MVPV; }
 var PRINTKEYS=Object.keys(PRINTS);
+var PATTERNS=["floral","toile","gingham","ticking","sprig","marble"];
 var PAINTS=["chip","strip","torn","card","chip","circle","pinked"];
 /* photos from Judy (cut in the cloud): add a key here once its file is in mv/, e.g. "bg","board-cork","p-fern" */
-var MVPH={bg:1,"board-cork":1,"board-linen":1,"board-wood":1,pins:1,"p-chip":1,"p-strip":1,"p-torn":1,"p-card":1,"p-circle":1,"p-pinked":1,"p-linen":1,"p-velvet":1,"p-knit":1,"p-stripe":1,"p-boucle":1,"p-silk":1,"p-kraft":1,"p-watercolor":1,"p-vellum":1,"p-handmade":1,"p-polaroid":1,"p-stamp":1,"p-fern":1,"p-eucalyptus":1,"p-pansy":1,"p-ginkgo":1,"p-maple":1,"p-lavender":1,"p-daisy":1,"p-queenanne":1,"p-petals":1,"p-silkbow":1,"p-velvetrib":1,"p-twine":1,"p-woodbtn":1,"p-pearlbtn":1,"p-brassbtn":1,"p-shell":1,"p-feather":1,"p-seaglass":1,"p-coast":"jpg","p-lavfield":"jpg","p-alpine":"jpg","p-hills":"jpg","p-dunes":"jpg","p-forest":"jpg","p-snowpine":"jpg","p-poppies":"jpg","p-tropic":"jpg","p-village":"jpg","p-waterfall":"jpg","p-stars":"jpg"}, FRAME={cork:.04,linen:.044,wood:.044}, MVPV="1213a";
+var MVPH={bg:1,"board-cork":1,"board-linen":1,"board-wood":1,pins:1,"p-chip":1,"p-strip":1,"p-torn":1,"p-card":1,"p-circle":1,"p-pinked":1,"p-linen":1,"p-velvet":1,"p-knit":1,"p-stripe":1,"p-boucle":1,"p-silk":1,"p-kraft":1,"p-watercolor":1,"p-vellum":1,"p-handmade":1,"p-polaroid":1,"p-stamp":1,"p-fern":1,"p-eucalyptus":1,"p-pansy":1,"p-ginkgo":1,"p-maple":1,"p-lavender":1,"p-daisy":1,"p-queenanne":1,"p-petals":1,"p-silkbow":1,"p-velvetrib":1,"p-twine":1,"p-woodbtn":1,"p-pearlbtn":1,"p-brassbtn":1,"p-shell":1,"p-feather":1,"p-seaglass":1,"p-coast":"jpg","p-lavfield":"jpg","p-alpine":"jpg","p-hills":"jpg","p-dunes":"jpg","p-forest":"jpg","p-snowpine":"jpg","p-poppies":"jpg","p-tropic":"jpg","p-village":"jpg","p-waterfall":"jpg","p-stars":"jpg","p-floral":1,"p-toile":1,"p-gingham":1,"p-ticking":1,"p-sprig":1,"p-marble":1,props:1}, FRAME={cork:.04,linen:.044,wood:.044}, MVPV="1213b";
 
 /* ---- drawing helpers ---- */
 function pinkedPath(W,H,n,d){ var p="M0 "+d, i, s=W/n, t=H/Math.round(H/s);   /* zigzag all round */
@@ -335,8 +353,18 @@ function scene(k,x,y,w,h,u){
   return g+b+'</g>'; }
 
 /* one piece, as SVG markup (without the outer <svg>): it.p = kind, it.c = color, u = a unique id prefix */
-function draw(it,u){
+function draw(it,u){ return drawBody(it,u)+chipName(it); }
+/* a designer's paint chip carries its color's name (Dec 13, Judy: "it needs something") */
+function chipName(it){
+  if(!it.n||!/^(chip|strip|card)$/.test(it.p)) return "";
+  var H=Math.round(100*pieceH(it)*10)/10, c=it.c||"#888", dark=lum(c)<.62, fs=it.p==="strip"?10:9;
+  var y=it.p==="chip"?H*.905:it.p==="strip"?H-6:H-8, x=it.p==="card"?9:50, a=it.p==="card"?"start":"middle", f=it.p==="chip"?"#6b6156":(dark?"#fffdf6":"#3a322a");
+  return '<text x="'+x+'" y="'+y.toFixed(1)+'" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="700" font-size="'+fs+'" letter-spacing=".6" text-anchor="'+a+'" fill="'+f+'" fill-opacity=".86">'+esc(String(it.n).toUpperCase())+'</text>';
+}
+function drawBody(it,u){
   var P=PIECES[it.p]||PIECES.chip, W=100, H=Math.round(100*P.ar*10)/10, c=it.c||"#c9b79c", r=rnd((it.i||1)*131+it.p.length), o="", L='url(#'+u+'L)';
+  if(it.p==="mnt"){ var bk=it.b||"fern", bs=MVPH["p-"+bk]?imgURL(phSrc("p-"+bk)):null, card=MVPH["p-watercolor"]?'<image href="'+imgURL(phSrc("p-watercolor"))+'" x="0" y="0" width="100" height="'+H+'" preserveAspectRatio="none"/>':'<rect width="100" height="'+H+'" fill="#f4eee0"/>';
+    return card+(bs?'<image href="'+bs+'" x="15" y="'+(H*.1).toFixed(1)+'" width="70" height="'+(H*.8).toFixed(1)+'" preserveAspectRatio="xMidYMid meet"/>':'<g transform="translate(20 '+(H*.12).toFixed(1)+') scale(.6)">'+drawBody({p:bk,i:it.i},u+"b")+'</g>'); }
   if(MVPH["p-"+it.p]&&P.print) return '<rect width="100" height="'+H+'" fill="#fbfaf7"/><image href="'+imgURL(phSrc("p-"+it.p))+'" x="3.5" y="3.5" width="93" height="'+(H-7)+'" preserveAspectRatio="xMidYMid slice"/><rect x=".5" y=".5" width="99" height="'+(H-1)+'" fill="none" stroke="#000" stroke-opacity=".08"/>';
   if(MVPH["p-"+it.p]&&it.p==="polaroid"){ var pk=PRINTKEYS[(it.i||0)%PRINTKEYS.length], ps=MVPH["p-"+pk]?imgURL(phSrc("p-"+pk)):null;   /* the instant photo shows one of the landscape prints in its window */
     return '<image href="'+imgURL(phSrc("p-polaroid"))+'" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none"/>'+(ps?'<image href="'+ps+'" x="9.2" y="'+(H*.081).toFixed(1)+'" width="81" height="'+(H*.66).toFixed(1)+'" preserveAspectRatio="xMidYMid slice"/>':''); }
@@ -400,7 +428,7 @@ function imgURL(src){ return IMG[src]||src; }
    striped cotton keeps its white ground and only its stripes take the color */
 function tintURL(src,c,kind){ var k=src+"|"+c; if(TINT[k]) return TINT[k]; var im=IMG["el:"+src]; if(!im) return null;
   try{ var W=im.naturalWidth, H=im.naturalHeight, cv=document.createElement("canvas"); cv.width=W; cv.height=H; var x=cv.getContext("2d"); x.drawImage(im,0,0);
-    if(kind==="stripe"){ var d=x.getImageData(0,0,W,H), p=d.data, rgb=hx(c), lo=255;
+    if(kind==="stripe"||(PIECES[kind]&&PIECES[kind].pat)){ var d=x.getImageData(0,0,W,H), p=d.data, rgb=hx(c), lo=255;
       for(var i=0;i<p.length;i+=4) if(p[i+3]>200) lo=Math.min(lo,(p[i]+p[i+1]+p[i+2])/3);
       for(i=0;i<p.length;i+=4){ var L=(p[i]+p[i+1]+p[i+2])/3, t=Math.max(0,Math.min(1,(232-L)/Math.max(20,232-lo-10))); t=Math.pow(t,.7);
         for(var q=0;q<3;q++) p[i+q]=Math.round(p[i+q]*(1-t)+rgb[q]*(L/255)*t*1.08); }
@@ -452,13 +480,14 @@ var ICON={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="1.5" fill="currentColor" fill-opacity=".18"/><path d="M15 9V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H9"/></svg>',
   rm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M12 10.2V14"/><path d="M6 21l12-6M6 15l12 6" opacity=".9"/></svg>',
   cam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="24" height="17" rx="3"/><path d="M11 9l2-3h6l2 3"/><circle cx="16" cy="17.5" r="5"/><path d="M25 4v6M22 7h6"/></svg>',
+  arr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="8" rx="1" transform="rotate(-4 7 8)"/><rect x="13" y="3.5" width="7.5" height="6" rx="1" transform="rotate(3 16.7 6.5)"/><rect x="12.5" y="12" width="8" height="8.5" rx="1" transform="rotate(-3 16.5 16)"/><rect x="4" y="14.5" width="6.5" height="6" rx="1" transform="rotate(4 7 17.5)"/></svg>',
   brief:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M8 10h8M8 13.5h8M8 17h5"/><circle cx="12" cy="4.5" r="1.6" fill="currentColor"/></svg>'
 };
 var room=document.createElement("div"); room.className="mv-room";
-room.innerHTML='<div class="mv-main"><div class="mv-col"><div class="mv-board"><div class="mv-surf" aria-label="Your board"></div></div>'+
+room.innerHTML='<div class="mv-main"><div class="mv-col"><div class="mv-board"><div class="mv-surf" aria-label="Your board"></div></div><div class="mv-props" aria-hidden="true"><img class="v" alt=""><img class="b" alt=""><img class="j" alt=""></div>'+
   '<div class="mv-tools" data-mode="none">'+
     '<button type="button" class="mv-ib wide nsel" data-t="brief" aria-label="Today’s brief">'+ICON.brief+'<span>Brief</span></button>'+
-    '<span class="mv-cnt nsel"></span><span class="sp nsel"></span>'+
+    '<button type="button" class="mv-ib wide nsel mv-arrb" data-t="arr" aria-label="Arrange my board for me">'+ICON.arr+'<span>Arrange</span></button><span class="mv-cnt nsel"></span><span class="sp nsel"></span>'+
     '<button type="button" class="mv-btn nsel" data-t="fin">Pin Today’s Board</button>'+
     '<button type="button" class="mv-ib ysel" data-t="tl" aria-label="Tilt left" title="Tilt left">'+ICON.tl+'</button>'+
     '<button type="button" class="mv-ib ysel" data-t="tr" aria-label="Tilt right" title="Tilt right">'+ICON.tr+'</button>'+
@@ -471,6 +500,7 @@ room.innerHTML='<div class="mv-main"><div class="mv-col"><div class="mv-board"><
   '<div class="mv-tray"><div class="mv-tlist" data-bws="off"></div><i class="mv-arr" aria-hidden="true"></i></div>'+
   '<div class="mv-cover"><article class="mv-card"><div class="mv-cscroll" data-bws="off"></div><div class="mv-cfoot"></div></article></div></div>'+
   '<input type="file" accept="image/*" hidden>';
+if(MVPH.props){ [["v","prop-vase"],["b","prop-books"],["j","prop-brushes"]].forEach(function(p){ $(".mv-props ."+p[0],room).src="mv/"+p[1]+".webp?v="+MVPV; }); room.classList.add("has-props"); }
 var BOARD=$(".mv-board",room), SURF=$(".mv-surf",room), TOOLS=$(".mv-tools",room), TRAY=$(".mv-tray",room), TLIST=$(".mv-tlist",room), COVER=$(".mv-cover",room),
     CSCROLL=$(".mv-cscroll",room), CFOOT=$(".mv-cfoot",room), FILE=$("input[type=file]",room), CNT=$(".mv-cnt",room), FIN=$('[data-t="fin"]',room);
 
@@ -481,15 +511,17 @@ function trayItems(){
   pal.forEach(function(c,i){ out.push({p:PAINTS[(i+dayNo(day))%PAINTS.length],c:c[0],cn:c[1]}); });
   (B.fabrics||[]).forEach(function(f,i){ var c=pal[(i*2+1)%pal.length]; out.push({p:f,c:c[0],cn:c[1]}); });
   out.push({p:"strip",c:pal[0][0],cn:pal[0][1]});
-  (B.finds||[]).forEach(function(k){ if(PIECES[k]) out.push({p:k}); });
+  var mounted=false;
+  (B.finds||[]).forEach(function(k){ if(!PIECES[k]) return; if(PIECES[k].bot&&!mounted){ mounted=true; out.push({p:"mnt",b:k}); } out.push({p:k}); });
+  if(MVPH["p-floral"]) [dayNo(day)%6,(dayNo(day)+3)%6].forEach(function(q,i){ var c=pal[i?3:2]; out.splice(9+i,0,{p:PATTERNS[q],c:c[0],cn:c[1]}); });
   return out;
 }
-function tileName(t){ var P=PIECES[t.p]; return t.cn?t.cn+" "+P.name.toLowerCase():P.name; }
+function tileName(t){ var P=PIECES[t.p]; if(t.p==="mnt") return "Mounted "+PIECES[t.b].name.replace(/^Pressed /,"").toLowerCase(); return t.cn?t.cn+" "+P.name.toLowerCase():P.name; }
 function paintTray(){
   var h="";
   trayItems().forEach(function(t,i){
     if(t.p==="photo"){ h+='<button type="button" class="mv-tile photo" data-n="'+i+'" aria-label="Add your own photo">'+ICON.cam+'<span>Your Photo</span></button>'; return; }
-    h+='<button type="button" class="mv-tile" data-n="'+i+'" aria-label="Pin the '+esc(tileName(t))+'" title="'+esc(tileName(t))+'">'+svgOf({p:t.p,c:t.c,i:i+500},"t"+i)+'</button>';
+    h+='<button type="button" class="mv-tile" data-n="'+i+'" aria-label="Pin the '+esc(tileName(t))+'" title="'+esc(tileName(t))+'">'+svgOf({p:t.p,c:t.c,n:t.cn,b:t.b,i:i+500},"t"+i)+'</button>';
   });
   TLIST.innerHTML=h; TLIST.scrollLeft=0; trayMore();
 }
@@ -497,7 +529,7 @@ function trayMore(){ TRAY.classList.toggle("more",TLIST.scrollWidth-TLIST.client
 TLIST.addEventListener("scroll",trayMore,{passive:true});
 
 /* ---- the board ---- */
-function save(){ if(!B) return; store("bwMvBoard:"+ymd(day),JSON.stringify({id:B.id,items:items,upd:Date.now()})); }
+function save(keepUndo){ if(!B) return; if(!keepUndo&&undoArr){ undoArr=null; arrLabel(); } store("bwMvBoard:"+ymd(day),JSON.stringify({id:B.id,items:items,upd:Date.now()})); }
 function maxZ(){ return items.reduce(function(m,it){ return Math.max(m,it.z||0); },0); }
 function pinImg(it){ var s=setNow(), a=it.i%2; return "mv/"+(s==="linen"?"pin-silver":s==="wood"?(a?"pin-sage":"mag-white"):(a?"tack-brass":"pin-brass"))+".webp?v="+MVPV; }
 function holdHTML(it){ var P=PIECES[it.p], ph=MVPH.pins, tp=ph?' ph" style="--tp:'+tapeC(it)+';--timg:url(mv/tape-'+(1+it.i%2)+'.webp?v='+MVPV+')':'" style="--tp:'+tapeC(it);
@@ -533,7 +565,7 @@ function addPiece(t,x,y){
   if(items.length>=MAXP){ if(window.Parlor) Parlor.toast("Your board is full. Unpin a piece to make room."); return; }
   var P=PIECES[t.p], sp=x==null?openSpot(P):[x,y];
   var it={i:seq++,p:t.p,x:+sp[0].toFixed(4),y:+sp[1].toFixed(4),r:+((Math.random()*7-3.5).toFixed(1)),s:1,z:maxZ()+1};
-  if(t.c) it.c=t.c; if(t.ph){ it.ph=t.ph; it.ar=t.ar; }
+  if(t.c) it.c=t.c; if(t.cn) it.n=t.cn; if(t.b) it.b=t.b; if(t.ph){ it.ph=t.ph; it.ar=t.ar; }
   items.push(it); var el=pieceEl(it); el.classList.add("drop"); SURF.appendChild(el);
   sel=it; markSel(); counts(); save();
   if(P.hold==="tape"||P.hold==="tape1") snd("mv-tape"); else if(P.hold==="pin") pinSnd(); else snd("mv-lift");
@@ -579,7 +611,7 @@ TLIST.addEventListener("pointermove",function(e){
   if(tdrag.touch&&(side?Math.abs(dy)>Math.abs(dx):Math.abs(dx)>Math.abs(dy))){ tdrag=null; return; }
   var t=trayItems()[+tdrag.b.getAttribute("data-n")]; if(!t||t.p==="photo"){ tdrag=null; return; }
   tdrag.on=true; tdrag.t=t; try{ tdrag.b.setPointerCapture(e.pointerId); }catch(x){}
-  var g=document.createElement("div"), R=SURF.getBoundingClientRect(); g.className="mv-ghost"; g.style.width=(R.width*PIECES[t.p].w*SZ/100)+"px"; g.innerHTML=svgOf({p:t.p,c:t.c,i:999},"g"); document.body.appendChild(g); tdrag.g=g;
+  var g=document.createElement("div"), R=SURF.getBoundingClientRect(); g.className="mv-ghost"; g.style.width=(R.width*PIECES[t.p].w*SZ/100)+"px"; g.innerHTML=svgOf({p:t.p,c:t.c,n:t.cn,b:t.b,i:999},"g"); document.body.appendChild(g); tdrag.g=g;
   snd("mv-lift"); moveGhost(e);
 });
 function moveGhost(e){ var g=tdrag.g; if(!g) return; var w=g.offsetWidth, h=g.offsetHeight; g.style.transform="translate("+(e.clientX-w/2)+"px,"+(e.clientY-h/2)+"px) rotate(-2deg)"; }
@@ -616,11 +648,57 @@ FILE.addEventListener("change",function(){
   im.src=u;
 });
 
+/* ---- Arrange for Me: today's pieces laid out like a designer's board (rows that fill the board, a little overlap and tilt,
+   small finds tucked on the corners of bigger pieces); the designer then moves anything they like. Undo puts the board back. */
+var undoArr=null, ARRB=$(".mv-arrb",room);
+function arrLabel(){ if(ARRB) ARRB.querySelector("span").textContent=undoArr?"Undo":"Arrange"; }
+function arrange(){
+  if(!B) return;
+  var before=JSON.stringify(items);
+  if(items.length<8){   /* a near-empty board gets today's whole tray first */
+    trayItems().forEach(function(t){ if(t.p==="photo"||items.length>=MAXP) return;
+      if(items.some(function(x){ return x.p===t.p&&(x.c||"")===(t.c||"")&&(x.b||"")===(t.b||""); })) return;
+      var it={i:seq++,p:t.p,x:.5,y:.5,r:0,s:1,z:1}; if(t.c) it.c=t.c; if(t.cn) it.n=t.cn; if(t.b) it.b=t.b; items.push(it); }); }
+  var R=rnd(dayNo(day)*7+items.length), J2=function(a){ return (R()*2-1)*a; };
+  function isAcc(it){ var P=PIECES[it.p]; return P.flat||/^(silkbow|twine|velvetrib|stamp|petals|pansy|daisy)$/.test(it.p); }
+  var acc=items.filter(isAcc), big=items.filter(function(x){ return !isAcc(x); });
+  for(var a=big.length-1;a>0;a--){ var b=Math.floor(R()*(a+1)), tmp=big[a]; big[a]=big[b]; big[b]=tmp; }
+  var W0=function(it){ return PIECES[it.p].w*SZ/100; }, H0=function(it){ return W0(it)*pieceH(it); };
+  var best=null;
+  for(var nr=2;nr<=6;nr++){
+    var rows=[], per=Math.ceil(big.length/nr); for(var q=0;q<big.length;q+=per) rows.push(big.slice(q,q+per));
+    var rw=rows.map(function(r){ return r.reduce(function(s,it){ return s+W0(it)*.93; },0); }), rh=rows.map(function(r){ return Math.max.apply(null,r.map(H0)); });
+    var tw=Math.max.apply(null,rw), th=rh.reduce(function(s,h){ return s+h*.95; },0), k=Math.min(.94/(tw*.86),.94/(th*.86));
+    var waste=Math.abs(tw*k-.9)+Math.abs(th*k-.9);
+    if(!best||waste<best.waste) best={rows:rows,rw:rw,rh:rh,k:k,th:th,waste:waste};
+  }
+  var k=Math.max(.6,Math.min(1.9,best.k)), z=1, TH=best.th*k, vgap=(.93-TH)/Math.max(1,best.rows.length-1), y=.035;
+  best.rows.forEach(function(row,ri){
+    /* each row spreads across the board: overlapping a little when it's full, a little cork between pieces when it isn't */
+    var h=best.rh[ri]*k, ws=row.map(function(it){ return W0(it)*k; }), sum=ws.reduce(function(s,w){ return s+w; },0),
+        gap=row.length>1?Math.max(-.22*sum/row.length,Math.min(.04,(.94-sum)/(row.length-1))):0, span=sum+gap*(row.length-1), x=(1-span)/2;
+    if(row.length===1) x=.5-ws[0]/2+J2(.15);
+    row.forEach(function(it,q){ var w=ws[q]; it.s=+k.toFixed(2); it.x=+(x+w/2+J2(.008)).toFixed(4); it.y=+(y+h/2+J2(.02)).toFixed(4); it.r=+J2(3.2).toFixed(1); it.z=z++; x+=w+gap; });
+    y+=h*.95+Math.min(.03,vgap);
+  });
+  acc.forEach(function(it,i){ var host=big.length?big[(i*3+1)%big.length]:null;
+    it.s=+Math.max(.9,Math.min(1.6,k*1.05)).toFixed(2); it.r=+J2(14).toFixed(1); it.z=z+i+1;
+    if(host){ var hw=W0(host)*host.s/2, hh=H0(host)*host.s/2, cx=[1,-1,1,-1][i%4], cy=[1,1,-1,-1][i%4];
+      it.x=host.x+cx*hw*.78; it.y=host.y+cy*hh*.78; } else { it.x=.2+R()*.6; it.y=.2+R()*.6; }
+    it.x=+Math.max(.04,Math.min(.96,it.x)).toFixed(4); it.y=+Math.max(.04,Math.min(.96,it.y)).toFixed(4); });
+  items.forEach(function(it){ it.x=Math.max(.04,Math.min(.96,it.x)); it.y=Math.max(.04,Math.min(.96,it.y)); });
+  undoArr=before; sel=null; paintBoard(); [].forEach.call(SURF.children,function(e,i){ e.classList.add("drop"); e.style.animationDelay=(i*22)+"ms"; });
+  save(true); arrLabel(); snd("mv-card"); setTimeout(pinSnd,180); setTimeout(pinSnd,330);
+  if(window.Parlor) Parlor.toast("Arranged! Move anything you like, or tap Undo to put it back.");
+}
+function undoArrange(){ try{ items=JSON.parse(undoArr)||[]; }catch(e){} undoArr=null; sel=null; paintBoard(); save(true); arrLabel(); snd("mv-pull"); }
+
 /* ---- the tools ---- */
 TOOLS.addEventListener("click",function(e){
   var b=e.target.closest("[data-t]"); if(!b||!b.isConnected) return; var t=b.getAttribute("data-t");
   if(t==="brief"){ showCover(true); return; }
   if(t==="fin"){ finishTry(); return; }
+  if(t==="arr"){ if(undoArr) undoArrange(); else arrange(); return; }
   if(!sel) return; var it=sel, el=elOf(it);
   if(t==="tl") it.r=Math.max(-30,(it.r||0)-4); else if(t==="tr") it.r=Math.min(30,(it.r||0)+4);
   else if(t==="sm") it.s=Math.max(.6,+((it.s||1)-.12).toFixed(2)); else if(t==="bg") it.s=Math.min(1.8,+((it.s||1)+.12).toFixed(2));
@@ -676,7 +754,7 @@ COVER.addEventListener("click",function(e){
 
 function load(d,m){
   if(B) save();
-  day=d; mode=m; B=briefFor(d); finished=false; sel=null;
+  day=d; mode=m; B=briefFor(d); finished=false; sel=null; undoArr=null; arrLabel();
   var sv=jget("bwMvBoard:"+ymd(d)); items=sv&&B&&sv.id===B.id&&sv.items?sv.items:[];
   seq=items.reduce(function(m2,it){ return Math.max(m2,it.i||0); },0)+1;
   if(window.Parlor){ Parlor.info("No. "+dayNo(d)+" · "+niceDate(d)); Parlor.coach(null); }
@@ -876,7 +954,7 @@ preloadPhotos(function(){ if(B) paintBoard(); paintTray&&B&&paintTray(); });
 document.addEventListener("DOMContentLoaded",function(){ if(!B) load(today,"daily"); fit(); });
 if(document.readyState!=="loading"){ load(today,"daily"); fit(); }
 window.MVO={get:function(){ return {B:B,mode:mode,day:ymd(day),items:items,sel:sel&&sel.i,cover:!COVER.hidden}; },load:function(k,m){ load(fromKey(k),m||"archive"); },briefFor:function(k){ return briefFor(fromKey(k)); },
-  add:function(n){ var t=trayItems()[n]; if(t&&t.p!=="photo"){ if(!COVER.hidden) showBoard(); addPiece(t); } },board:showBoard,cover:showCover,finish:finishTry,snapshot:snapshot,past:pastBriefs,boards:yourBoards,tray:trayItems,PIECES:PIECES};   /* for testing */
+  arrange:arrange,add:function(n){ var t=trayItems()[n]; if(t&&t.p!=="photo"){ if(!COVER.hidden) showBoard(); addPiece(t); } },board:showBoard,cover:showCover,finish:finishTry,snapshot:snapshot,past:pastBriefs,boards:yourBoards,tray:trayItems,PIECES:PIECES};   /* for testing */
 })();
 </script>
 </body>
