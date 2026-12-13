@@ -8,7 +8,7 @@
   var W=1080, H=1350, GOLD="#F2BE45", IVORY="#f4ecd8", NAVY="#0a1630";
   var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   /* rooms that aren't puzzles name their day their own way (Nov 21) */
-  var KIND={reading:["Lesson","Read today's lesson."],writing:["Prompt","Write today's page."],habits:["Garden","Tend your own garden."]};
+  var KIND={reading:["Lesson","Read today's lesson."],writing:["Prompt","Write today's page."],habits:["Garden","Tend your own garden."],moodboard:["Brief","Pin today's board."]};
   var LEVEL={Monday:"Gentle",Tuesday:"Easy",Wednesday:"Steady",Thursday:"Tricky",Friday:"Hard",Saturday:"Harder",Sunday:"The Hardest"};
 
   function parse(txt){
@@ -36,16 +36,17 @@
   function fit(c,text,font,max,size){ do{ c.font=font.replace("$",size); size-=2; }while(c.measureText(text).width>max&&size>20); return size+2; }
   function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 
-  function paint(r){
-    return Promise.all([img("puzzles-"+r.page+".jpg"), img("bw-emblem.png?v=1111a"), fonts()]).then(function(a){
+  function paint(r,photo){   /* photo (Dec 13, the Mood Board): a picture of the player's own board, shown framed instead of the room's photo */
+    return Promise.all([img(photo||("puzzles-"+r.page+".jpg")), img("bw-emblem.png?v=1111a"), fonts()]).then(function(a){
       var ph=a[0], em=a[1], cv=document.createElement("canvas"); cv.width=W; cv.height=H;
       var c=cv.getContext("2d");
       c.fillStyle=NAVY; c.fillRect(0,0,W,H);
       /* the room's photo across the top 57%, melting into the night */
       var PH=Math.round(H*.57);
-      if(ph){ var s=Math.max(W/ph.width,PH/ph.height), w=ph.width*s, h=ph.height*s; c.drawImage(ph,(W-w)/2,(PH-h)/2,w,h); }
-      var g=c.createLinearGradient(0,PH*.38,0,PH+2); g.addColorStop(0,"rgba(10,22,48,0)"); g.addColorStop(.7,"rgba(10,22,48,.78)"); g.addColorStop(1,NAVY);
-      c.fillStyle=g; c.fillRect(0,0,W,PH+4);
+      if(ph&&photo){ var bs=556, bx0=(W-bs)/2, by0=176; c.save(); c.shadowColor="rgba(0,0,0,.6)"; c.shadowBlur=40; c.shadowOffsetY=14; c.fillStyle="#000"; c.fillRect(bx0,by0,bs,bs); c.restore(); c.drawImage(ph,bx0,by0,bs,bs); }
+      else if(ph){ var s=Math.max(W/ph.width,PH/ph.height), w=ph.width*s, h=ph.height*s; c.drawImage(ph,(W-w)/2,(PH-h)/2,w,h); }
+      if(!photo){ var g=c.createLinearGradient(0,PH*.38,0,PH+2); g.addColorStop(0,"rgba(10,22,48,0)"); g.addColorStop(.7,"rgba(10,22,48,.78)"); g.addColorStop(1,NAVY);
+      c.fillStyle=g; c.fillRect(0,0,W,PH+4); }
       var t=c.createLinearGradient(0,0,0,220); t.addColorStop(0,"rgba(6,12,28,.62)"); t.addColorStop(1,"rgba(6,12,28,0)"); c.fillStyle=t; c.fillRect(0,0,W,220);
       /* a fine gold frame */
       c.strokeStyle="rgba(242,190,69,.7)"; c.lineWidth=3; rr(c,26,26,W-52,H-52,26); c.stroke();
@@ -68,7 +69,7 @@
       /* the room */
       y+=86; c.fillStyle=IVORY; fit(c,r.room,"700 $px Fraunces, Georgia, serif",W-180,96); c.fillText(r.room,W/2,y);
       /* the stars */
-      if(r.page==="writing"||r.page==="habits"){ y+=64;   /* a gold rule with a diamond instead of stars */
+      if(r.page==="writing"||r.page==="habits"||r.page==="moodboard"){ y+=64;   /* a gold rule with a diamond instead of stars */
         c.strokeStyle="rgba(242,190,69,.75)"; c.lineWidth=3; c.beginPath(); c.moveTo(W/2-200,y); c.lineTo(W/2-34,y); c.moveTo(W/2+34,y); c.lineTo(W/2+200,y); c.stroke();
         c.beginPath(); c.moveTo(W/2,y-20); c.lineTo(W/2+20,y); c.lineTo(W/2,y+20); c.lineTo(W/2-20,y); c.closePath(); c.fillStyle=GOLD; c.fill(); y+=24; }
       else { y+=112; for(var i=0;i<3;i++) star(c,W/2+(i-1)*128,y,52,i<r.stars); }
@@ -107,7 +108,7 @@
     try{ navigator.clipboard.writeText(txt).then(done,function(){ note.textContent=txt; }); }catch(e){ note.textContent=txt; }
   }
 
-  function go(txt){
+  function go(txt,photo){
     css();
     var r=parse(txt), file=null, url=null;
     var o=document.createElement("div"); o.className="bws"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","Share your result");
@@ -123,7 +124,7 @@
     o.addEventListener("click",function(e){ if(e.target===o) close(); });
     q(".x").onclick=close;
     q(".cp").onclick=function(){ copyText(txt,note); };
-    paint(r).then(function(cv){
+    paint(r,photo).then(function(cv){
       cv.toBlob(function(b){
         if(!b){ bShare.disabled=false; return; }
         url=URL.createObjectURL(b); q(".bws-img").src=url; aSave.href=url; aSave.style.display="";
