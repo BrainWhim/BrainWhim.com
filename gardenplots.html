@@ -775,8 +775,19 @@ function snd(name,o){ if(window.Parlor&&Parlor.defSfx) Parlor.sfx(name,o||{}); }
 
 /* ---------- playing ---------- */
 /* Dec 6 (Judy): on an upright phone the note sits just under the board (over the notes card), never on the squares */
-function toastPlace(){ var t=TOAST.style; if(!(innerWidth<1000&&innerHeight>innerWidth)){ t.position=t.top=""; return; }
-  var r=BOARD.getBoundingClientRect(); t.position="fixed"; t.top=Math.round(r.bottom+6)+"px"; }
+function toastPlace(){ /* Dec 13 (Judy): hint notes never sit on the puzzle. Laptops: just under the playing area, over the room's photo
+  (above it if there's no room below). Upright phones: over the site header strip, above the board (under the board if too tall). */
+  var t=TOAST.style, W=innerWidth, H=innerHeight;
+  if(W<1000&&H<=W){ t.position=t.top=t.left=t.maxWidth=t.zIndex=""; return; }
+  var r=PLAYR(), h; t.position="fixed"; t.zIndex="60"; t.left=Math.round((r.left+r.right)/2)+"px";
+  if(W<1000){ [].forEach.call(document.querySelectorAll(".pk-hint.on"),function(e){ e.classList.remove("on"); }); t.maxWidth=(W-12)+"px"; h=TOAST.offsetHeight; t.top=(h+3<=r.top+2)?"3px":Math.round(r.bottom+6)+"px"; return; }
+  t.maxWidth=Math.round(Math.max(340,Math.min(r.width,560)))+"px"; h=TOAST.offsetHeight;
+  t.top=(r.bottom+10+h<=H-8?Math.round(r.bottom+10):Math.max(84,Math.round(r.top-h-10)))+"px"; }
+function PLAYR(){ var a=PLAYEL.map(function(s){ return document.querySelector(s); }).filter(function(e){ return e&&e.offsetParent; }).map(function(e){ return e.getBoundingClientRect(); });
+  return {left:Math.min.apply(0,a.map(function(r){return r.left;})),right:Math.max.apply(0,a.map(function(r){return r.right;})),
+    top:Math.min.apply(0,a.map(function(r){return r.top;})),bottom:Math.max.apply(0,a.map(function(r){return r.bottom;})),
+    width:Math.max.apply(0,a.map(function(r){return r.right;}))-Math.min.apply(0,a.map(function(r){return r.left;}))}; }
+var PLAYEL=["#gpBoard"];
 function toast(msg,ms){ TOAST.textContent=msg; toastPlace(); TOAST.classList.add("on"); clearTimeout(TOAST._h); TOAST._h=setTimeout(hideToast,ms||2200); }
 function hideToast(){ clearTimeout(TOAST._h); TOAST.classList.remove("on"); }
 function nope(){ BOARD.classList.remove("gp-nope"); void BOARD.offsetWidth; BOARD.classList.add("gp-nope"); }

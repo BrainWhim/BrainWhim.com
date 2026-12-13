@@ -353,6 +353,23 @@ footer a{display:inline-block;color:rgba(255,255,255,.75);margin:0 8px}
 .tracks b{display:block;color:#fff;font-size:13px}
 @media (max-width:900px){ .daystrip{margin:10px 0 26px} .daystrip .dayl{grid-template-columns:repeat(2,minmax(0,1fr))} .daystrip .dayl a{padding:6px 6px} .intro h1{font-size:24px} }
 @media (max-height:820px){ .stk b{font-size:28px} .whim-q{min-height:40px} .panel .stk-sh{margin-top:6px} .side{gap:10px} .side .panel{padding:12px 14px} .side #stkJoin{margin-top:6px} }
+
+/* Dec 13 (Judy): scrolling rows of room cards. The next card dissolves into the sky (mask) under a soft gold rim with a slow glint,
+   so a thumb knows it can swipe; laptops show 4 cards (3 on narrow ones) + a small fading peek of the next. Left edge fades once scrolled. */
+.rf-wrap{position:relative;container-type:inline-size}
+.rf-wrap .row{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.rf-wrap.rf-r .row{--fr:76px}
+.rf-wrap.rf-l .row{--fl:28px}
+.rf-wrap::after,.rf-wrap::before{content:"";position:absolute;right:0;top:4%;bottom:calc(6px + 4%);width:2px;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .45s}
+.rf-wrap::after{background:linear-gradient(180deg,rgba(242,190,69,0),rgba(242,190,69,.55) 30%,rgba(255,222,140,.7) 50%,rgba(242,190,69,.55) 70%,rgba(242,190,69,0));
+  box-shadow:0 0 14px 3px rgba(242,190,69,.20),0 0 34px 8px rgba(242,190,69,.08)}
+.rf-wrap::before{z-index:1;width:4px;right:-1px;background:linear-gradient(180deg,rgba(255,244,205,0),rgba(255,244,205,.95) 50%,rgba(255,244,205,0)) 0 -60%/100% 34% no-repeat;
+  filter:blur(.6px);animation:rfGlint 5.2s ease-in-out 1.2s infinite}
+.rf-wrap.rf-r::after{opacity:1}.rf-wrap.rf-r::before{opacity:.9}
+@keyframes rfGlint{0%{background-position:0 -60%}55%,100%{background-position:0 160%}}
+@container (min-width:700px){ .rf-wrap .row .room{flex:0 0 calc((100% - 32px - 72px)/3)} .rf-wrap.rf-r .row{--fr:64px} }
+@container (min-width:840px){ .rf-wrap .row .room{flex:0 0 calc((100% - 48px - 72px)/4)} }
+@media (prefers-reduced-motion:reduce){ .rf-wrap::before{animation:none;opacity:0!important} }
 </style>
 <script src="bw-auth.js?v=1208a"></script>
 <script src="bw-signup.js?v=1120c"></script>
@@ -568,6 +585,16 @@ function row(id,list){
 }
 row("rowBoard",BOARD); row("rowCards",CARDS);
 [].forEach.call(document.querySelectorAll(".arrow"),function(b){ b.onclick=function(){ var r=$(b.dataset.row); r.scrollBy({left:+b.dataset.dir*r.clientWidth*.8,behavior:"smooth"}); }; });
+/* Dec 13: row fades + gold rim (see .rf-wrap) */
+(function(){ [].forEach.call(document.querySelectorAll(".row"),function(r){
+  if(r.parentNode.classList.contains("rf-wrap")) return;
+  var w=document.createElement("div"); w.className="rf-wrap"; r.parentNode.insertBefore(w,r); w.appendChild(r);
+  function upd(){ var m=r.scrollWidth-r.clientWidth; w.classList.toggle("rf-r",m>4&&r.scrollLeft<m-4); w.classList.toggle("rf-l",r.scrollLeft>4); }
+  r.addEventListener("scroll",upd,{passive:true}); addEventListener("resize",upd);
+  if(window.ResizeObserver) new ResizeObserver(upd).observe(r);
+  if(window.MutationObserver) new MutationObserver(upd).observe(r,{childList:true});
+  upd(); setTimeout(upd,800); }); })();
+
 var SKYWORD="game on"; /* phones: the word sits level with the Kids' Corner planet, centered in the sky to its right (Judy, Dec 2) */
 function skyPlace(){ var w=$("skyw"), k=document.querySelector('#hero a[href="kids.html"]'), hr=$("hero").getBoundingClientRect();
   if(!k){ w.style.left=w.style.top=w.style.width=w.style.right=""; w.classList.remove("bykids"); return; }

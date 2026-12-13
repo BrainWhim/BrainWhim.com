@@ -155,10 +155,14 @@
   var last = BWK.store.get("door","");
   if(last) [].forEach.call(document.querySelectorAll('[data-last="'+last+'"]'),function(s){ s.textContent="★"; s.title="Last time"; });
 
+  // Dec 13 (Judy): a door tapped while "Welcome back, <name>!" is still playing waits for it to finish
+  // (at most 4 s from the tap), so the greeting is never cut off mid-word.
+  function go(url){ var t0=Date.now()-850;
+    (function w(){ if(BWK.saying && BWK.saying() && Date.now()-t0<4000){ setTimeout(w,120); return; } location.href=url; })(); }
   function moon(){   // Moonlets opened Nov 10: the moon door zooms into the meadow
     BWK.store.set("door","moon"); BWK.sfx("whoosh");
     var st=document.getElementById("stage"); st.style.transformOrigin="20% 60%"; st.classList.add("zoomOut");
-    setTimeout(function(){ location.href="moonlets.html"; },850);
+    setTimeout(function(){ go("moonlets.html"); },850);
   }
   function outpost(){
     BWK.store.set("door","out");
@@ -172,7 +176,7 @@
     }
     BWK.sfx("whoosh");
     var st=document.getElementById("stage"); st.style.transformOrigin="80% 38%"; st.classList.add("zoomOut");
-    setTimeout(function(){ location.href="outpost.html"; },850);
+    setTimeout(function(){ go("outpost.html"); },850);
   }
   document.getElementById("dMoon").onclick=moon; document.getElementById("cMoon").onclick=moon;
   document.getElementById("dOut").onclick=outpost; document.getElementById("cOut").onclick=outpost;
