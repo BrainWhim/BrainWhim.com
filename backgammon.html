@@ -524,17 +524,20 @@ function loadPhotoBoard(k){
   var im=new Image(); im.onload=function(){
     var c=document.createElement("canvas");c.width=W*SC;c.height=H*SC;var g=c.getContext("2d");g.scale(SC,SC);
     g.save();g.beginPath();rrp(g,0,0,W,H,16);g.clip();g.drawImage(im,0,0,W,H);g.restore();plate(g,d);
-    photoBd[k]=c; if(curDesign===k){var g2=cv.getContext("2d");g2.clearRect(0,0,cv.width,cv.height);g2.drawImage(c,0,0);} };
+    photoBd[k]=c; if(curDesign===k)showBoard(k); };
   im.src=d.photo+"?v=1119a";
 }
 var curDesign=null,painted={},fontsReady=false;
+/* Dec 13 (Judy): each board is its own canvas and switching swaps which one is shown. Repainting one shared canvas
+   left Safari showing the old board after the first switch. ".bw canvas" styles whichever canvas is in place. */
+function showBoard(k){ var src=photoBd[k]||painted[k]; if(!src||src===cv) return; cv.replaceWith(src); cv=src; }
 function applyDesign(k){
   if(!DESIGNS[k])k="leath";if(!fontsReady||k===curDesign)return;curDesign=k;
   document.body.style.setProperty("--bg-dot1",BOARD_DOTS[k][0]);document.body.style.setProperty("--bg-dot2",BOARD_DOTS[k][1]);
   bw.className="bw d-"+k;
   loadPhotoBoard(k);
   if(!photoBd[k]&&!painted[k])painted[k]=paintBoard(DESIGNS[k]);
-  var g=cv.getContext("2d");g.clearRect(0,0,cv.width,cv.height);g.drawImage(photoBd[k]||painted[k],0,0);
+  showBoard(k);
   var c=CUPS[k];if(!cupTex[k])cupTex[k]="url("+tex(128,128,leatherFn({seed:7+k.length,base:c.tex})).toDataURL()+")";
   bw.style.setProperty("--cup",c.body);bw.style.setProperty("--cuptex",cupTex[k]);bw.style.setProperty("--cupin",c.inside);
   nameSeats();render(G.st);
