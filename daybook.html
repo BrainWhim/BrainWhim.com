@@ -96,6 +96,14 @@
 .db-add .db-tx::placeholder{font-style:normal}
 .db-empty{margin:10px 0 0;font:500 14.5px/1.5 Montserrat,system-ui,sans-serif;color:var(--soft)}
 /* the carry-over card */
+/* lines wrap (Dec 13, Judy): text boxes that grow; the circle, arrow and x stay level with the first line */
+.db-row{align-items:flex-start}
+textarea.db-tx{display:block;resize:none;overflow:hidden;height:42px;min-height:0;font-family:Montserrat,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.db-ck{margin-top:4px}.db-from{margin-top:11px}.db-x{margin-top:5px}
+.db-top textarea.db-tx{padding:14px 0 12px}
+.db-top .db-ck{margin-top:8px}
+.db-tx.long{font-size:15.5px}
+.db-top .db-tx.long{font-size:16px}
 .db-carry:empty{display:none}
 .db-carry{margin:0 0 14px;padding:11px 13px;border-radius:10px;background:linear-gradient(var(--accT),var(--accT)),rgba(255,255,255,.45);border:1px solid var(--accB)}
 .db-carry p{display:flex;align-items:center;gap:7px;margin:0 0 9px;font:600 14.5px/1.35 Montserrat,system-ui,sans-serif;color:var(--ink)}
@@ -319,6 +327,10 @@ var XSVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3.2l7.8 7.6M10
 var ARR='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.2h9.5M8.6 4.6L12.2 8.2 8.6 11.8"/></svg>';
 var STAR3='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2.2"/><circle cx="10" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/></svg>';
 var LIST='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="3.6" cy="5.5" r="1.3"/><circle cx="3.6" cy="10" r="1.3"/><circle cx="3.6" cy="14.5" r="1.3"/></svg>';
+var LONG=40;
+/* a line grows to fit its words (wraps instead of cutting off), and a long one steps down one size */
+function grow(t){ if(!t||!t.isConnected) return; t.classList.toggle("long",t.value.length>LONG); t.style.height="auto"; t.style.height=t.scrollHeight+"px"; }
+function growAll(){ [].forEach.call(stage.querySelectorAll(".db-tx"),grow); }
 var TOPPH=["What matters most today","Next most important","And one more"];
 
 /* ---------- the book ---------- */
@@ -329,7 +341,7 @@ stage.innerHTML='<div class="db-prop vase" aria-hidden="true"></div><div class="
     '<h3 class="db-h">'+STAR3+'Top Three<span class="n"></span></h3><div class="db-top"></div><div class="db-closedline"></div>'+
     '<p class="db-tag">The Daybook · <span style="white-space:nowrap">One Quiet Page for Today</span></p><p class="db-private"><i class="db-lock"></i>Your pages stay on this device. Nothing you write is sent to BrainWhim.</p><p class="db-pprow"><button class="db-btn gh sm" type="button" data-a="past">Past Pages</button></p></div></section>'+
   '<section class="db-pg r"><div class="db-in" data-bws="off"><div class="db-carry"></div><h3 class="db-h">'+LIST+'To-Do<span class="n"></span></h3><div class="db-list"></div>'+
-    '<div class="db-row db-add"><button class="db-ck" type="button" tabindex="-1" aria-hidden="true">'+ADDSVG+'</button><input class="db-tx" id="dbAdd" type="text" maxlength="120" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done" autocomplete="off"></div>'+
+    '<div class="db-row db-add"><button class="db-ck" type="button" tabindex="-1" aria-hidden="true">'+ADDSVG+'</button><textarea class="db-tx" id="dbAdd" rows="1" maxlength="120" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done" autocomplete="off"></textarea></div>'+
     '<p class="db-tag">The Daybook · <span style="white-space:nowrap">One Quiet Page for Today</span></p><p class="db-private"><i class="db-lock"></i>Your pages stay on this device. Nothing you write is sent to BrainWhim.</p><p class="db-pprow"><button class="db-btn gh sm" type="button" data-a="past">Past Pages</button></p></div></section>'+
   '</div><div class="db-rib" aria-hidden="true"></div><div class="db-pen" aria-hidden="true"></div>'+
   '<div class="db-foot"><div class="db-prog"><span></span><div class="db-bar"><i></i></div></div><button class="db-btn" type="button" id="dbClose">Close Today’s Page</button></div></div>';
@@ -347,12 +359,12 @@ window.addEventListener("pagehide",save);
 function rowHtml(x,i,kind){
   var from=x.from?'<span class="db-from" title="Carried over from '+esc(dayWord(x.from))+'" aria-label="Carried over">'+ARR+'</span>':'';
   return '<div class="db-row'+(x.d?" done":"")+'" data-k="'+kind+'" data-i="'+i+'"><button class="db-ck" type="button" aria-pressed="'+(x.d?"true":"false")+'" aria-label="'+(x.d?"Done":"Mark done")+'">'+ckSvg(kind==="top"?i+1:0)+'</button>'+from+
-    '<input class="db-tx" type="text" maxlength="120" value="'+esc(x.t)+'"'+(kind==="top"?' placeholder="'+TOPPH[i]+'"':'')+' aria-label="'+(kind==="top"?"Top Three, line "+(i+1):"To-do")+'" enterkeyhint="'+(kind==="top"?"next":"done")+'" autocomplete="off">'+
+    '<textarea class="db-tx'+(x.t.length>LONG?" long":"")+'" rows="1" maxlength="120"'+(kind==="top"?' placeholder="'+TOPPH[i]+'"':'')+' aria-label="'+(kind==="top"?"Top Three, line "+(i+1):"To-do")+'" enterkeyhint="'+(kind==="top"?"next":"done")+'" autocomplete="off">'+esc(x.t)+'</textarea>'+
     (kind==="todo"?'<button class="db-x" type="button" aria-label="Remove">'+XSVG+'</button>':'')+'</div>';
 }
-function paintTop(){ TOP.innerHTML=page.top.map(function(x,i){ return rowHtml(x,i,"top"); }).join(""); }
+function paintTop(){ TOP.innerHTML=page.top.map(function(x,i){ return rowHtml(x,i,"top"); }).join(""); growAll(); }
 function paintList(){ LISTEL.innerHTML=page.todo.map(function(x,i){ return x.mv?"":rowHtml(x,i,"todo"); }).join("");
-  ADD.parentNode.style.display=page.todo.length>=MAXTODO?"none":""; }
+  ADD.parentNode.style.display=page.todo.length>=MAXTODO?"none":""; growAll(); }
 function paintWeek(){
   var s=addDays(today,-6), h="";
   for(var i=0;i<7;i++){ var d=addDays(s,i), k=ymd(d), fut=d>today, r=rec(k), p=!fut&&pageOf(k);
@@ -400,7 +412,10 @@ function load(turn){ setToday(); page=pageOf(todayKey)||blank(); threeSaid=count
 /* ---------- writing and checking off ---------- */
 function itemOf(row){ var k=row.getAttribute("data-k"), i=+row.getAttribute("data-i"); return k==="top"?page.top[i]:page.todo[i]; }
 stage.addEventListener("input",function(e){
-  var row=e.target.closest(".db-row"); if(!row||row.classList.contains("db-add")||!e.target.classList.contains("db-tx")) return;
+  if(!e.target.classList||!e.target.classList.contains("db-tx")) return;
+  if(/[\r\n]/.test(e.target.value)) e.target.value=e.target.value.replace(/[\r\n]+/g," ");   /* a pasted line break becomes a space */
+  grow(e.target);
+  var row=e.target.closest(".db-row"); if(!row||row.classList.contains("db-add")) return;
   itemOf(row).t=e.target.value; later(); paintFootSoon();
 });
 var pfT=0; function paintFootSoon(){ clearTimeout(pfT); pfT=setTimeout(function(){ paintFoot(); paintWeek(); },250); }
@@ -418,7 +433,7 @@ stage.addEventListener("keydown",function(e){
 function addItem(){
   var v=ADD.value.trim(); if(!v) return;
   if(page.todo.length>=MAXTODO){ if(window.Parlor) Parlor.toast("That’s a full page: "+MAXTODO+" to-dos."); return; }
-  page.todo.push({t:v.slice(0,120),d:0}); ADD.value=""; save(); paintList(); paintFoot(); paintWeek(); snd("db-add");
+  page.todo.push({t:v.slice(0,120),d:0}); ADD.value=""; grow(ADD); save(); paintList(); paintFoot(); paintWeek(); snd("db-add");
   var last=LISTEL.lastElementChild; if(last){ last.classList.add("pop"); setTimeout(function(){ last.classList.remove("pop"); },400); }
   if(page.todo.length<MAXTODO) ADD.focus(); else ADD.blur();
 }
@@ -531,6 +546,7 @@ function dbPhoto(){
     dbLoad(rb,function(ok3){ if(curSet()!==set) return; RIB.classList.toggle("ph",on&&ok3); if(ok3) RIB.style.setProperty("--db-rib",'url("'+rb+'")'); });
     fit(); }); });
 }
+new MutationObserver(function(){ setTimeout(growAll,60); setTimeout(growAll,500); }).observe(document.body,{attributes:true,attributeFilter:["class","data-set"]});
 new MutationObserver(function(){ dbPhoto(); }).observe(document.body,{attributes:true,attributeFilter:["data-set"]});
 
 /* ---------- fitting the book to the screen ---------- */
@@ -556,7 +572,7 @@ function fit(){
   if(on){ CUP.style.width=ps+"px"; CUP.style.left="calc(50% + "+(w/2-ps*.28)+"px)"; CUP.style.top=Math.round(h*.06)+"px";
     var vs=Math.round(ps*1.1); VASE.style.width=vs+"px"; VASE.style.left="calc(50% - "+(w/2+vs*.72)+"px)"; VASE.style.top=Math.round(h*.52)+"px"; }
 }
-window.addEventListener("resize",function(){ requestAnimationFrame(fit); });
+window.addEventListener("resize",function(){ requestAnimationFrame(function(){ fit(); growAll(); }); });
 if(window.visualViewport) visualViewport.addEventListener("resize",function(){ requestAnimationFrame(fit); });
 new MutationObserver(function(){ setTimeout(fit,30); setTimeout(fit,400); }).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* a new day while the page sits open: turn to it */
