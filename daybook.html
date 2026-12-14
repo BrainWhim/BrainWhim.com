@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Daybook · Make Room for Today · BrainWhim</title>
+<meta name="description" content="The Daybook: make room for today at BrainWhim. A fresh planner page every day for your Top Three and your to-dos, with anything left from yesterday carried over or let go. Your pages stay on your device.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainWhim">
+<meta property="og:title" content="The Daybook · Make Room for Today · BrainWhim">
+<meta property="og:description" content="The Daybook: make room for today at BrainWhim. A fresh planner page every day for your Top Three and your to-dos, with anything left from yesterday carried over or let go. Your pages stay on your device.">
+<meta property="og:url" content="https://brainwhim.com/daybook.html">
+<meta property="og:image" content="https://brainwhim.com/og-brainwhim.jpg?v=1210a">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrainWhim: daily puzzles, games and rooms to explore">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="parlor-kit.css?v=1209a">
+<style>
+/* ===== The Daybook (Live · The Household, Dec 13, 2026): a planner page a day =====
+   One page a day, dated by the player's device: the Top Three (the three things that would make today good) and a to-do list.
+   Anything left on the last page can be carried over (Bring Them Over) or let go. Close Today's Page = the day counts (streak).
+   Everything written stays ONLY on this device (localStorage "bwDbPage:<date>"); the server only hears the counts (kit daily, "bwDaybook:<date>").
+   Past Pages: every page kept, always free to read (Judy, Dec 13). Covers: Oat Linen (free), Sage Cloth + Navy Leather (Club).
+   Drawn stand-ins until Judy's photos arrive (db/, DBPH). Present-day look: soft breakfast light, light oak, linen (not old-fashioned). */
+.db-pad{position:relative;flex:none;display:flex;justify-content:center;width:100%;padding:4px 0 18px}
+.db-book{--cov:#cdbfa6;--cov2:#b09f82;--pg1:#fdfaf2;--pg2:#f3ecdc;--ink:#2a221a;--soft:#7a6a55;--acc:#b5673a;--acc2:#8f4c26;--line:rgba(120,95,60,.3);--edgeA:#f1ead9;--edgeB:#d4c8ae;--rib:#c9b897;--rib2:#a8946e;--accL:#d39a73;--accS:rgba(181,103,58,.7);--accT:rgba(181,103,58,.12);--accB:rgba(181,103,58,.35);--inkB:rgba(42,34,26,.25);--ink12:rgba(42,34,26,.12);--pg2a:rgba(243,236,220,.85);
+  --cv:clamp(9px,1.3vw,15px);
+  position:relative;width:var(--db-w,100%);height:var(--db-h,560px);padding:var(--cv);border-radius:9px;box-sizing:border-box;
+  background:
+    radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(90deg,rgba(60,40,20,.07) 0 1px,rgba(0,0,0,0) 1px 3px),
+    linear-gradient(160deg,var(--cov),var(--cov2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,0,0,.12),
+    0 1px 1px rgba(0,0,0,.35),3px 6px 8px rgba(40,25,10,.3),10px 20px 34px rgba(40,25,10,.28)}
+.db-pad::after{content:"";position:absolute;left:4%;right:2%;bottom:4px;height:34px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(50,30,10,.35),rgba(50,30,10,0))}
+.db-spread{position:relative;display:flex;height:100%;border-radius:3px;
+  box-shadow:-2px 2px 0 -1px var(--edgeA),-2px 2px 0 0 var(--edgeB),2px 2px 0 -1px var(--edgeA),2px 2px 0 0 var(--edgeB),
+    -4px 4px 0 -1px var(--edgeA),-4px 4px 0 0 var(--edgeB),4px 4px 0 -1px var(--edgeA),4px 4px 0 0 var(--edgeB)}
+.db-pg{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;color:var(--ink);
+  background:radial-gradient(110% 80% at 20% 0%,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),linear-gradient(180deg,var(--pg1),var(--pg2))}
+.db-pg.l{border-radius:3px 0 0 3px;box-shadow:inset -34px 0 34px -30px rgba(70,48,20,.42),inset -2px 0 3px -1px rgba(70,48,20,.25)}
+.db-pg.r{border-radius:0 3px 3px 0;box-shadow:inset 34px 0 34px -30px rgba(70,48,20,.38),inset 2px 0 3px -1px rgba(70,48,20,.22)}
+.db-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(22px,4%,40px) 16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.db-pg.r .db-in{padding-bottom:calc(var(--db-fh,76px) + 6px)}
+/* the satin ribbon down the fold, hanging past the bottom edge */
+.db-rib{position:absolute;z-index:3;left:calc(50% - 7px);top:-2px;bottom:-46px;width:14px;pointer-events:none;
+  background:linear-gradient(90deg,var(--rib2),var(--rib) 30%,var(--rib) 70%,var(--rib2));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);filter:drop-shadow(1px 2px 1.5px rgba(40,25,10,.35))}
+.db-rib::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,0) 1px 3px)}
+/* the page's words */
+.db-kick{margin:0;font:700 11.5px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.db-date{margin:4px 0 14px;font:700 clamp(30px,3.4vw,40px)/1.05 Fraunces,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
+.db-h{display:flex;align-items:center;gap:9px;margin:18px 0 4px;font:700 12px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.db-h .n{margin-left:auto;letter-spacing:.04em;text-transform:none;font-weight:600;font-size:13px}
+.db-h .n b{color:var(--ink)}
+.db-h svg{width:20px;height:20px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.db-h:first-child{margin-top:0}
+/* the week: one dot a day (closed = a filled seal, today = a ring) */
+.db-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:330px;margin:0 0 6px}
+.db-wd{appearance:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;background:none;border:0;cursor:pointer;color:var(--soft);font:700 10.5px/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
+.db-wd[disabled]{cursor:default}
+.db-wd i{position:relative;display:block;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--line)}
+.db-wd.some i{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 0 3px,rgba(0,0,0,0) 3.5px)}
+.db-wd.closed i{border:0;background:radial-gradient(circle at 35% 30%,var(--accL),var(--acc) 60%,var(--acc2));box-shadow:0 1px 1.5px rgba(40,25,10,.3)}
+.db-wd.closed i::after{content:"";position:absolute;inset:0;background:var(--db-ck) center/14px no-repeat}
+.db-wd.today{color:var(--ink)}
+.db-wd.today i{box-shadow:0 0 0 2.5px var(--pg1),0 0 0 4px var(--acc)}
+/* rows: a circle to check, the words on a dotted rule */
+.db-row{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1.5px dotted var(--line)}
+.db-ck{appearance:none;flex:none;position:relative;width:34px;height:34px;margin:0 -3px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.db-ck svg{display:block;width:100%;height:100%;overflow:visible}
+.db-ck .r{fill:rgba(255,255,255,.4);stroke:var(--ink);stroke-opacity:.5;stroke-width:1.6;transition:fill .2s,stroke .2s}
+.db-ck .k{fill:none;stroke:#fffaf0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .28s ease .05s}
+.db-ck .num{font:700 12px Fraunces,Georgia,serif;fill:var(--soft);text-anchor:middle;dominant-baseline:central}
+.db-row.done .db-ck .r{fill:var(--acc);stroke:var(--acc2);stroke-opacity:1}
+.db-row.done .db-ck .k{stroke-dashoffset:0}
+.db-row.done .db-ck .num{display:none}
+.db-row.mv .db-ck .r{fill:none;stroke-dasharray:3 3}
+@media (hover:hover){.db-row:not(.done) .db-ck:hover .r{stroke-opacity:.9;stroke:var(--acc)}}
+.db-ck:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:50%}
+.db-tx{flex:1;min-width:0;margin:0;padding:11px 0 9px;border:0;outline:0;background:transparent;color:var(--ink);font:500 17px/1.3 Montserrat,system-ui,sans-serif;-webkit-appearance:none;border-radius:0}
+.db-tx::placeholder{color:var(--soft);opacity:.62;font-weight:500}
+.db-row.done .db-tx{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--accS)}
+.db-top .db-row{min-height:54px}
+.db-top .db-tx{font-size:18px;font-weight:600}
+.db-from{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 -4px 0 -2px;border-radius:50%;color:var(--acc2);background:var(--accT)}
+.db-from svg,.db-mv svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.db-x{appearance:none;flex:none;width:32px;height:32px;margin-right:-6px;padding:0;border:0;background:none;cursor:pointer;color:var(--soft);opacity:.45;-webkit-tap-highlight-color:transparent}
+.db-x svg{display:block;width:14px;height:14px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (hover:hover){.db-x{opacity:0}.db-row:hover .db-x,.db-row:focus-within .db-x{opacity:.55}.db-x:hover{opacity:1!important;color:var(--acc2)}}
+.db-add .db-ck .r{fill:none;stroke-dasharray:3.2 2.6}
+.db-add .db-ck .p{fill:none;stroke:var(--soft);stroke-width:1.7;stroke-linecap:round}
+.db-add .db-tx::placeholder{font-style:normal}
+.db-empty{margin:10px 0 0;font:500 14.5px/1.5 Montserrat,system-ui,sans-serif;color:var(--soft)}
+/* the carry-over card */
+.db-carry:empty{display:none}
+.db-carry{margin:0 0 14px;padding:11px 13px;border-radius:10px;background:linear-gradient(var(--accT),var(--accT)),rgba(255,255,255,.45);border:1px solid var(--accB)}
+.db-carry p{display:flex;align-items:center;gap:7px;margin:0 0 9px;font:600 14.5px/1.35 Montserrat,system-ui,sans-serif;color:var(--ink)}
+.db-carry p svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.db-carry ul{margin:0 0 10px;padding:0 0 0 25px;font:500 14px/1.45 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.db-carry ul li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-carry .db-rowb{display:flex;flex-wrap:wrap;gap:8px}
+/* buttons: the site's gold button + a quiet ink one */
+.db-btn{appearance:none;flex:none;min-height:44px;padding:0 16px;border-radius:9px;cursor:pointer;white-space:nowrap;font:700 15px/1 Montserrat,system-ui,sans-serif;display:inline-flex;align-items:center;gap:7px;
+  color:#3a2306;background:linear-gradient(180deg,#ffe7a6,#e9c46a);border:0;box-shadow:0 3px 0 #a97a1c,0 4px 8px rgba(60,40,10,.18);-webkit-tap-highlight-color:transparent}
+.db-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a97a1c}
+.db-btn.gh{background:rgba(255,255,255,.35);color:var(--ink);box-shadow:none;border:1.5px solid var(--inkB)}
+.db-btn.sm{min-height:38px;padding:0 12px;font-size:13.5px}
+.db-btn .db-seal{width:18px;height:18px}
+.db-btn.closed{background:rgba(255,255,255,.35);color:var(--ink);box-shadow:none;border:1.5px solid var(--accB)}
+/* the room's own mark: a little pressed seal in the cover's accent, with a hand-drawn check */
+.db-seal{display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.22em;border-radius:50%;
+  background:var(--db-ck) center/62% no-repeat,radial-gradient(circle at 35% 30%,var(--accL,#d39a73),var(--acc,#b5673a) 60%,var(--acc2,#8f4c26));box-shadow:0 1px 1.5px rgba(40,25,10,.35)}
+.db-lock{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-right:.35em;background:currentColor;opacity:.75;-webkit-mask:var(--db-lockm) center/contain no-repeat;mask:var(--db-lockm) center/contain no-repeat}
+:root{--db-ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.4 10.6c1.2 1 2.1 2.1 2.8 3.4 1.7-3.5 3.7-5.8 6.6-7.8' fill='none' stroke='%23fffaf0' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --db-lockm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='4' y='9' width='12' height='9' rx='2.2' fill='%23000'/%3E%3Cpath d='M6.8 9V6.6a3.2 3.2 0 0 1 6.4 0V9' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+/* the foot (on wide screens it sits at the bottom of the right-hand page) */
+.db-foot{position:absolute;z-index:2;left:50%;right:var(--cv);bottom:var(--cv);display:flex;align-items:center;gap:10px;padding:12px clamp(16px,3%,30px) 14px;
+  border-top:1px solid var(--line);border-radius:0 0 3px 0;background:linear-gradient(180deg,var(--pg2a),var(--pg2) 12px)}
+.db-foot{container-type:inline-size}
+@container (max-width:330px){.db-prog .w{display:none}}
+.db-prog{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.db-prog span{font:700 13.5px/1.2 Montserrat,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-prog span b{color:var(--ink)}
+.db-bar{height:6px;border-radius:3px;background:var(--ink12);overflow:hidden}
+.db-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--accL),var(--acc));transition:width .3s}
+.db-tag{margin:22px 0 0;font:700 15px/1.3 Fraunces,Georgia,serif;color:var(--acc2)}
+.db-pprow{margin:14px 0 0}
+.db-private{margin:8px 0 0;font:600 12.5px/1.45 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.db-closed{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;font:700 13.5px/1.2 Montserrat,system-ui,sans-serif;color:var(--ink)}
+.db-book.turn .db-in{animation:dbTurn .34s ease}
+@keyframes dbTurn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes dbPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+.db-row.pop .db-ck{animation:dbPop .32s ease}
+@media (prefers-reduced-motion:reduce){.db-book.turn .db-in,.db-row.pop .db-ck{animation:none}.db-ck .k{transition:none}}
+/* Sage Cloth (Club): soft sage bookcloth, white pages, deep-sage ink */
+body[data-set="sage"] .db-book{--cov:#93a88f;--cov2:#6f866d;--pg1:#fdfdf8;--pg2:#f2f1e7;--ink:#22302a;--soft:#5f6f62;--acc:#4f7556;--acc2:#365640;--line:rgba(60,95,70,.3);--edgeA:#f3f3ea;--edgeB:#cdd3c3;--rib:#e9e4d4;--rib2:#c9c2aa;--accL:#86a48b;--accS:rgba(79,117,86,.7);--accT:rgba(79,117,86,.12);--accB:rgba(79,117,86,.35);--inkB:rgba(34,48,42,.25);--ink12:rgba(34,48,42,.12);--pg2a:rgba(242,241,231,.85);}
+/* Navy Leather (Club): deep navy leather, ivory pages with gilt edges, navy ink and gold */
+body[data-set="navy"] .db-book{--cov:#22305a;--cov2:#121a33;--pg1:#fdf9ef;--pg2:#f2e9d4;--ink:#1c2440;--soft:#5a6380;--acc:#b8862b;--acc2:#8a6114;--line:rgba(40,55,100,.26);--edgeA:#e9cf8e;--edgeB:#b8913d;--rib:#d9b866;--rib2:#a8822f;--accL:#d6ad62;--accS:rgba(184,134,43,.7);--accT:rgba(184,134,43,.12);--accB:rgba(184,134,43,.35);--inkB:rgba(28,36,64,.25);--ink12:rgba(28,36,64,.12);--pg2a:rgba(242,233,212,.85);
+  background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),
+    repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(160deg,var(--cov),var(--cov2))}
+/* the result window + Past Pages */
+.db-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.db-facts div{padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:center}
+.db-facts b{display:block;font:700 22px/1.2 Montserrat,system-ui,sans-serif;color:#fff}
+.db-facts small{font:600 11.5px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.db-orn{position:relative;height:18px;margin:2px auto 10px;width:220px;background:linear-gradient(90deg,rgba(242,190,69,0),rgba(242,190,69,.8) 40%,rgba(242,190,69,0) 40%,rgba(242,190,69,0) 60%,rgba(242,190,69,.8) 60%,rgba(242,190,69,0)) center/100% 2px no-repeat}
+.db-orn::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);background:#f2be45;box-shadow:0 0 12px rgba(242,190,69,.6)}
+.db-note{margin:0 0 10px;font:15px/1.5 Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.85)}
+.db-list2{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,440px);overflow-y:auto;margin:8px 0 12px;padding-right:2px}
+.db-li{appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;text-align:left;cursor:pointer;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font:inherit}
+.db-li:hover{background:rgba(255,255,255,.1)}
+.db-li .d{flex:none;width:96px;font:700 12px/1.3 Montserrat,system-ui,sans-serif;color:#f2be45;letter-spacing:.04em;text-transform:uppercase}
+.db-li .t{flex:1;min-width:0;font:600 14.5px/1.35 Montserrat,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-li .t small{display:block;font:600 11.5px/1.3 Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.6);letter-spacing:.02em}
+.db-li .s{flex:none;--acc:#c9a048;--acc2:#8a6114;--accL:#e0c27a}
+.db-read{max-height:min(56vh,480px);overflow-y:auto;margin:8px 0 12px;padding:16px 18px;border-radius:10px;background:#fcf8ef;color:#2a221a;text-align:left;--acc:#b5673a;--acc2:#8f4c26;--accL:#d39a73}
+.pk-veil .db-read h3{margin:0 0 2px;font:700 26px/1.1 Fraunces,Georgia,serif;color:#2a221a}
+.pk-veil .db-read .k{margin:0 0 12px;font:700 11.5px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#b5673a}
+.pk-veil .db-read h4{margin:14px 0 4px;font:700 11px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a6a55}
+.db-read ul{list-style:none;margin:0;padding:0}
+.pk-veil .db-read li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1.5px dotted rgba(120,95,60,.3);font:500 15.5px/1.35 Montserrat,system-ui,sans-serif;color:#2a221a}
+.db-read li i.o{flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(42,34,26,.45);box-sizing:border-box}
+.db-read li i.o.mv{border-style:dashed}
+.db-read li.dn{color:#7a6a55;text-decoration:line-through}
+.db-read li .db-mv{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font:700 10.5px/1 Montserrat,system-ui,sans-serif;color:#8f4c26;text-decoration:none;white-space:nowrap}
+.db-read .db-seal{font-size:17px}
+/* phones, upright tablets and short sideways phones: one page, the two sections stacked, the foot always in view */
+@media (max-width:899px),(max-height:560px){
+  .db-book{display:flex;flex-direction:column}
+  .db-spread{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:3px 3px 0 0;-webkit-overflow-scrolling:touch;
+    background:radial-gradient(110% 50% at 20% 0%,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),linear-gradient(180deg,var(--pg1),var(--pg2));
+    box-shadow:inset 22px 0 26px -24px rgba(70,48,20,.4),inset 2px 0 3px -1px rgba(70,48,20,.22)}
+  .db-pg,.db-pg.l,.db-pg.r{display:block;background:none;box-shadow:none;border-radius:0}
+  .db-in,.db-pg.r .db-in{overflow:visible;padding:20px 18px 6px 22px}
+  .db-pg.r .db-in{padding-top:8px;padding-bottom:18px}
+  .db-pg.l .db-tag,.db-pg.l .db-private,.db-pg.l .db-pprow{display:none}
+  .db-pg.r .db-tag,.db-pg.r .db-private,.db-pg.r .db-pprow{display:block}
+  .db-foot{position:relative;left:auto;right:auto;bottom:auto;flex:none;border-radius:0 0 3px 3px;padding:9px 10px 10px 14px;gap:8px;background:var(--pg2);box-shadow:inset 22px 0 26px -24px rgba(70,48,20,.4)}
+  .db-rib{left:auto;right:26px;top:-8px;bottom:auto;height:62px}
+  .db-btn{padding:0 13px;font-size:14.5px}
+  .db-date{font-size:31px;margin-bottom:10px}
+}
+@media (min-width:900px) and (min-height:561px){.db-pg.r .db-tag,.db-pg.r .db-private,.db-pg.r .db-pprow{display:none}}
+@media (max-width:380px){.db-in,.db-pg.r .db-in{padding-left:16px;padding-right:12px}.db-foot{padding-left:10px}.db-btn{padding:0 10px;font-size:13.5px}.db-tx{font-size:16.5px}.db-top .db-tx{font-size:17px}}
+/* the long intro wraps beside Take a Seat; a bright room gets the slate intro card (Dec 13 rule) */
+body.pk .pk-bar .pk-btn.primary{display:none!important}
+.pk-introtxt{flex:1 1 auto}.pk-introtxt .pk-tag{white-space:normal;line-height:1.4}
+.pk-introcard{background:rgba(15,23,42,.58)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 6px 24px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+@media (max-width:999px) and (orientation:portrait){body.pk.seated .pk-hint.on{top:3px!important;bottom:auto!important;width:calc(100vw - 12px)!important;left:6px!important;right:auto!important;transform:none!important}}
+/* ===== Judy's photos (Dec 13, db/): the table, the three open books (cut at the fold into a left and right page), ribbons, pen, cup, vase =====
+   Each page is a border-image: cover + stacked page edges fixed, the blank paper stretched. --k = the picture's scale (JS, dbPhW). */
+body.pk.seated.db-room::before{filter:brightness(.82) saturate(.95);transform:none}   /* the table is the floor under the book: seen sharp, straight down */
+.db-book.ph{padding:0;background:none;border-radius:8px;box-shadow:2px 4px 5px rgba(60,38,14,.28),8px 16px 28px rgba(60,38,14,.26)}
+.db-book.ph .db-spread{box-shadow:none;border-radius:0}
+.db-book.ph .db-pg{background:none;box-shadow:none;border-radius:0;border-style:solid;border-color:transparent}
+.db-book.ph .db-pg.l{border-width:calc(40px*var(--k)) calc(60px*var(--k)) calc(46px*var(--k)) calc(96px*var(--k));border-image:var(--db-l) 40 60 46 96 fill / calc(40px*var(--k)) calc(60px*var(--k)) calc(46px*var(--k)) calc(96px*var(--k)) stretch}
+.db-book.ph .db-pg.r{border-width:calc(40px*var(--k)) calc(100px*var(--k)) calc(46px*var(--k)) calc(60px*var(--k));border-image:var(--db-r) 40 100 46 60 fill / calc(40px*var(--k)) calc(100px*var(--k)) calc(46px*var(--k)) calc(60px*var(--k)) stretch}
+.db-book.ph .db-in{padding:14px 14px 12px 12px}
+.db-book.ph .db-pg.l .db-in{padding:14px 12px 12px 14px}
+.db-book.ph .db-pg.r .db-in{padding-bottom:calc(var(--db-fh,76px) + 4px)}
+.db-book.ph .db-foot{left:calc(50% + 60px*var(--k) + 4px);right:calc(100px*var(--k));bottom:calc(46px*var(--k));padding:10px 10px 8px 12px;border-radius:0;background:linear-gradient(180deg,rgba(245,238,224,0),rgba(245,238,224,.92) 12px)}
+.db-rib.ph{width:var(--rw,18px);left:calc(50% - var(--rw,18px)/2);background:none;clip-path:none;border:solid transparent;border-width:0 0 calc(var(--rw,18px)*.43) 0;border-image:var(--db-rib) 0 0 60 0 fill / 0 0 calc(var(--rw,18px)*.43) 0 stretch;filter:drop-shadow(1px 2px 1.5px rgba(40,25,10,.35))}
+.db-rib.ph::after{display:none}
+.db-pen{position:absolute;z-index:1;pointer-events:none;display:none;left:8%;bottom:calc(46px*var(--k) + 12px);width:min(64%,300px);aspect-ratio:668/104;background:url("db/pen.webp?v=1213a") center/contain no-repeat;transform:rotate(-14deg);filter:drop-shadow(2px 4px 3px rgba(50,30,10,.35)) drop-shadow(5px 10px 8px rgba(50,30,10,.18))}
+.db-book.pen .db-pen{display:block}
+.db-prop{position:absolute;z-index:0;pointer-events:none;display:none;background:center/contain no-repeat;filter:drop-shadow(3px 6px 5px rgba(60,38,14,.3)) drop-shadow(10px 18px 18px rgba(60,38,14,.2))}
+.db-pad.props .db-prop{display:block}
+.db-prop.cup{background-image:url("db/cup.webp?v=1213a");aspect-ratio:702/723}
+.db-prop.vase{background-image:url("db/vase.webp?v=1213a");aspect-ratio:853/769}
+@media (max-width:899px),(max-height:560px){
+  .db-book.ph{border-style:solid;border-color:transparent;border-width:calc(40px*var(--k)) calc(100px*var(--k)) calc(46px*var(--k)) calc(60px*var(--k));
+    border-image:var(--db-r) 40 100 46 60 fill / calc(40px*var(--k)) calc(100px*var(--k)) calc(46px*var(--k)) calc(60px*var(--k)) stretch}
+  .db-book.ph .db-spread{background:none;box-shadow:none}
+  .db-book.ph .db-pg,.db-book.ph .db-pg.l,.db-book.ph .db-pg.r{border:0;border-image:none}
+  .db-book.ph .db-in,.db-book.ph .db-pg.l .db-in,.db-book.ph .db-pg.r .db-in{padding:14px 10px 4px 14px}
+  .db-book.ph .db-pg.r .db-in{padding-top:6px;padding-bottom:14px}
+  .db-book.ph .db-foot{left:auto;right:auto;bottom:auto;padding:8px 2px 2px 8px;background:none}
+  .db-rib.ph{left:auto;right:calc(100px*var(--k) + 10px);top:calc(-40px*var(--k) - 6px);height:64px;bottom:auto}
+  .db-book.pen .db-pen{display:none}
+}
+</style>
+<script src="bw-auth.js?v=1208a"></script>
+<script src="bw-scroll.js?v=1026a" defer></script>
+<link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@144,700,100,0&display=swap">
+<style id="bw-wordmark">/* BrainWhim wordmark (Nov 11): gold Whim, set tight so BrainWhim always reads as one word */
+span.whim,.brand-whim,.brand-whim-accent{background:linear-gradient(180deg,#fff2b3 0%,#f2be45 52%,#c27f1c 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#f2be45!important;text-shadow:none!important;padding:0 .08em!important;margin-left:-.16em!important;margin-right:-.08em!important}
+/* Nov 11 refinement (C): "Brain" in polished ivory-silver, "Whim" gold, both with a soft shadow from the top-left light; room between coin and name */
+span:has(+ span.whim),.brand-brain,.brand .brain{background:linear-gradient(180deg,#ffffff 0%,#e8e4da 50%,#a19c92 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#efe9dc!important;text-shadow:none!important;letter-spacing:-.01em;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+span.whim,.brand-whim,.brand-whim-accent{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.brand .whim{font-size:1.08em}
+.brand>img{margin-right:8px!important}
+/* Nov 11 (18b): "Brain" in Fraunces Soft 700 (rounded serifs, real thick-and-thin), sized so its B stands as tall as Pacifico's W */
+span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_){font-family:"Fraunces",Georgia,serif!important;font-weight:700!important;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;font-size:1.3em!important;letter-spacing:-.025em!important;line-height:1!important}
+/* Nov 11 evening: the Pacifico "Tap for Whims" labels in gold to match */
+.whim-label:not(#_),.whimp .wt:not(#_),.whim-mobile-card p:not(#_),.pk-whim-label:not(#_){color:#F2BE45!important}
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e31875694216416e84797ec764428367"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="pk">
+<header>
+<a class="brand" href="index.html" aria-label="BrainWhim"><img src="bw-emblem.png?v=1111a" alt="" width="64" height="64"><span>Brain</span><span class="whim">Whim</span></a>
+<nav class="hdr"><a href="index.html">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="learn.html">Learn</a><a class="up" href="live.html">Live</a><a href="create.html">Create</a><a href="kids.html">Kids' Corner</a></nav>
+</header>
+<main class="pk-room"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="play-config.js"></script>
+<script src="play-rooms.js?v=1202a"></script>
+<script src="bw-avatars.js?v=1213a"></script>
+<script src="parlor-kit.js?v=1213a"></script>
+<script src="bw-share.js?v=1213b"></script>
+<script>
+(function(){
+"use strict";
+function $(s,r){ return (r||document).querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+function jget(k){ try{ return JSON.parse(store(k)||"null"); }catch(e){ return null; } }
+
+/* ---------- the dates (No. counts from the same first day as the other rooms) ---------- */
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fromKey(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+var EPOCH=new Date(2026,10,1);
+function dayNo(d){ return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1; }
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function niceDate(d){ return DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate(); }
+function shortDate(d){ return DAYS[d.getDay()].slice(0,3)+" "+MONTHS[d.getMonth()].slice(0,3)+" "+d.getDate(); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+var today, todayKey;
+function setToday(d){ d=d||new Date(); today=new Date(d.getFullYear(),d.getMonth(),d.getDate()); todayKey=ymd(today); }
+setToday();
+function dayWord(k){ var d=fromKey(k), n=Math.round((today-d)/864e5); return n===1?"yesterday":n<7?DAYS[d.getDay()]:shortDate(d); }
+
+/* ---------- what's kept (on this device only) ----------
+   bwDbPage:<date>  = the page {top:[{t,d}×3], todo:[{t,d,from?,mv?}], cf:<the page whose leftovers were settled>, upd}
+   bwDaybook:<date> = the closed day {t, n, of} (the kit's daily key: streak; counts only, never the words)
+   bwDaybookStreak  = {n, best, last} */
+var MAXTODO=20;
+function blank(){ return {top:[{t:"",d:0},{t:"",d:0},{t:"",d:0}],todo:[],cf:"",upd:0}; }
+function pageOf(k){ var p=jget("bwDbPage:"+k); if(!p||!p.top) return null; while(p.top.length<3) p.top.push({t:"",d:0}); p.todo=p.todo||[]; return p; }
+function rec(k){ return jget("bwDaybook:"+(k||todayKey)); }
+function streak(){ return jget("bwDaybookStreak")||{n:0,best:0,last:""}; }
+function written(p){ return !!p&&(p.top.some(function(x){ return x.t.trim(); })||p.todo.some(function(x){ return x.t.trim(); })); }
+function counts(p){ var all=p.top.filter(function(x){ return x.t.trim(); }).concat(p.todo.filter(function(x){ return x.t.trim()&&!x.mv; }));
+  return {t:p.top.filter(function(x){ return x.t.trim()&&x.d; }).length, tn:p.top.filter(function(x){ return x.t.trim(); }).length, n:all.filter(function(x){ return x.d; }).length, of:all.length}; }
+function allKeys(){ var out=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf("bwDbPage:")===0) out.push(k.slice(9)); } }catch(e){} out.sort(); out.reverse(); return out; }
+function leftovers(p){ return p.top.filter(function(x){ return x.t.trim()&&!x.d&&!x.mv; }).concat(p.todo.filter(function(x){ return x.t.trim()&&!x.d&&!x.mv; })); }
+/* the last earlier page (within two weeks) that still has things left on it */
+function carrySource(){ var ks=allKeys(); for(var i=0;i<ks.length;i++){ var k=ks[i]; if(k>=todayKey) continue; if((today-fromKey(k))/864e5>14) break; var p=pageOf(k); if(p&&leftovers(p).length) return k; } return null; }
+
+/* ---------- sounds: a pen tick, a pencil tap, a page turning, a soft chime when the page is closed ---------- */
+(function(){
+  if(!window.Parlor||!Parlor.defSfx) return;
+  var D=Parlor.defSfx;
+  D("db-tick",function(h){ var d=h.out(.12), t=h.t;   /* a pen's quick check: a scratch down and a flick up */
+    h.burst(d,t,.05,"bandpass",3400,2,.12,.002,.04); h.burst(d,t+.055,.07,"bandpass",4600,2.4,.09,.002,.05); h.osc(d,t,"sine",240,170,.035,.002,.05,["lowpass",700]); });
+  D("db-untick",function(h){ var d=h.out(.1), t=h.t; h.burst(d,t,.09,"bandpass",2600,1.2,.07,.01,.07); });
+  D("db-add",function(h){ var d=h.out(.1), t=h.t; h.burst(d,t,.03,"bandpass",2800,2.5,.12,.001,.02); h.osc(d,t+.003,"sine",320,220,.04,.002,.05,["lowpass",900]); });
+  D("db-x",function(h){ var d=h.out(.1), t=h.t; h.burst(d,t,.16,"bandpass",1900,.9,.08,.02,.12); });
+  D("db-page",function(h){ var d=h.out(.16), t=h.t;   /* a page lifts and settles */
+    h.burst(d,t,.24,"bandpass",2000,.9,.14,.04,.18); h.burst(d,t+.1,.14,"highpass",5200,.7,.06,.02,.1); h.burst(d,t+.25,.05,"lowpass",800,1,.08,.003,.04); });
+  D("db-three",function(h){ var d=h.out(.25), tine=[[1,1,1],[2.76,.16,.3]]; [659.3,880].forEach(function(f,i){ h.bell(d,h.t+i*.11,f,.05,1.2,tine); }); });
+  D("db-done",function(h){ var d=h.out(.4), t=h.t, tine=[[1,1,1],[2.76,.16,.3],[5.4,.05,.15]];
+    [523.3,659.3,784,1046.5].forEach(function(f,i){ h.bell(d,t+i*.11,f,.06,1.6,tine); });
+    h.osc(d,t+.02,"sine",130,90,.1,.004,.2,["lowpass",380]); });
+})();
+function snd(n,o){ if(window.Parlor&&Parlor.sfx) Parlor.sfx(n,o||{}); }
+
+/* ---------- drawn marks ---------- */
+function ckSvg(num){ return '<svg viewBox="0 0 34 34" aria-hidden="true"><circle class="r" cx="17" cy="17" r="11.5"/>'+(num?'<text class="num" x="17" y="17.5">'+num+'</text>':'')+'<path class="k" d="M11.4 17.6c1.5 1.3 2.6 2.6 3.5 4.2 2.1-4.3 4.5-7.1 8-9.5"/></svg>'; }
+var ADDSVG='<svg viewBox="0 0 34 34" aria-hidden="true"><circle class="r" cx="17" cy="17" r="11.5"/><path class="p" d="M17 12v10M12 17h10"/></svg>';
+var XSVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3.2l7.8 7.6M10.8 3.2L3 10.8"/></svg>';
+var ARR='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.2h9.5M8.6 4.6L12.2 8.2 8.6 11.8"/></svg>';
+var STAR3='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2.2"/><circle cx="10" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/></svg>';
+var LIST='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="3.6" cy="5.5" r="1.3"/><circle cx="3.6" cy="10" r="1.3"/><circle cx="3.6" cy="14.5" r="1.3"/></svg>';
+var TOPPH=["What matters most today","Next most important","And one more"];
+
+/* ---------- the book ---------- */
+var page=blank(), saveT=0, threeSaid=false;
+var stage=document.createElement("div"); stage.className="db-pad";
+stage.innerHTML='<div class="db-prop vase" aria-hidden="true"></div><div class="db-prop cup" aria-hidden="true"></div><div class="db-book"><div class="db-spread" data-bws="off">'+
+  '<section class="db-pg l"><div class="db-in" data-bws="off"><p class="db-kick"></p><h2 class="db-date"></h2><div class="db-week" role="group" aria-label="This week"></div>'+
+    '<h3 class="db-h">'+STAR3+'Top Three<span class="n"></span></h3><div class="db-top"></div><div class="db-closedline"></div>'+
+    '<p class="db-tag">The Daybook · <span style="white-space:nowrap">Make Room for Today</span></p><p class="db-private"><i class="db-lock"></i>Your pages stay on this device. Nothing you write is sent to BrainWhim.</p><p class="db-pprow"><button class="db-btn gh sm" type="button" data-a="past">Past Pages</button></p></div></section>'+
+  '<section class="db-pg r"><div class="db-in" data-bws="off"><div class="db-carry"></div><h3 class="db-h">'+LIST+'To-Do<span class="n"></span></h3><div class="db-list"></div>'+
+    '<div class="db-row db-add"><button class="db-ck" type="button" tabindex="-1" aria-hidden="true">'+ADDSVG+'</button><input class="db-tx" id="dbAdd" type="text" maxlength="120" placeholder="Add a to-do" aria-label="Add a to-do" enterkeyhint="done" autocomplete="off"></div>'+
+    '<p class="db-tag">The Daybook · <span style="white-space:nowrap">Make Room for Today</span></p><p class="db-private"><i class="db-lock"></i>Your pages stay on this device. Nothing you write is sent to BrainWhim.</p><p class="db-pprow"><button class="db-btn gh sm" type="button" data-a="past">Past Pages</button></p></div></section>'+
+  '</div><div class="db-rib" aria-hidden="true"></div><div class="db-pen" aria-hidden="true"></div>'+
+  '<div class="db-foot"><div class="db-prog"><span></span><div class="db-bar"><i></i></div></div><button class="db-btn" type="button" id="dbClose">Close Today’s Page</button></div></div>';
+var BOOK=$(".db-book",stage), SPREAD=$(".db-spread",stage), TOP=$(".db-top",stage), LISTEL=$(".db-list",stage), ADD=$("#dbAdd",stage), CARRY=$(".db-carry",stage), WEEK=$(".db-week",stage),
+    RIB=$(".db-rib",stage), PAD=stage, PEN=$(".db-pen",stage), CUP=$(".db-prop.cup",stage), VASE=$(".db-prop.vase",stage),
+    PROG=$(".db-prog span",stage), BAR=$(".db-bar i",stage), CLOSE=$("#dbClose",stage), FOOT=$(".db-foot",stage);
+
+function save(){ clearTimeout(saveT); page.upd=Date.now();
+  if(!written(page)&&!pageOf(todayKey)&&!page.cf) return;
+  store("bwDbPage:"+todayKey,JSON.stringify(page)); }
+function later(){ clearTimeout(saveT); saveT=setTimeout(save,400); }
+document.addEventListener("visibilitychange",function(){ if(document.hidden) save(); });
+window.addEventListener("pagehide",save);
+
+function rowHtml(x,i,kind){
+  var from=x.from?'<span class="db-from" title="Carried over from '+esc(dayWord(x.from))+'" aria-label="Carried over">'+ARR+'</span>':'';
+  return '<div class="db-row'+(x.d?" done":"")+'" data-k="'+kind+'" data-i="'+i+'"><button class="db-ck" type="button" aria-pressed="'+(x.d?"true":"false")+'" aria-label="'+(x.d?"Done":"Mark done")+'">'+ckSvg(kind==="top"?i+1:0)+'</button>'+from+
+    '<input class="db-tx" type="text" maxlength="120" value="'+esc(x.t)+'"'+(kind==="top"?' placeholder="'+TOPPH[i]+'"':'')+' aria-label="'+(kind==="top"?"Top Three, line "+(i+1):"To-do")+'" enterkeyhint="'+(kind==="top"?"next":"done")+'" autocomplete="off">'+
+    (kind==="todo"?'<button class="db-x" type="button" aria-label="Remove">'+XSVG+'</button>':'')+'</div>';
+}
+function paintTop(){ TOP.innerHTML=page.top.map(function(x,i){ return rowHtml(x,i,"top"); }).join(""); }
+function paintList(){ LISTEL.innerHTML=page.todo.map(function(x,i){ return x.mv?"":rowHtml(x,i,"todo"); }).join("");
+  ADD.parentNode.style.display=page.todo.length>=MAXTODO?"none":""; }
+function paintWeek(){
+  var s=addDays(today,-6), h="";
+  for(var i=0;i<7;i++){ var d=addDays(s,i), k=ymd(d), fut=d>today, r=rec(k), p=!fut&&pageOf(k);
+    var cls=k===todayKey?" today":"", st=fut?" fut":r?" closed":p&&written(p)?" some":"";
+    var lab=DAYS[d.getDay()]+(fut?"":r?": page closed":p&&written(p)?": page kept":": no page");
+    h+='<button type="button" class="db-wd'+cls+st+'" data-k="'+k+'"'+(fut||k===todayKey||!(p&&written(p))?' disabled':'')+' aria-label="'+lab+'">'+DAYS[d.getDay()].charAt(0)+'<i></i></button>'; }
+  WEEK.innerHTML=h;
+}
+function paintCarry(){
+  var src=carrySource();
+  if(!src||page.cf===src){ CARRY.innerHTML=""; return; }
+  var left=leftovers(pageOf(src)), w=dayWord(src);
+  CARRY.innerHTML='<p>'+ARR+'<span>'+left.length+' thing'+(left.length===1?"":"s")+' left from '+esc(w==="yesterday"?"yesterday":w)+'</span></p><ul>'+left.slice(0,4).map(function(x){ return '<li>'+esc(x.t)+'</li>'; }).join("")+(left.length>4?'<li>and '+(left.length-4)+' more</li>':'')+'</ul>'+
+    '<div class="db-rowb"><button class="db-btn sm" type="button" data-a="bring">Bring Them Over</button><button class="db-btn gh sm" type="button" data-a="letgo">Let Them Go</button></div>';
+  CARRY.setAttribute("data-src",src);
+}
+function paintFoot(){
+  var c=counts(page), r=rec();
+  PROG.innerHTML=c.of?'<b>'+c.n+'</b> of '+c.of+'<span class="w"> done</span>':'Nothing yet';
+  BAR.style.width=c.of?Math.round(c.n/c.of*100)+"%":"0";
+  CLOSE.classList.toggle("closed",!!r); CLOSE.innerHTML=r?'<i class="db-seal"></i>Page Closed':'Close Today’s Page';
+  CLOSE.setAttribute("aria-label",r?"Page closed: see today’s result":"Close today’s page");
+  $(".db-pg.l .db-h .n",stage).innerHTML=c.tn?'<b>'+c.t+'</b> of '+c.tn:'';
+  var tn=page.todo.filter(function(x){ return x.t.trim()&&!x.mv; }), td=tn.filter(function(x){ return x.d; }).length;
+  $(".db-pg.r .db-h .n",stage).innerHTML=tn.length?'<b>'+td+'</b> of '+tn.length:'';
+  $(".db-closedline",stage).innerHTML=r?'<p class="db-closed"><i class="db-seal"></i>Page closed today. You can keep adding and checking off.</p>':'';
+  if(window.Parlor&&Parlor.score) Parlor.score([c.n]);
+  status(); fit();
+}
+function status(){
+  if(!window.Parlor||!Parlor.status) return;
+  var c=counts(page);
+  newLabels(); Parlor.status("Today’s Page",c.of?c.n+" of "+c.of+" done":DAYS[today.getDay()]+", "+MONTHS[today.getMonth()].slice(0,3)+" "+today.getDate());
+}
+function newLabels(){ [].forEach.call(document.querySelectorAll(".pk-menu .pk-btn, .pk-bar .pk-btn.primary, .pk-card .pk-btn"),function(b){ if(b.textContent==="New Game") b.textContent="Today’s Page"; }); }
+function paint(turn){
+  $(".db-kick",stage).textContent=DAYS[today.getDay()]+" · No. "+dayNo(today);
+  $(".db-date",stage).textContent=MONTHS[today.getMonth()]+" "+today.getDate();
+  paintWeek(); paintTop(); paintCarry(); paintList(); paintFoot();
+  if(turn){ BOOK.classList.remove("turn"); void BOOK.offsetWidth; BOOK.classList.add("turn"); snd("db-page"); }
+  if(window.Parlor&&Parlor.info) Parlor.info("No. "+dayNo(today)+" · "+niceDate(today));
+}
+function load(turn){ setToday(); page=pageOf(todayKey)||blank(); threeSaid=counts(page).t>=3; paint(turn); }
+
+/* ---------- writing and checking off ---------- */
+function itemOf(row){ var k=row.getAttribute("data-k"), i=+row.getAttribute("data-i"); return k==="top"?page.top[i]:page.todo[i]; }
+stage.addEventListener("input",function(e){
+  var row=e.target.closest(".db-row"); if(!row||row.classList.contains("db-add")||!e.target.classList.contains("db-tx")) return;
+  itemOf(row).t=e.target.value; later(); paintFootSoon();
+});
+var pfT=0; function paintFootSoon(){ clearTimeout(pfT); pfT=setTimeout(function(){ paintFoot(); paintWeek(); },250); }
+stage.addEventListener("focusout",function(e){ if(e.target.classList&&e.target.classList.contains("db-tx")){ var row=e.target.closest(".db-row"); if(row&&!row.classList.contains("db-add")&&row.getAttribute("data-k")==="todo"){ var x=itemOf(row); if(x&&!x.t.trim()&&!x.d){ /* an emptied to-do goes away */ var i=+row.getAttribute("data-i"); setTimeout(function(){ if(page.todo[i]===x&&!x.t.trim()){ var ae=document.activeElement, fr=ae&&LISTEL.contains(ae)?+ae.closest('.db-row').getAttribute('data-i'):-1; page.todo.splice(i,1); save(); paintList(); paintFoot(); if(fr>=0){ var nr=LISTEL.querySelector('.db-row[data-i="'+(fr>i?fr-1:fr)+'"] .db-tx'); if(nr) nr.focus(); } } },120); } } save(); } });
+stage.addEventListener("keydown",function(e){
+  var t=e.target; if(!t.classList||!t.classList.contains("db-tx")) return;
+  var row=t.closest(".db-row");
+  if(e.key==="Enter"){ e.preventDefault();
+    if(row.classList.contains("db-add")){ addItem(); return; }
+    if(row.getAttribute("data-k")==="top"){ var i=+row.getAttribute("data-i"); var nx=i<2?TOP.querySelectorAll(".db-tx")[i+1]:ADD; if(nx) nx.focus(); return; }
+    ADD.focus(); return; }
+  if(e.key==="Backspace"&&!t.value&&row.getAttribute("data-k")==="todo"){ e.preventDefault(); var j=+row.getAttribute("data-i"); page.todo.splice(j,1); save(); paintList(); paintFoot(); snd("db-x");
+    var rows=LISTEL.querySelectorAll(".db-tx"); (rows[Math.min(j,rows.length)-1]||ADD).focus(); }
+});
+function addItem(){
+  var v=ADD.value.trim(); if(!v) return;
+  if(page.todo.length>=MAXTODO){ if(window.Parlor) Parlor.toast("That’s a full page: "+MAXTODO+" to-dos."); return; }
+  page.todo.push({t:v.slice(0,120),d:0}); ADD.value=""; save(); paintList(); paintFoot(); paintWeek(); snd("db-add");
+  var last=LISTEL.lastElementChild; if(last){ last.classList.add("pop"); setTimeout(function(){ last.classList.remove("pop"); },400); }
+  if(page.todo.length<MAXTODO) ADD.focus(); else ADD.blur();
+}
+ADD.addEventListener("blur",function(){ if(ADD.value.trim()) addItem(); });
+stage.addEventListener("click",function(e){
+  if(!e.target.isConnected) return;
+  var ck=e.target.closest(".db-ck"), x=e.target.closest(".db-x"), wd=e.target.closest(".db-wd"), a=e.target.closest("[data-a]");
+  if(a){ var src=CARRY.getAttribute("data-src"); if(a.getAttribute("data-a")==="past"){ pastPages(); return; } if(a.getAttribute("data-a")==="bring") bring(src); else letGo(src); return; }
+  if(wd){ if(!wd.disabled) readPage(wd.getAttribute("data-k")); return; }
+  if(x){ var row=x.closest(".db-row"), i=+row.getAttribute("data-i"); page.todo.splice(i,1); save(); paintList(); paintFoot(); paintWeek(); snd("db-x"); return; }
+  if(ck){ var r2=ck.closest(".db-row"); if(r2.classList.contains("db-add")){ ADD.focus(); return; }
+    var it=itemOf(r2); if(!it.t.trim()){ $(".db-tx",r2).focus(); if(window.Parlor) Parlor.toast("Write it first, then check it off."); return; }
+    it.d=it.d?0:1; save(); r2.classList.toggle("done",!!it.d); ck.setAttribute("aria-pressed",it.d?"true":"false"); ck.setAttribute("aria-label",it.d?"Done":"Mark done");
+    if(it.d){ r2.classList.add("pop"); setTimeout(function(){ r2.classList.remove("pop"); },400); snd("db-tick"); } else snd("db-untick");
+    var c=counts(page);
+    if(it.d&&r2.getAttribute("data-k")==="top"&&c.t>=3&&!threeSaid){ threeSaid=true; setTimeout(function(){ snd("db-three"); if(window.Parlor) Parlor.toast("Your Top Three are done. That’s a good day."); },260); }
+    paintFoot(); paintWeek(); }
+});
+function bring(src){
+  var sp=pageOf(src); if(!sp) return; var left=leftovers(sp), room=MAXTODO-page.todo.length, n=0;
+  left.forEach(function(x){ if(n<room){ page.todo.push({t:x.t,d:0,from:src}); x.mv=1; n++; } });
+  page.cf=src; store("bwDbPage:"+src,JSON.stringify(sp)); save(); paintCarry(); paintList(); paintFoot(); paintWeek(); snd("db-page");
+  if(window.Parlor) Parlor.toast(n<left.length?n+" brought over: the page is full.":(n===1?"Brought over to today.":n+" things brought over to today."));
+}
+function letGo(src){ page.cf=src; save(); paintCarry(); fit(); snd("db-x"); if(window.Parlor) Parlor.toast("Let go. A fresh start."); }
+
+/* ---------- closing the page ---------- */
+CLOSE.onclick=function(){
+  save();
+  if(rec()){ result(counts(page),false,streak(),null); return; }
+  if(!written(page)){ if(window.Parlor) Parlor.toast("Write at least one thing on today’s page first."); var f=TOP.querySelector(".db-tx"); if(f) f.focus(); return; }
+  var c=counts(page), r0={t:c.t,n:c.n,of:c.of}, sk=streak(), srv=null;
+  store("bwDaybook:"+todayKey,JSON.stringify(r0));
+  var y=ymd(addDays(today,-1)); sk.n=sk.last===y?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); store("bwDaybookStreak",JSON.stringify(sk));
+  srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,r0):null;
+  snd("db-done"); paintFoot(); paintWeek(); document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(c,true,sk,sv); }); },650);
+};
+function withServer(srv,go2){ if(!srv){ go2(null); return; } var t=setTimeout(function(){ t=0; go2(null); },1500); srv.then(function(sv){ if(t){ clearTimeout(t); go2(sv); } },function(){ if(t){ clearTimeout(t); go2(null); } }); }
+function veil(id){ var v=$("#"+id); if(!v){ v=document.createElement("div"); v.className="pk-veil"; v.id=id; v.innerHTML='<div class="pk-modal"></div>'; document.body.appendChild(v);
+  v.addEventListener("click",function(e){ if(e.target===v) v.classList.remove("on"); }); } return v; }
+function btnIn(row,label,fn,href){ var x=document.createElement(href?"a":"button"); if(href) x.href=href; else x.type="button"; x.className="pk-btn"; x.textContent=label; if(fn) x.onclick=fn; row.appendChild(x); return x; }
+function result(c,first,sk,sv){
+  var v=veil("dbEnd"), b=v.firstChild;
+  var title=c.tn&&c.t>=c.tn&&c.n>=c.of?"A Day Well Done":c.t>=3?"Top Three, Done":c.n?"Page Closed":"Your Day Is Planned";
+  var left=c.of-c.n;
+  b.innerHTML='<p class="pk-kick">The Daybook · No. '+dayNo(today)+'</p><h2>'+title+'</h2><div class="db-orn" aria-hidden="true"></div>'+
+    '<div class="db-facts"><div><b>'+c.t+'/'+(c.tn||3)+'</b><small>Top Three</small></div><div><b>'+c.n+'/'+c.of+'</b><small>Done</small></div><div><b>'+(sk.n||1)+'</b><small>Streak</small></div></div>'+
+    '<p class="db-note">'+(left?'Anything left can come over to tomorrow’s page, or you can let it go. ':'Everything on the page is done. ')+'Today’s page stays open: keep adding and checking off all day.</p>'+
+    (!first?'<p class="db-note" style="opacity:.75">You closed today’s page earlier; that first close is the one counted.</p>':'')+
+    '<div class="pk-row" style="flex-wrap:wrap"></div>';
+  var row=b.querySelector(".pk-row");
+  if(window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  btnIn(row,"Share Result",function(){ share(c,sk); });
+  btnIn(row,"Keep Planning",function(){ v.classList.remove("on"); });
+  btnIn(row,"Past Pages",function(){ v.classList.remove("on"); pastPages(); });
+  btnIn(row,"Back to Live",null,"live.html");
+  v.classList.add("on");
+}
+function share(c,sk){
+  var txt="BrainWhim · The Daybook No. "+dayNo(today)+"\nTop Three "+c.t+"/"+(c.tn||3)+" · "+c.n+" of "+c.of+" done"+(sk&&sk.n>1?" · "+sk.n+"-day streak":"")+"\nbrainwhim.com/daybook.html";
+  if(window.BWShare){ BWShare.go(txt); return; }
+  if(navigator.share){ navigator.share({text:txt}).catch(function(){}); return; }
+  try{ navigator.clipboard.writeText(txt).then(function(){ Parlor.toast("Result copied: paste it to a friend."); }); }catch(e){ Parlor.toast(txt); }
+}
+
+/* ---------- Past Pages: every page kept on this device, always free to read ---------- */
+function pageText(k){ var p=pageOf(k), d=fromKey(k); if(!p) return "";
+  var L=["The Daybook","",niceDate(d),"","TOP THREE"]; p.top.forEach(function(x){ if(x.t.trim()) L.push((x.d?"[x] ":x.mv?"[>] ":"[ ] ")+x.t.trim()); });
+  L.push("","TO-DO"); p.todo.forEach(function(x){ if(x.t.trim()) L.push((x.d?"[x] ":x.mv?"[>] ":"[ ] ")+x.t.trim()); }); return L.join("\n")+"\n"; }
+function download(name,text){ try{ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }catch(e){ if(window.Parlor) Parlor.toast("Saving a file isn’t possible here."); } }
+function copy(text){ try{ navigator.clipboard.writeText(text).then(function(){ Parlor.toast("Copied."); },function(){ Parlor.toast("Couldn’t copy here."); }); }catch(e){ Parlor.toast("Couldn’t copy here."); } }
+function pastPages(){
+  save();
+  var v=veil("dbPast"), b=v.firstChild, ks=allKeys().filter(function(k){ var p=pageOf(k); return written(p); }), items="";
+  ks.forEach(function(k){ var p=pageOf(k), c=counts(p), d=fromKey(k), r=rec(k);
+    var first=(p.top.filter(function(x){ return x.t.trim(); })[0]||p.todo.filter(function(x){ return x.t.trim(); })[0]||{t:""}).t;
+    items+='<button type="button" class="db-li" data-k="'+k+'"><span class="d">'+(k===todayKey?"Today":esc(shortDate(d)))+'</span><span class="t"><small>Top Three '+c.t+'/'+(c.tn||3)+' · '+c.n+' of '+c.of+' done</small>'+esc(first)+'</span><span class="s">'+(r?'<i class="db-seal" title="Page closed"></i>':'')+'</span></button>'; });
+  b.innerHTML='<p class="pk-kick">The Daybook</p><h2>Past Pages</h2>'+
+    (ks.length?'<p class="db-note">Every page you’ve kept, newest first. They’re kept on this device only: <b>Save All as a File</b> now and then keeps a copy safe.</p><div class="db-list2">'+items+'</div>'
+      :'<p class="db-note">Nothing here yet. Every page you keep in the Daybook will be here, newest first.</p>')+'<div class="pk-row" style="flex-wrap:wrap"></div>';
+  var row=b.querySelector(".pk-row");
+  if(ks.length) btnIn(row,"Save All as a File",function(){ download("brainwhim-daybook.txt",ks.map(pageText).join("\n———\n\n")); });
+  btnIn(row,"Close",function(){ v.classList.remove("on"); });
+  [].forEach.call(b.querySelectorAll(".db-li"),function(x){ x.onclick=function(){ var k=x.getAttribute("data-k"); if(k===todayKey){ v.classList.remove("on"); return; } readPage(k); }; });
+  v.classList.add("on");
+}
+function readPage(k){
+  var p=pageOf(k); if(!p) return; var v=veil("dbPast"), b=v.firstChild, d=fromKey(k), r=rec(k);
+  function li(x){ return x.t.trim()?'<li class="'+(x.d?"dn":"")+'">'+(x.d?'<i class="db-seal"></i>':'<i class="o'+(x.mv?" mv":"")+'"></i>')+'<span>'+esc(x.t)+'</span>'+(x.mv?'<span class="db-mv">'+ARR+'Carried over</span>':'')+'</li>':''; }
+  var tl=p.top.map(li).join(""), dl=p.todo.map(li).join("");
+  b.innerHTML='<p class="pk-kick">Past Pages · '+esc(shortDate(d))+'</p><div class="db-read" data-bws="off"><h3>'+esc(MONTHS[d.getMonth()]+" "+d.getDate())+'</h3><p class="k">'+esc(DAYS[d.getDay()])+' · No. '+dayNo(d)+(r?' · Page closed':'')+'</p>'+
+    (tl?'<h4>Top Three</h4><ul>'+tl+'</ul>':'')+(dl?'<h4>To-Do</h4><ul>'+dl+'</ul>':'')+'</div><div class="pk-row" style="flex-wrap:wrap"></div>';
+  var row=b.querySelector(".pk-row");
+  btnIn(row,"Copy Text",function(){ copy(pageText(k)); });
+  btnIn(row,"Save as a File",function(){ download("brainwhim-daybook-"+k+".txt",pageText(k)); });
+  btnIn(row,"All Pages",function(){ pastPages(); });
+  v.classList.add("on");
+}
+
+/* ---------- photos (Judy's ChatGPT pictures in db/): each switches on when its key is listed here ---------- */
+var DBPV="1213a", DBPH={books:1,bg:1,rib:1}, dbImg={};
+function dbLoad(src,cb){ if(dbImg[src]!==undefined) return cb(dbImg[src]); var i=new Image(); i.onload=function(){ dbImg[src]=true; cb(true); }; i.onerror=function(){ dbImg[src]=false; cb(false); }; i.src=src; }
+function curSet(){ var s=document.body.getAttribute("data-set")||"oat"; return /^(oat|sage|navy)$/.test(s)?s:"oat"; }
+function dbPhoto(){
+  if(!DBPH.books) return; var set=curSet(), l="db/book-"+set+"-l.webp?v="+DBPV, r="db/book-"+set+"-r.webp?v="+DBPV, rb="db/rib-"+set+".webp?v="+DBPV;
+  dbLoad(l,function(ok1){ dbLoad(r,function(ok2){ if(curSet()!==set) return;
+    var on=ok1&&ok2; BOOK.classList.toggle("ph",on);
+    if(on){ BOOK.style.setProperty("--db-l",'url("'+l+'")'); BOOK.style.setProperty("--db-r",'url("'+r+'")'); }
+    dbLoad(rb,function(ok3){ if(curSet()!==set) return; RIB.classList.toggle("ph",on&&ok3); if(ok3) RIB.style.setProperty("--db-rib",'url("'+rb+'")'); });
+    fit(); }); });
+}
+new MutationObserver(function(){ dbPhoto(); }).observe(document.body,{attributes:true,attributeFilter:["data-set"]});
+
+/* ---------- fitting the book to the screen ---------- */
+function seatedNow(){ return document.body.classList.contains("seated"); }
+function narrow(){ return window.innerWidth<900||window.innerHeight<=560; }
+function fit(){
+  var st2=document.querySelector(".pk-stage"), top=st2&&seatedNow()?st2.getBoundingClientRect().top+window.scrollY:185;
+  var vv=window.visualViewport, ae=document.activeElement, typing=ae&&ae.classList&&ae.classList.contains("db-tx")&&narrow();
+  var pw=(stage.parentNode&&stage.parentNode.clientWidth)||window.innerWidth, h, w;
+  if(!narrow()){ h=window.innerHeight-top-40; h=Math.max(420,Math.min(780,h)); w=Math.min(pw,1180,Math.round(h*1.72)); }
+  else { var land=window.innerHeight<=560&&window.innerWidth>window.innerHeight;
+    h=window.innerHeight-(seatedNow()?top:56)-(land?14:(64+28)); h=Math.max(land?250:380,Math.min(900,h)); w=Math.min(pw,land?620:640);
+    if(typing&&vv&&vv.height<window.innerHeight-80) h=Math.max(220,vv.height-16); }
+  BOOK.style.setProperty("--db-w",w+"px"); BOOK.style.setProperty("--db-h",Math.round(h)+"px");
+  var k=narrow()?Math.min(h/887,w/888):Math.min(h/887,(w/2)/887); k=Math.max(.3,Math.min(.7,k)); BOOK.style.setProperty("--k",k.toFixed(3));
+  RIB.style.setProperty("--rw",Math.round(Math.max(14,Math.min(22,w/48)))+"px");
+  BOOK.style.setProperty("--db-fh",(FOOT.offsetHeight||76)+"px");
+  /* the pen lies on the left page when there's room under the words */
+  var lin=$(".db-pg.l .db-in",stage); BOOK.classList.toggle("pen",!narrow()&&BOOK.classList.contains("ph")&&lin.clientHeight-lin.scrollHeight>-1&&(function(){ var last=$(".db-pprow",lin).getBoundingClientRect(), pg=$(".db-pg.l",stage).getBoundingClientRect(); return pg.bottom-last.bottom>110; })());
+  /* the cup and the jasmine sit on the table beside the book, where the table shows */
+  var gap=(pw-w)/2, ps=Math.min(210,Math.round(gap*1.9)), on=!narrow()&&ps>=120&&BOOK.classList.contains("ph");
+  PAD.classList.toggle("props",on);
+  if(on){ CUP.style.width=ps+"px"; CUP.style.left="calc(50% + "+(w/2-ps*.28)+"px)"; CUP.style.top=Math.round(h*.06)+"px";
+    var vs=Math.round(ps*1.1); VASE.style.width=vs+"px"; VASE.style.left="calc(50% - "+(w/2+vs*.72)+"px)"; VASE.style.top=Math.round(h*.52)+"px"; }
+}
+window.addEventListener("resize",function(){ requestAnimationFrame(fit); });
+if(window.visualViewport) visualViewport.addEventListener("resize",function(){ requestAnimationFrame(fit); });
+new MutationObserver(function(){ setTimeout(fit,30); setTimeout(fit,400); }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+/* a new day while the page sits open: turn to it */
+setInterval(function(){ var n=new Date(); if(ymd(n)!==todayKey){ save(); load(true); } },60000);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden&&ymd(new Date())!==todayKey){ load(true); } });
+
+/* ---------- the room ---------- */
+Parlor.init({ seatHead:"Your Breakfast Table", setWord:"Cover", scoreLabel:"About the Daybook", rulesLabel:"How It Works",
+  game:"daybook", cat:"live", solo:true, free:true, archive:false, daily:{key:"bwDaybook:",streak:"bwDaybookStreak"}, title:"The Daybook", bg:"db/bg.jpg?v=1213a", home:"live.html", stage:stage, land:true,
+  soloLabel:"Today's Page", dealLabel:"Today's Page",
+  tagline:"Make Room for Today.", invite:"Make room for today, a page at a time. Soft breakfast light, a linen daybook open on the table: your Top Three, your to-dos, and anything left from yesterday carried over or let go.",
+  players:[{name:"You",color:"#b5673a"}],
+  setsLabel:"Covers",
+  sets:[
+    {id:"oat",name:"Oat Linen",need:0,dots:["#cdbfa6","#b5673a"]},
+    {id:"sage",name:"Sage Cloth",club:true,dots:["#8fa58c","#2f4a36"]},
+    {id:"navy",name:"Navy Leather",club:true,dots:["#1f2b4a","#c9a048"]}
+  ],
+  rules:{
+    play:"<ol><li><b>Today’s page:</b> your daybook opens to today. Write your <b>Top Three</b>: the three things that would make today a good day.</li><li><b>To-dos:</b> add anything else under <b>To-Do</b>. Tap the circle beside a line when it’s done; tap it again to undo.</li><li><b>Carry it over:</b> when your last page has things left on it, <b>Bring Them Over</b> adds them to today, or <b>Let Them Go</b> for a fresh start.</li><li><b>Close Today’s Page</b> once you’ve planned your day, or at the end of it. The page stays open: keep adding and checking off all day.</li><li><b>Your week</b> sits under the date: a filled circle for each page you closed. Tap a past day to look back at it.</li><li><b>Past Pages:</b> every page you’ve kept, to read again or save as a file.</li></ol>",
+    score:"<ul><li><b>A fresh page every day</b>, dated by your device. It turns at midnight.</li><li><b>Your streak</b> counts the days in a row you close your page.</li><li><b>Private:</b> everything you write stays on this device. Nothing you write is sent to BrainWhim; only how many things you checked off (for your streak) is saved to your account.</li><li><b>Your past pages are always yours to read</b>, free.</li><li><b>Club Members</b> also get the Sage Cloth and Navy Leather covers, and a weekly Streak Shield.</li></ul>"
+  },
+  onNew:function(){ load(true); }
+});
+document.body.classList.add("db-room"); setTimeout(dbPhoto,0);
+document.addEventListener("DOMContentLoaded",function(){ load(false); fit(); });
+if(document.readyState!=="loading"){ load(false); fit(); }
+window.DBO={get:function(){ return {page:page,today:todayKey,counts:counts(page),rec:rec(),streak:streak()}; },
+  today:function(k){ setToday(fromKey(k)); page=pageOf(todayKey)||blank(); paint(false); },
+  put:function(k,p){ store("bwDbPage:"+k,JSON.stringify(p)); }, load:load, past:pastPages, read:readPage, result:function(){ result(counts(page),true,streak(),null); }};   /* for testing */
+})();
+</script>
+</body>
+</html>
