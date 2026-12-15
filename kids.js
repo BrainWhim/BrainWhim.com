@@ -623,7 +623,7 @@
      "?locks=off" turns the preview off. Locked games stay visible with a drawn gold keyhole (Dec 6); a tap opens the locked sheet
      (no price, no word "Club" on the child's side); the pitch lives behind the gate. A locked game page opened
      directly is covered by the same sheet. Patches need every game in the corner (Dec 6: a free family sees "1 of 4"; earned patches are kept). ---- */
-  var LOCKS_LIVE=false,
+  var LOCKS_LIVE=true,
       FREE_O="psj stickers ttt jokeaday smoothie timer chores".split(" "),   /* Dec 6 (Judy): one free in every corner + Joke-a-Day + Chore Chart */
       FREE_M="match count shapes letters peekaboo".split(" "),   /* Dec 6 (Judy) */
       GNAME={"o:psj":"Print Shop Jr.","o:colorsort":"Cosmic Chemistry","o:slime":"Sophie's Slime Lab","o:challenge":"Zayden's Challenge",
