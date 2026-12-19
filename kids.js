@@ -601,7 +601,7 @@
      a Moon Game -> Moon Games, a My Moon Day helper -> My Moon Day, any other Moonlets page -> Moonlets,
      an Outpost game -> The Outpost, moonlets.html / outpost.html -> Kids' Corner, kids.html -> BrainWhim home.
      A new Moon Game or Moon Day helper: add its file here too. A page can override with BWK.init({up:"file.html"}). ---- */
-  var UP_GAMES="bakery bubbles count drops face fliprun gofish hello letters match maze parade peekaboo shapes stickers".split(" "),
+  var UP_GAMES="tree bakery bubbles count drops face fliprun gofish hello letters match maze parade peekaboo shapes stickers".split(" "),
       UP_DAY="brush feel morning sleepy weather".split(" "),
       UP_NAME={"kids.html":["Kids' Corner","home"],"moonlets.html":["Moonlets","moon"],"moonlets-games.html":["Moon Games","moon"],
         "moonlets-day.html":["Moon Day","moon"],"outpost.html":["Outpost","tree"]},
@@ -625,7 +625,7 @@
      directly is covered by the same sheet. Patches need every game in the corner (Dec 6: a free family sees "1 of 4"; earned patches are kept). ---- */
   var LOCKS_LIVE=true,
       FREE_O="psj stickers ttt jokeaday smoothie timer chores".split(" "),   /* Dec 6 (Judy): one free in every corner + Joke-a-Day + Chore Chart */
-      FREE_M="match count shapes letters peekaboo".split(" "),   /* Dec 6 (Judy) */
+      FREE_M="match count shapes letters peekaboo tree".split(" "),   /* Dec 6 (Judy); Deck the Tree free (Dec 19) */
       GNAME={"o:psj":"Print Shop Jr.","o:colorsort":"Cosmic Chemistry","o:slime":"Sophie's Slime Lab","o:challenge":"Zayden's Challenge",
         "o:tmap":"Captain Zayden's Map","o:snake":"Space Snake","o:rover":"Brody's Moon Rover","o:stickers":"Star Stickers",
         "o:ttt":"Tic-Tac-Toe","o:war":"War","o:jokeaday":"Joke-a-Day","o:eights":"Crazy Eights, Goofy Edition","o:four":"Four in a Row",
@@ -633,7 +633,7 @@
         "o:circuit":"Circuit Builder","o:timer":"Launch Timer","o:chores":"Chore Chart","o:rocket":"Reading Rocket",
         "m:drops":"Moon Drops","m:fliprun":"Finley's Flip Run","m:match":"Moon Match","m:count":"Moon Counting","m:hello":"Hello World",
         "m:bubbles":"Bubble Pop","m:shapes":"Shape Sorter","m:maze":"Bunny's Maze","m:letters":"Letter Lights","m:peekaboo":"Peekaboo Animals",
-        "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes","m:parade":"Pattern Parade","m:bakery":"Moon Bakery"},
+        "m:gofish":"Go Fish","m:face":"Make a Face","m:stickers":"Sticker Scenes","m:parade":"Pattern Parade","m:bakery":"Moon Bakery","m:tree":"Deck the Tree"},
       LOCK_LINE={m:"This game is waiting behind the golden keyhole! Ask a grown-up to unlock it.",o:"This mission is waiting behind the golden keyhole! Ask a grown-up to unlock it."}, LOCK_GU="I'm a grown-up", guarding=false, lkN=0;
   (function(){ var q=location.search||"";
     if(/[?&]locks=preview\b/.test(q)) LS.set("lockPreview",true);
