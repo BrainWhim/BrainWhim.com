@@ -16,6 +16,7 @@ s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="descriptio
 s = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="@@TITLE@@">', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="@@META@@">', s, count=1)
 s = s.replace('<meta property="og:url" content="https://brainwhim.com/">', '<meta property="og:url" content="https://brainwhim.com/%s">' % C["OUT"], 1)
+s = s.replace('<link rel="canonical" href="https://brainwhim.com/">', '<link rel="canonical" href="https://brainwhim.com/%s">' % C["OUT"], 1)
 R('<script src="bw-signup.js?v=1120c"></script>', '<script src="bw-signup.js?v=1120c"></script>\n<script src="bw-qr.js?v=1120a"></script>')
 
 CSS = r"""
