@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Brainstorm Table · Spread It Out. See What Sticks. · BrainWhim</title>
 <meta name="description" content="The Brainstorm Table at BrainWhim: write ideas on colored cards, group them, tie them together with string, and find your next step. A new warm-up daily.">
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BrainWhim">
 <meta property="og:title" content="The Brainstorm Table · Spread It Out. See What Sticks. · BrainWhim">
@@ -141,6 +140,7 @@ body[data-set="white"] .bt{--top:url("bt/top-white.jpg?v=1221b");--sh:58,56,58;-
 @media (min-width:700px) and (min-height:900px){.bt-paper h2{font-size:30px}.bt-warm h2{font-size:26px}.bt-paper p,.bt-warm p{font-size:16px}.bt-egs .bt-btn{font-size:14.5px}.bt-scr{padding:28px 28px 32px}.bt-over h3{font-size:24px}.bt-over p{font-size:15.5px}}
 @media (prefers-reduced-motion:reduce){.bt-world.ease,.bt-world.ease .bt-card{transition:none}.bt-card.in{animation:none}}
 /* the room */
+@media (max-width:899px) and (orientation:portrait){body.pk.seated.bt-room .pk-toast{top:4px!important;bottom:auto!important;width:calc(100vw - 16px)!important;max-width:520px!important;box-sizing:border-box!important;padding:9px 14px!important}}
 body.pk.seated.bt-room{--pk-bg:url("bt/bg.jpg?v=1221b")!important}
 body.pk.seated.bt-room::before{filter:brightness(.96);transform:none}
 body.pk .pk-bar .pk-btn.primary{display:none!important}
@@ -179,8 +179,8 @@ span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_)
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="play-config.js"></script>
 <script src="play-rooms.js?v=1202a"></script>
-<script src="bw-avatars.js?v=1221b"></script>
-<script src="parlor-kit.js?v=1221b"></script>
+<script src="bw-avatars.js?v=1221c"></script>
+<script src="parlor-kit.js?v=1221c"></script>
 <script src="bw-share.js?v=1221c"></script>
 <script src="brainstorm-sparks.js?v=1221a"></script>
 <script>
@@ -306,7 +306,7 @@ function bar(){ if(!T) return; var k=ideas(T).length, c=sel&&find(T,sel), W=T.w&
   var cur=c&&!edit?c.k:pen; [].forEach.call(TRAY.querySelectorAll("[data-k]"),function(b){ var on=+b.getAttribute("data-k")===cur; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); if(b.classList.contains("bt-dot")) b.style.visibility=c&&!edit&&c.k===LAB?"hidden":""; });
   TX.placeholder=pen===LAB?"Name a group":k?"Next idea":"Write an idea"; TX.maxLength=pen===LAB?LL:TL; TX.setAttribute("aria-label",edit?"Change this card":TX.placeholder); TX.style.setProperty("--pc",pen===LAB?"#fbf4e0":mixW(COL[pen])); ADD.textContent=edit?"Save":"Add"; $('[data-a="undo"]',TRAY).disabled=!hist.length;
   if(c){ var t=$('[data-a="tie"]',TRAY), b=$('[data-a="best"]',TRAY); t.classList.toggle("on",tying); b.classList.toggle("on",T.best===c.i); b.style.display=c.k===LAB?"none":""; t.style.display=c.k===LAB?"none":""; }
-  if(window.Parlor){ if(Parlor.status) Parlor.status(W?"Warm-Up":"Your Table",tying?"Tap another card":n(k,"idea")); if(Parlor.score) Parlor.score([k]); if(Parlor.info) Parlor.info("No. "+dayNo(today)+" \u00b7 "+n(k,"Idea")+" on This Table"); } }
+  if(window.Parlor){ if(Parlor.status) Parlor.status(W?"Warm-Up":"Your Table",tying?"Tap the next card":n(k,"idea")); if(Parlor.score) Parlor.score([k]); if(Parlor.info) Parlor.info("No. "+dayNo(today)+" \u00b7 "+n(k,"Idea")+" on This Table"); } }
 function mixW(h){ var v=parseInt(h.slice(1),16); return "rgb("+[v>>16,v>>8&255,v&255].map(function(x){ return Math.round(x+(255-x)*.62); }).join()+")"; }
 
 /* undo: the whole table as it was, up to 30 steps back */
@@ -340,7 +340,9 @@ function many(txt){ var a=txt.split(/\r?\n/).map(function(x){ return x.replace(/
 /* ---------- a picked card ---------- */
 function pick(i){ sel=i; tying=false; Object.keys(els).forEach(function(k){ els[k].classList.toggle("sel",+k===sel); els[k].classList.remove("near"); }); bar(); }
 function drop(){ if(edit){ edit=null; TX.value=""; pen=opt.k; } if(sel||tying){ sel=null; pick(null); } else if(T) bar(); }
-function tie(i){ var a=sel; if(!a||a===i) return; mark(); var k=T.tie.findIndex(function(q){ return q[0]===a&&q[1]===i||q[0]===i&&q[1]===a; }); if(k>=0) T.tie.splice(k,1); else T.tie.push([a,i]); snd(k>=0?"bt-off":"bt-pin"); pick(i); strings(); save(); }
+function tie(i){ var a=sel; if(!a||a===i) return; mark(); var k=T.tie.findIndex(function(q){ return q[0]===a&&q[1]===i||q[0]===i&&q[1]===a; }); if(k>=0) T.tie.splice(k,1); else T.tie.push([a,i]); snd(k>=0?"bt-off":"bt-pin"); pick(k>=0?a:i); aim(true); strings(); save(); }
+/* the string stays in hand: each card tapped is tied to the one before, until Done (or a tap on the bare table) */
+function aim(on){ tying=on; Object.keys(els).forEach(function(x){ var o=find(T,+x); els[x].classList.toggle("near",on&&+x!==sel&&o&&o.k!==LAB); }); bar(); }
 function gone(i){ mark(); T.cards=T.cards.filter(function(c){ return c.i!==i; }); T.tie=T.tie.filter(function(q){ return q[0]!==i&&q[1]!==i; }); if(T.best===i) T.best=0; sel=null; tying=false; paint(); save(); snd("bt-off"); }
 function beginEdit(i){ var c=find(T,i); if(!c) return; sel=i; tying=false; edit=i; pen=c.k; pick(i); edit=i; bar(); TX.value=c.t; TX.focus({preventScroll:true}); TX.setSelectionRange(c.t.length,c.t.length); }
 /* a label's group: the cards touching it, and the cards touching those (never past another label) */
@@ -371,7 +373,7 @@ function step(){ raf=0; if(!drag||!drag.on) return; if(!drag.c){ cam.x=drag.cx+d
 function endDrag(quiet){ if(raf){ cancelAnimationFrame(raf); raf=0; step(); if(raf){ cancelAnimationFrame(raf); raf=0; } } drag.set.forEach(function(q){ els[q.c.i].classList.remove("lift"); }); hist.push(drag.was); if(hist.length>30) hist.shift(); bar(); save(); if(!quiet) snd("bt-drop"); }
 function up(e){ if(!P[e.pointerId]) return; delete P[e.pointerId]; if(pinch){ if(Object.keys(P).length<2) pinch=null; drag=null; return; } if(!drag||drag.id!==e.pointerId) return; if(drag.on&&!drag.c&&raf){ cancelAnimationFrame(raf); step(); } var d=drag; VIEW.classList.remove("pan");
   if(d.on){ if(d.c) endDrag(); drag=null; return; } drag=null; if(e.type==="pointercancel") return;
-  if(!d.c){ if(document.activeElement===TX) TX.blur(); drop(); return; } var i=d.c.i, now=Date.now(); if(edit&&edit!==i) drop(); if(tying&&sel&&sel!==i){ tie(i); return; } if(lastTap.i===i&&now-lastTap.t<360){ lastTap.t=0; beginEdit(i); return; } lastTap={i:i,t:now}; if(edit===i) return; snd("bt-tap"); if(sel===i) drop(); else pick(i); }
+  if(!d.c){ if(document.activeElement===TX) TX.blur(); drop(); return; } var i=d.c.i, now=Date.now(); if(edit&&edit!==i) drop(); if(tying&&sel&&sel!==i&&d.c.k!==LAB){ tie(i); return; } if(lastTap.i===i&&now-lastTap.t<360){ lastTap.t=0; beginEdit(i); return; } lastTap={i:i,t:now}; if(edit===i) return; snd("bt-tap"); if(sel===i) drop(); else pick(i); }
 VIEW.addEventListener("pointerup",up); VIEW.addEventListener("pointercancel",up);
 VIEW.addEventListener("wheel",function(e){ if(!T||e.target.closest(".bt-over")) return; e.preventDefault(); var p=pt(e); if(e.ctrlKey||e.metaKey) zoom(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.01),p.x,p.y); else { var u=e.deltaMode===1?18:1; cam.x-=e.deltaX*u; cam.y-=e.deltaY*u; look(); } },{passive:false});
 ["gesturestart","gesturechange"].forEach(function(x){ VIEW.addEventListener(x,function(e){ e.preventDefault(); }); });
@@ -380,7 +382,7 @@ VIEW.addEventListener("focusin",function(e){ var k=e.target.closest&&e.target.cl
 document.addEventListener("keydown",function(e){ if(view!=="table"||!T||document.querySelector(".pk-veil.on")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return;
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); return; } if(e.metaKey||e.ctrlKey||e.altKey) return;
   var k=e.target.closest&&e.target.closest(".bt-card"), i=k?+k.getAttribute("data-i"):sel, c=i&&find(T,i); if(e.key==="Escape"){ drop(); return; } if(!c||(!k&&e.target!==document.body)) return;
-  if((e.key==="Enter"||e.key===" ")&&k){ e.preventDefault(); if(tying&&sel!==i) tie(i); else if(sel===i) beginEdit(i); else pick(i); } else if(e.key==="Delete"||e.key==="Backspace"){ e.preventDefault(); gone(i); }
+  if((e.key==="Enter"||e.key===" ")&&k){ e.preventDefault(); if(tying&&sel!==i&&c.k!==LAB) tie(i); else if(sel===i) beginEdit(i); else pick(i); } else if(e.key==="Delete"||e.key==="Backspace"){ e.preventDefault(); gone(i); }
   else if(/^Arrow/.test(e.key)){ e.preventDefault(); if(!e.repeat) mark(); var s=e.shiftKey?40:12; c.x=Math.max(8,Math.min(WW-8-wid(c),c.x+(e.key==="ArrowLeft"?-s:e.key==="ArrowRight"?s:0))); c.y=Math.max(8,Math.min(WH-8-hei(c),c.y+(e.key==="ArrowUp"?-s:e.key==="ArrowDown"?s:0))); els[i].style.left=c.x+"px"; els[i].style.top=c.y+"px"; strings(); show1(c); bar(); save(); } });
 
 /* ---------- the spark and the warm-up's card, laid over the table ---------- */
@@ -442,8 +444,8 @@ stage.addEventListener("click",function(e){ var t=e.target.closest("button"); if
   else if(a==="warm") warm(); else if(!T) return; else if(a==="home"){ snd("bt-tap"); home(); } else if(a==="menu") menu(); else if(a==="wrap") wrap(); else if(a==="add"){ add(); if(!edit&&!sel) TX.focus({preventScroll:true}); } else if(a==="undo") undo(); else if(a==="tidy") tidy();
   else if(a==="spark"){ over("spark"); snd("bt-spark"); } else if(a==="shut"){ over(""); snd("bt-tap"); } else if(a==="in"||a==="out"){ ease(); zoom(a==="in"?1.25:.8); } else if(a==="fit"){ if(T.cards.length) see(); else { ease(); cam.z=z0(); cam.x=VIEW.clientWidth/2-WW/2*cam.z; cam.y=VIEW.clientHeight/2-WH/2*cam.z; look(); } }
   else if(a==="edit") beginEdit(sel); else if(a==="drop") drop(); else if(a==="x"){ gone(sel); say("Removed. Undo brings it back."); }
-  else if(a==="tie"){ if(ideas(T).length<2){ say("You need two cards to tie together."); return; } tying=!tying; snd("bt-tap"); Object.keys(els).forEach(function(x){ var o=find(T,+x); els[x].classList.toggle("near",tying&&+x!==sel&&o&&o.k!==LAB); }); bar(); if(tying) say("Now tap the card it goes with. Tap a tied pair again to untie it."); }
-  else if(a==="best"){ mark(); T.best=T.best===sel?0:sel; paint(); save(); snd(T.best?"bt-ring":"bt-tap"); } });
+  else if(a==="tie"){ if(ideas(T).length<2){ say("You need two cards to tie together."); return; } aim(!tying); snd("bt-tap"); if(tying) say("Tap the next card, and the next. Tap Done to finish."); }
+  else if(a==="best"){ tying=false; mark(); T.best=T.best===sel?0:sel; paint(); save(); snd(T.best?"bt-ring":"bt-tap"); } });
 stage.addEventListener("keydown",function(e){ if(e.isComposing) return; if(e.target===TX){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); add(); } else if(e.key==="Escape"){ if(edit) drop(); TX.blur(); } } else if(e.target.id==="btAsk"&&e.key==="Enter"){ e.preventDefault(); $('[data-a="new"]',SCR).click(); } });
 TX.addEventListener("input",function(){ if(/[\r\n]/.test(TX.value)) TX.value=TX.value.replace(/[\r\n]+/g," "); });
 TX.addEventListener("paste",function(e){ var s=e.clipboardData&&e.clipboardData.getData("text/plain"); if(!edit&&s&&/\n/.test(s.trim())&&many(s)) e.preventDefault(); });
@@ -476,7 +478,7 @@ Parlor.init({ seatHead:"Your Seat at the Table", setWord:"Table", scoreLabel:"Ab
   players:[{name:"You",color:"#1d6a80"}], setsLabel:"Tabletops",
   sets:[ {id:"maple",name:"Pale Maple",need:0,dots:["#e6c596","#ffe27a"]}, {id:"slate",name:"Charcoal Slate",club:true,dots:["#434a53","#a9d6f6"]}, {id:"white",name:"Studio White",club:true,dots:["#f4f4f1","#ffb6c9"]} ],
   rules:{
-    play:"<ol><li><b>Start a table:</b> name what\u2019s on your mind, or try today\u2019s warm-up.</li><li><b>One idea on each card.</b> Type it and tap Add. Quick and messy is fine: you can sort it out later. Pasting a list makes a card for each line.</li><li><b>Move things around.</b> Drag a card anywhere. Slide the ones that belong together side by side.</li><li><b>Label a group</b> with the Label button. Drag a label, and the cards touching it come along.</li><li><b>Tap a card</b> to change its color, edit it, remove it, or tie it to another card with red string. Best draws a red circle around your favorite.</li><li><b>Tidy Up</b> lines everything up under its nearest label, or by color if there are no labels. Undo puts it back.</li><li><b>Stuck?</b> Tap the light bulb for a spark.</li><li><b>Look around</b> by dragging the bare table. Pinch or use the buttons to zoom; the last button shows every card.</li><li><b>Wrap Up</b> once you have five ideas: pick your favorite, and name one small first step.</li></ol>",
+    play:"<ol><li><b>Start a table:</b> name what\u2019s on your mind, or try today\u2019s warm-up.</li><li><b>One idea on each card.</b> Type it and tap Add. Quick and messy is fine: you can sort it out later. Pasting a list makes a card for each line.</li><li><b>Move things around.</b> Drag a card anywhere. Slide the ones that belong together side by side.</li><li><b>Label a group</b> with the Label button. Drag a label, and the cards touching it come along.</li><li><b>Tap a card</b> to change its color, edit it, remove it, or draw a red circle around your favorite with Best.</li><li><b>String cards together:</b> tap a card, tap String, then tap the next card, and the next, as many as you like. Tap Done when you\u2019re finished. To untie two cards, string them again.</li><li><b>Tidy Up</b> lines everything up under its nearest label, or by color if there are no labels. Undo puts it back.</li><li><b>Stuck?</b> Tap the light bulb for a spark.</li><li><b>Look around</b> by dragging the bare table. Pinch or use the buttons to zoom; the last button shows every card.</li><li><b>Wrap Up</b> once you have five ideas: pick your favorite, and name one small first step.</li></ol>",
     score:"<ul><li><b>Why cards?</b> Getting ideas out of your head and onto the table frees you to see how they fit together.</li><li><b>Today\u2019s Warm-Up</b> is a playful challenge with a trick you can use on real problems. It\u2019s the same for everyone, and it changes at midnight.</li><li><b>Your streak</b> counts the days in a row you wrap up a table, yours or the warm-up.</li><li><b>Private:</b> your tables stay on this device. Only your daily counts (for your streak) are saved to your account. Copy as a List and Save a Picture, under the table\u2019s name, let you keep a copy.</li><li><b>Your tables:</b> everyone can keep 3, with 30 ideas on each, plus the last few warm-ups. Club Members can keep 50, with up to 60 ideas on each.</li><li><b>Club Members</b> also get the Charcoal Slate and Studio White tabletops and a weekly Streak Shield.</li></ul>"
   },
   onNew:function(){ setToday(); if(view==="home") paintHome(); else home(); }

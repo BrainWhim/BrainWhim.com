@@ -27,7 +27,7 @@
   /* the Learn wing (Nov 21): the Library Wing's rooms; a room without a page yet shows dimmed */
   var LEARN_GAMES = [["reading","Reading Room","reading.html"],["bookclub","Book Club","bookclub.html"],["catalog","Card Catalog","cardcatalog.html"],["curio","Cabinet of Curiosities",""],["atlas","Atlas Room",""]];
   var LIVE_GAMES = [["habits","Habit Garden","habits.html"],["daybook","Daybook","daybook.html"],["bell","Morning Bell","morningbell.html"],["pantry","Pantry",""]];
-  var CREATE_GAMES = [["writing","Writing Desk","writing.html"],["mood","Mood Board","moodboard.html"],["brainstorm","Brainstorm Table",""],["type","Type Case",""]];
+  var CREATE_GAMES = [["writing","Writing Desk","writing.html"],["mood","Mood Board","moodboard.html"],["brainstorm","Brainstorm Table","brainstorm.html"],["type","Type Case",""]];
   function gameLink(g, cls) {
     if (!g[2]) { var x = mk("span", "soon" + (cls ? " " + cls : ""), g[1]); x.title = "Opening Soon"; return x; }
     var a = mk("a", cls, g[1]); a.href = g[2]; return a;

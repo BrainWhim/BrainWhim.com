@@ -480,7 +480,7 @@ function studio(o){
    on the keyring (the best one), plus the Club key for members. Pictures: cl/key-silver|gold|club.webp. ---------- */
 var KEYROOMS={orrery:"The Orrery",observatory:"The Observatory",telegraph:"The Telegraph Office",nighttrain:"The Night Train",gardenplots:"The Garden Plots",
   countinghouse:"The Counting House",harbor:"The Harbor",study:"The Locked Study",maproom:"The Map Room",clockmaker:"The Clockmaker\u2019s Bench",
-  printshop:"The Print Shop",reading:"The Reading Room",writing:"The Writing Desk",mood:"The Mood Board",daybook:"The Daybook",bell:"The Morning Bell",catalog:"The Card Catalog"};
+  printshop:"The Print Shop",reading:"The Reading Room",writing:"The Writing Desk",mood:"The Mood Board",daybook:"The Daybook",bell:"The Morning Bell",catalog:"The Card Catalog",brainstorm:"The Brainstorm Table"};
 function keyImg(kind){return "cl/key-"+kind+".webp?v=1207a"}
 function keysCached(){var u=myUser();if(!u)return [];try{return JSON.parse(localStorage.getItem("bwKeys:"+u.id)||"[]")}catch(e){return []}}
 function keysLoad(){var c=client(),u=myUser();if(!c||!u||u.is_anonymous)return Promise.resolve([]);
