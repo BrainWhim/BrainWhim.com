@@ -17,6 +17,9 @@ s = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:ti
 s = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="@@META@@">', s, count=1)
 s = s.replace('<meta property="og:url" content="https://brainwhim.com/">', '<meta property="og:url" content="https://brainwhim.com/%s">' % C["OUT"], 1)
 s = s.replace('<link rel="canonical" href="https://brainwhim.com/">', '<link rel="canonical" href="https://brainwhim.com/%s">' % C["OUT"], 1)
+# Dec 21: Home's own site-name data and hidden main heading stay on Home (each pillar has its own <h1>)
+s, _n = re.subn(r'\n<script type="application/ld\+json">.*?</script>', '', s); assert _n == 1, _n
+s, _n = re.subn(r'(<section class="hero" id="hero">)<h1 [^>]*>[^<]*</h1>', r'\1', s); assert _n == 1, _n
 R('<script src="bw-signup.js?v=1120c"></script>', '<script src="bw-signup.js?v=1120c"></script>\n<script src="bw-qr.js?v=1120a"></script>')
 
 CSS = r"""
