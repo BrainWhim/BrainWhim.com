@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Card Catalog · Learn It Once. Keep It. · BrainWhim</title>
+<meta name="description" content="The Card Catalog at BrainWhim: flashcards that come back just before you'd forget them. Study words, Spanish, state capitals and more, or make your own.">
+<meta name="robots" content="noindex"><!-- preview: take this line out when the room opens -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainWhim">
+<meta property="og:title" content="The Card Catalog · Learn It Once. Keep It. · BrainWhim">
+<meta property="og:description" content="The Card Catalog at BrainWhim: flashcards that come back just before you'd forget them. Study words, Spanish, state capitals and more, or make your own.">
+<meta property="og:url" content="https://brainwhim.com/cardcatalog.html"><link rel="canonical" href="https://brainwhim.com/cardcatalog.html">
+<meta property="og:image" content="https://brainwhim.com/og-brainwhim.jpg?v=1210a">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrainWhim: daily puzzles, games and rooms to explore">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="parlor-kit.css?v=1209a">
+<style>
+/* ===== The Card Catalog (Learn, Dec 21, 2026): flashcards that come back just before you'd forget them =====
+   Three views on one cabinet: home (the drawers), open (one drawer: its cards, or your own to write), study (one card at a time).
+   Ready-made drawers: catalog-cards.js. Your own cards stay ONLY on this device (bwCatDecks); the server hears counts only (kit daily, "bwCat:<date>").
+   Cabinets: Honey Oak (free), Painted Sage + Linen White (Club). Prefix ca-, pictures ca/. */
+.ca{--acc:#a35a1e;--acc2:#7d430f;--accT:rgba(170,100,40,.12);--ink:#2b2320;--soft:#685b50;--line:rgba(110,85,60,.3);--red:#c0563f;
+  --dr:url("ca/drawer-oak.webp?v=1221a");--wd:url("ca/wood-oak.jpg?v=1221a");--sh:60,32,10;--m1:#ffeab0;--m2:#dca63c;--m3:#8a5a12;
+  position:relative;flex:none;width:var(--ca-w,100%);height:var(--ca-h,560px);margin:0 auto;color:var(--ink);font-family:Montserrat,system-ui,sans-serif}
+body[data-set="sage"] .ca{--acc:#4d7259;--acc2:#34543f;--accT:rgba(77,114,89,.13);--dr:url("ca/drawer-sage.webp?v=1221a");--wd:url("ca/wood-sage.jpg?v=1221a");--sh:28,42,32}
+body[data-set="white"] .ca{--acc:#5a6b7d;--acc2:#3c4a5a;--accT:rgba(90,107,125,.12);--dr:url("ca/drawer-white.webp?v=1221a");--wd:url("ca/wood-white.jpg?v=1221a");--sh:62,56,50;--m1:#fff;--m2:#b4bfcc;--m3:#5d6878}
+.ca>div{position:absolute;inset:0;display:none}
+.ca.v-home>.ca-home,.ca.v-open>.ca-open,.ca.v-study>.ca-study{display:flex;flex-direction:column}
+.ca button{-webkit-tap-highlight-color:transparent}
+.ca button:focus-visible,.ca textarea:focus-visible,.ca input:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+/* the cabinet: a cornice with the maker's plate, a recessed frame of drawers, a pull-out writing shelf */
+.ca-corn{position:relative;flex:none;z-index:2;height:34px;margin:0 -7px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(255,250,235,.5),rgba(255,250,235,.08) 22%,rgba(0,0,0,0) 55%,rgba(var(--sh),.4)),var(--wd) center/520px;
+  box-shadow:inset 0 1px 0 rgba(255,250,235,.7),0 1px 0 rgba(var(--sh),.65),0 4px 6px rgba(var(--sh),.45),0 0 1px rgba(var(--sh),.8)}
+.ca-plate{position:absolute;left:50%;top:5px;width:84px;height:23px;margin-left:-42px;border-radius:3px;text-align:center;font:700 14px/23px Fraunces,Georgia,serif;color:#2e1d06;text-shadow:0 1px 0 rgba(255,246,216,.85);
+  background:linear-gradient(165deg,var(--m1),var(--m2) 50%,var(--m3) 130%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.25),0 1px 2px rgba(var(--sh),.7)}
+.ca-plate i{font:400 11.5px/1 Pacifico,cursive;font-style:normal}
+.ca-case{position:relative;flex:1;min-height:0;padding:9px 11px 11px;background:linear-gradient(90deg,rgba(255,250,235,.2),rgba(0,0,0,0) 2.5%,rgba(0,0,0,0) 97%,rgba(var(--sh),.35)),var(--wd) center/520px;box-shadow:0 1px 1px rgba(var(--sh),.6),4px 9px 12px rgba(var(--sh),.32),12px 26px 44px rgba(var(--sh),.34)}
+.ca-well{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:19px 9px 9px;background:linear-gradient(rgba(var(--sh),.72),rgba(var(--sh),.6)),var(--wd) center/520px;box-shadow:inset 3px 5px 9px rgba(20,10,4,.6),inset -1px -1px 2px rgba(255,245,225,.25)}
+.ca-well::-webkit-scrollbar{display:none}
+.ca-grid{display:grid;grid-template-columns:repeat(var(--ca-c,4),minmax(0,1fr));gap:19px 8px}
+.ca-dr{appearance:none;position:relative;display:block;width:100%;aspect-ratio:3/2;padding:0;border:0;border-radius:3px;background:var(--dr) center/100% 100%;cursor:pointer;color:var(--ink);container-type:inline-size;box-shadow:0 0 0 1px rgba(20,10,4,.5),0 2px 3px rgba(20,10,4,.5);transition:transform .16s ease,box-shadow .16s ease}
+.ca-dr.due{transform:scale(1.022);box-shadow:0 0 0 1px rgba(20,10,4,.4),0 5px 5px rgba(20,10,4,.5),0 11px 15px rgba(20,10,4,.42)}
+.ca-dr>span{position:absolute;left:13.6%;right:13.6%;top:18%;height:29%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;overflow:hidden}
+.ca-dr b{font:700 clamp(12.5px,8.3cqw,21px)/1.12 Fraunces,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ca-dr small{position:absolute;left:0;right:0;bottom:6.5%;font:700 clamp(11px,6cqw,14px)/1 Montserrat,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(20,10,4,.9),0 0 5px rgba(20,10,4,.75)}
+body[data-set="white"] .ca-dr small{color:#33302c;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ca-dr em{position:absolute;z-index:-1;right:9%;top:-16px;min-width:44px;height:16.5px;padding:0 9px;box-sizing:border-box;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#fffaf0,#f2e6d0);color:#93341f;font:800 11.5px/18px Montserrat,system-ui,sans-serif;font-style:normal;box-shadow:inset 0 2.5px 0 var(--red),0 0 2px rgba(20,10,4,.6)}
+.ca-dr{z-index:0}
+.ca-dr.blank{cursor:default;filter:brightness(.93)}
+.ca-dr.new b{color:var(--acc2)}.ca-dr svg{width:clamp(15px,10cqw,24px);height:auto;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round}
+/* the writing shelf: today's index card and the gold button */
+.ca-shelf{position:relative;flex:none;z-index:3;display:flex;align-items:center;gap:16px;margin:0 -7px;padding:11px 16px 13px;border-radius:2px 2px 6px 6px;background:linear-gradient(180deg,rgba(255,250,235,.32),rgba(255,250,235,.05) 74%,rgba(var(--sh),.42) 79%,rgba(var(--sh),.2)),var(--wd) center/520px;box-shadow:0 -1px 0 rgba(255,250,235,.55),0 -3px 6px rgba(var(--sh),.42),0 2px 2px rgba(var(--sh),.55),5px 13px 18px rgba(var(--sh),.42)}
+.ca-note{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:9px 14px 10px;border-radius:3px;background:linear-gradient(180deg,#fffcf4,#f8efdf);box-shadow:inset 0 3px 0 -0px rgba(192,86,63,.55),0 1px 1px rgba(var(--sh),.55),2px 4px 6px rgba(var(--sh),.36)}
+.ca-note div:first-child{flex:1;min-width:0}
+.ca-note strong{display:block;font:700 18px/1.25 Fraunces,Georgia,serif}.ca-note small{display:block;margin-top:2px;font:600 13px/1.35 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-wk{flex:none;display:grid;grid-template-columns:repeat(7,20px);gap:3px}
+.ca-wk span{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 10.5px/1 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-wk i{box-sizing:border-box;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(110,85,60,.42);background:#fffdf8}
+.ca-wk i.d,.ca-seal{border:0;background:var(--ca-ck) center/68% no-repeat,radial-gradient(circle at 35% 30%,#7da57f,#4e7a58 62%,#365a40)}
+.ca-wk .t{color:var(--ink)}.ca-wk .t i{box-shadow:0 0 0 2px #fffaf0,0 0 0 3.5px var(--acc)}
+.ca-seal{display:inline-block;flex:none;width:19px;height:19px;border-radius:50%}
+:root{--ca-ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.2 10.6c1.2 1 2.1 2.1 2.8 3.4 1.7-3.5 3.7-5.8 6.8-7.8' fill='none' stroke='%23fffaf0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ca-go,.ca-btn{appearance:none;flex:none;min-height:46px;padding:0 18px;border-radius:11px;font:700 15px/1.15 Montserrat,system-ui,sans-serif;cursor:pointer}
+.ca-go{min-height:52px;padding:0 22px;font-size:16.5px;border:0;color:#3a2306;background:linear-gradient(180deg,#ffe7a6,#e9c46a);box-shadow:0 3px 0 #a97a1c,0 5px 10px rgba(60,40,10,.35)}
+.ca-btn{border:1.5px solid rgba(43,35,32,.3);background:rgba(255,255,255,.72);color:var(--ink)}
+.ca-go:active,.ca-btn:active{transform:translateY(2px)}
+.ca-btn.on{border-color:var(--acc);background:var(--accT);color:var(--acc2)}
+.ca-btn.bad{border-color:#b04a34;color:#8f331f}
+/* one drawer open: a big cream card standing in it, the drawer's front below */
+.ca-sheet{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;margin:0 18px;border-radius:9px 9px 0 0;background:linear-gradient(180deg,#fffcf5,#f9f1e3);box-shadow:inset 0 4px 0 rgba(192,86,63,.6),inset 0 6px 0 #fffaf0,0 0 1px rgba(var(--sh),.9),3px 5px 12px rgba(var(--sh),.34),10px 16px 34px rgba(var(--sh),.28)}
+.ca-top{flex:none;display:flex;align-items:center;gap:10px;padding:15px 16px 9px}
+.ca-top h2,.ca-top input{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;font:700 23px/1.2 Fraunces,Georgia,serif;color:var(--ink)}
+.ca-top input{padding:5px 0;border-bottom:1.5px dotted var(--line);border-radius:0;-webkit-appearance:none}
+.ca-line{flex:none;margin:0;padding:0 16px 10px;font:600 14px/1.45 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-acts{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px;border-bottom:1.5px solid rgba(192,86,63,.42)}
+.ca-acts .ca-go{min-height:46px;font-size:15px;padding:0 18px}
+.ca-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 16px 20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.ca-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 24px;gap:4px 14px;align-items:start;padding:10px 0;border-bottom:1.5px dotted var(--line);font:600 15px/1.4 Montserrat,system-ui,sans-serif}
+.ca-row small{display:block;font:500 13px/1.4 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-row p{margin:0;overflow-wrap:anywhere}
+.ca-pip{width:22px;height:22px;margin-top:0}
+.ca-own{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 34px;padding:4px 0;gap:4px 10px}
+.ca-own textarea,.ca-modal textarea{display:block;box-sizing:border-box;width:100%;min-height:42px;padding:9px 10px;resize:none;overflow:hidden;border:1.5px solid transparent;border-radius:7px;background:rgba(255,255,255,.55);color:var(--ink);font:600 16px/1.4 Montserrat,system-ui,sans-serif;-webkit-appearance:none}
+.ca-own textarea:focus,.ca-modal textarea:focus{border-color:var(--acc);background:#fff}
+.ca-own.add textarea{border-color:var(--line);background:#fff}
+.ca-x{appearance:none;width:34px;height:42px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}
+.ca-x svg{display:block;margin:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.ca-h{margin:16px 0 8px;font:700 12px/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.ca-seg{display:flex;flex-wrap:wrap;gap:7px}
+.ca-foot{margin:14px 0 0;font:600 13px/1.5 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-lip{position:relative;flex:none;z-index:2;height:var(--ca-lip,74px);border-radius:4px;background:linear-gradient(180deg,rgba(255,250,235,.4),rgba(255,250,235,.05) 14%,rgba(0,0,0,0) 60%,rgba(var(--sh),.4)),var(--wd) center/520px;box-shadow:inset 0 1px 0 rgba(255,250,235,.7),0 -2px 5px rgba(var(--sh),.45),0 1px 1px rgba(var(--sh),.6),5px 12px 18px rgba(var(--sh),.42)}
+.ca-lip span{position:absolute;left:50%;top:50%;width:min(300px,64%);height:44px;margin:-22px 0 0 calc(min(300px,64%)/-2);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:3px;text-align:center;font:700 16px/1.15 Fraunces,Georgia,serif;background:linear-gradient(180deg,#f4ead6,#fbf3e2 30%);border:6px solid;border-color:var(--m2) var(--m3) var(--m3) var(--m2);box-shadow:inset 1px 2px 4px rgba(40,25,10,.45),0 1px 0 var(--m1) inset,2px 3px 5px rgba(var(--sh),.6);overflow:hidden}
+/* one card at a time */
+.ca-prog{flex:none;display:flex;align-items:center;gap:12px;margin:0 4px 12px;padding:6px 6px 6px 14px;border-radius:24px;background:rgba(255,252,245,.88);box-shadow:0 1px 2px rgba(var(--sh),.4),2px 5px 10px rgba(var(--sh),.22);font:700 14px/1.2 Montserrat,system-ui,sans-serif}
+.ca-bar{flex:1;height:8px;border-radius:5px;background:rgba(110,85,60,.22);overflow:hidden}.ca-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(180deg,#7da57f,#4e7a58);transition:width .3s}
+.ca-prog .ca-btn{min-height:38px;padding:0 14px;border-radius:19px;font-size:13.5px}
+.ca-desk{position:relative;flex:1;min-height:0;perspective:1600px;margin:0 18px}
+.ca-back2,.ca-back3{position:absolute;inset:10px -5px 0 7px;border-radius:9px 9px 0 0;background:#efe4d0;box-shadow:0 0 1px rgba(var(--sh),.9),2px 3px 7px rgba(var(--sh),.25)}
+.ca-back3{inset:5px 6px 0 -4px;background:#f5ecdb}
+.ca-card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.35,.1,.25,1),opacity .24s;cursor:pointer;border-radius:9px 9px 0 0}
+.ca-card.flip{transform:rotateY(180deg)}.ca-card.now{transition:none}
+.ca-card.know{transform:rotateY(180deg) translateY(72%);opacity:0;transition:transform .3s ease-in,opacity .3s ease-in}
+.ca-card.miss{transform:rotateY(180deg) translateX(-26%) rotate(-4deg);opacity:0;transition:transform .3s ease-in,opacity .28s ease-in}
+.ca-face{position:absolute;inset:0;display:flex;flex-direction:column;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:9px 9px 0 0;background:linear-gradient(170deg,#fffdf7,#faf2e4);box-shadow:0 0 1px rgba(var(--sh),.9),3px 5px 12px rgba(var(--sh),.34),10px 16px 34px rgba(var(--sh),.26)}
+.ca-face.b{transform:rotateY(180deg)}
+.ca-hd{flex:none;display:flex;justify-content:space-between;gap:10px;padding:14px 18px 9px;border-bottom:2px solid rgba(192,86,63,.6);font:700 13px/1.3 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-hd b{color:var(--acc2)}
+.ca-mid{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:12px 24px;text-align:center;overflow-wrap:break-word}
+.ca-mid h3{margin:0;font:700 var(--fs,40px)/1.16 Fraunces,Georgia,serif;text-wrap:balance;max-width:100%}
+.ca-mid p{margin:0;max-width:34em;font:600 17px/1.5 Montserrat,system-ui,sans-serif;color:var(--soft);text-wrap:balance}
+.ca-mid .q{font:600 16px/1.4 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-hear{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ca-hear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ca-hint{flex:none;margin:0;padding:0 14px 12px;text-align:center;font:600 13px/1.3 Montserrat,system-ui,sans-serif;color:var(--soft)}
+.ca-ans{flex:none;position:relative;z-index:3;display:flex;gap:12px;justify-content:center;padding:14px 0 0}
+.ca-ans button{flex:1;max-width:270px;min-height:58px;font-size:17px}
+.ca-ans small{display:block;margin-top:4px;font:600 12.5px/1.2 Montserrat,system-ui,sans-serif;opacity:.86}
+.ca-ans .ca-btn{background:#fffaf0;box-shadow:0 3px 0 rgba(110,85,60,.55),0 5px 10px rgba(var(--sh),.28);border-color:rgba(110,85,60,.4)}
+/* windows */
+.ca-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.ca-facts div{padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:center}
+.ca-facts b{display:block;font:700 22px/1.2 Montserrat,system-ui,sans-serif;color:#fff}
+.ca-facts small{font:600 11.5px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.ca-orn{position:relative;height:18px;margin:2px auto 10px;width:220px;background:linear-gradient(90deg,rgba(242,190,69,0),rgba(242,190,69,.8) 40%,rgba(242,190,69,0) 40%,rgba(242,190,69,0) 60%,rgba(242,190,69,.8) 60%,rgba(242,190,69,0)) center/100% 2px no-repeat}
+.ca-orn::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);background:#f2be45}
+.ca-note2{margin:0 0 10px;font:15px/1.5 Montserrat,system-ui,sans-serif;color:rgba(255,255,255,.87)}
+.ca-modal textarea{height:190px;overflow:auto;background:#fffaf0;color:#2b2320;margin-bottom:10px}
+#caEnd .pk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#caEnd .pk-row .pk-btn{text-align:center;justify-content:center}
+/* sizes */
+@media (max-width:899px) and (min-height:561px),(orientation:portrait){
+  .ca-shelf{flex-direction:column;align-items:stretch;gap:10px;padding:10px 11px 14px}.ca-go{width:100%}.ca-acts .ca-go{width:auto;flex:1 1 100%}
+  .ca-case{padding:7px 8px 8px}.ca-well{padding:19px 7px 8px}.ca-sheet,.ca-desk{margin:0 8px}
+  .ca-corn,.ca-shelf{margin:0 -3px}
+}
+@media (max-width:470px){.ca-note{gap:8px;padding:8px 11px 9px}.ca-note strong{font-size:16.5px}.ca-note small{font-size:12.5px}.ca-wk{grid-template-columns:repeat(7,17px);gap:2px}.ca-wk i{width:15px;height:15px}.ca-corn{height:30px}.ca-plate{top:3.5px}
+  .ca-top{padding:14px 12px 8px}.ca-top h2,.ca-top input{font-size:20px}.ca-line{padding:0 12px 9px}.ca-acts{padding:0 12px 11px}.ca-in{padding:4px 12px 18px}.ca-acts .ca-btn{flex:1 1 auto;padding:0 10px;font-size:14px}.ca-mid{padding:10px 16px}.ca-hd{padding:13px 13px 8px}.ca-ans{gap:9px}.ca-row{gap:4px 10px;font-size:14.5px}}
+@media (max-height:700px) and (orientation:portrait){.ca-shelf{gap:8px;padding:8px 9px 12px}.ca-go{min-height:46px}.ca-ans{padding-top:10px}.ca-ans button{min-height:52px}.ca-prog{margin-bottom:9px}}
+@media (max-height:620px) and (orientation:portrait){.ca-study .ca-lip{display:none}.ca-study .ca-card,.ca-study .ca-face,.ca-study .ca-back2,.ca-study .ca-back3{border-radius:9px}.ca-mid{gap:8px;padding:8px 14px}.ca-mid p{font-size:15px;line-height:1.4}.ca-mid .q{font-size:14px}.ca-hd{padding:10px 13px 7px}.ca-ans button{min-height:48px}}
+@media (max-height:560px) and (orientation:landscape){.ca-corn{height:20px}.ca-plate{display:none}.ca-shelf{padding:6px 9px 9px;gap:9px}.ca-note{padding:6px 10px 7px}.ca-note strong{font-size:14.5px}.ca-note small{font-size:12px}.ca-wk{display:none}.ca-go{min-height:44px;padding:0 13px;font-size:14px}.ca-case{padding:6px}.ca-well{padding:18px 6px 6px}
+  .ca-lip{display:none}.ca-sheet,.ca-desk{margin:0 4px;border-radius:9px}.ca-prog{margin:0 0 7px;padding:3px 4px 3px 12px;font-size:13px}.ca-ans{padding-top:8px}.ca-ans button{min-height:46px;font-size:15px}.ca-ans small{display:inline;margin:0 0 0 8px}.ca-hint{display:none}.ca-hd{padding:8px 13px 6px;font-size:12px}.ca-mid{gap:6px;padding:6px 14px}.ca-mid p{font-size:14px}
+  .ca-top{padding:10px 12px 5px}.ca-top h2,.ca-top input{font-size:18px}.ca-line{display:none}.ca-acts{padding:0 12px 8px}.ca-acts .ca-go,.ca-btn{min-height:40px}}
+@media (min-width:700px) and (min-height:900px){.ca-mid p{font-size:21px}.ca-mid .q{font-size:19px}.ca-hd{font-size:15px;padding:18px 24px 12px}.ca-ans button{min-height:68px;font-size:19px}.ca-note strong{font-size:21px}.ca-note small{font-size:15px}.ca-row{font-size:17px}.ca-row small{font-size:14.5px}.ca-hint{font-size:15px;padding-bottom:18px}}
+@media (prefers-reduced-motion:reduce){.ca-card,.ca-card.know,.ca-card.miss,.ca-dr{transition:none}}
+/* the room */
+body.pk.seated.ca-room{--pk-bg:url("ca/bg.jpg?v=1221a")!important}
+body.pk.seated.ca-room::before{filter:brightness(.97);transform:none}
+body.pk .pk-bar .pk-btn.primary{display:none!important}
+.pk-introtxt{flex:1 1 auto}.pk-introtxt .pk-tag{white-space:normal;line-height:1.4}
+.pk-introcard{background:rgba(15,23,42,.58)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 6px 24px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+@media (max-width:999px) and (orientation:portrait){body.pk.seated .pk-hint.on{top:3px!important;bottom:auto!important;width:calc(100vw - 12px)!important;left:6px!important;right:auto!important;transform:none!important}}
+@media (min-width:1000px){body.pk.seated.ca-room .pk-side{background:rgba(20,26,44,.66)!important}}
+body.pk.ca-room{--pk-landR:4px!important}
+main.pk-room{overflow-x:clip}
+</style>
+<script src="bw-auth.js?v=1208a"></script>
+<script src="bw-scroll.js?v=1026a" defer></script>
+<link rel="icon" href="favicon.ico?v=1113a" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="bw-icon-32.png?v=1113a"><link rel="icon" type="image/png" sizes="192x192" href="bw-icon-192.png?v=1113a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1113a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@144,700,100,0&display=swap">
+<style id="bw-wordmark">/* BrainWhim wordmark (Nov 11): gold Whim, set tight so BrainWhim always reads as one word */
+span.whim,.brand-whim,.brand-whim-accent{background:linear-gradient(180deg,#fff2b3 0%,#f2be45 52%,#c27f1c 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#f2be45!important;text-shadow:none!important;padding:0 .08em!important;margin-left:-.16em!important;margin-right:-.08em!important}
+/* Nov 11 refinement (C): "Brain" in polished ivory-silver, "Whim" gold, both with a soft shadow from the top-left light; room between coin and name */
+span:has(+ span.whim),.brand-brain,.brand .brain{background:linear-gradient(180deg,#ffffff 0%,#e8e4da 50%,#a19c92 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#efe9dc!important;text-shadow:none!important;letter-spacing:-.01em;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+span.whim,.brand-whim,.brand-whim-accent{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.brand .whim{font-size:1.08em}
+.brand>img{margin-right:8px!important}
+/* Nov 11 (18b): "Brain" in Fraunces Soft 700 (rounded serifs, real thick-and-thin), sized so its B stands as tall as Pacifico's W */
+span:has(+ span.whim):not(#_),span.brand-brain:not(#_),.brand span.brain:not(#_){font-family:"Fraunces",Georgia,serif!important;font-weight:700!important;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;font-size:1.3em!important;letter-spacing:-.025em!important;line-height:1!important}
+/* Nov 11 evening: the Pacifico "Tap for Whims" labels in gold to match */
+.whim-label:not(#_),.whimp .wt:not(#_),.whim-mobile-card p:not(#_),.pk-whim-label:not(#_){color:#F2BE45!important}
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e31875694216416e84797ec764428367"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="pk">
+<header>
+<a class="brand" href="index.html" aria-label="BrainWhim"><img src="bw-emblem.png?v=1111a" alt="" width="64" height="64"><span>Brain</span><span class="whim">Whim</span></a>
+<nav class="hdr"><a href="index.html">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a class="up" href="learn.html">Learn</a><a href="live.html">Live</a><a href="create.html">Create</a><a href="kids.html">Kids' Corner</a></nav>
+</header>
+<main class="pk-room"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="play-config.js"></script>
+<script src="play-rooms.js?v=1202a"></script>
+<script src="bw-avatars.js?v=1221a"></script>
+<script src="parlor-kit.js?v=1221a"></script>
+<script src="bw-share.js?v=1221b"></script>
+<script src="catalog-cards.js?v=1221a"></script>
+<script>
+(function(){
+"use strict";
+function $(s,r){ return (r||document).querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return v===undefined?null:false; } }
+function jget(k){ try{ return JSON.parse(store(k)||"null"); }catch(e){ return null; } }
+function keep(k,v){ if(store(k,JSON.stringify(v))===false) say("This browser is out of room, so that change wasn\u2019t saved."); }
+
+/* ---------- the dates (No. counts from the same first day as the other rooms) ---------- */
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+var EPOCH=new Date(2026,10,1), today, todayKey, DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function setToday(){ var n=new Date(); today=new Date(n.getFullYear(),n.getMonth(),n.getDate()); todayKey=ymd(today); }
+function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function dayNo(d){ return Math.round((d-EPOCH)/864e5)+1; }
+setToday();
+
+/* ---------- drawers and cards ----------
+   prog[drawer][card] = [step, due]. Steps wait 1, 3, 7, 14, 30, then 90 days; step 0 = missed today, comes back today.
+   Known at first sight starts at step 2. A miss goes back to the start. "Kept" = waiting 30 days or more. */
+var WAIT=[0,1,3,7,14,30,90], KEPT=5, REVIEWS=40, FREE={d:3,c:50}, CLUB={d:24,c:500}, LEN=240;
+var own=(jget("bwCatDecks")||[]).filter(function(d){ return d&&d.id&&Array.isArray(d.cards); }), on=jget("bwCatOn")||[], prog=jget("bwCatProg")||{}, opt=jget("bwCatOpt")||{}; opt.n=opt.n||5; opt.flip=opt.flip||{};
+function day(){ var d=jget("bwCatDay"); return d&&d.d===todayKey?d:{d:todayKey,nw:0,x:0,ok:0,done:0}; }
+function saveDay(d){ keep("bwCatDay",d); }
+function member(){ return !!(window.BW&&typeof BW.member==="function"&&BW.member()); }
+function lim(){ return member()?CLUB:FREE; }
+function norm(d){ /* one shape for both kinds */
+  if(!d) return null; if(d.mine) return d; 
+  if(!Array.isArray(d.cards[0])&&(d.cards.length||!d.a)) return {id:d.id,name:d.name||"My Drawer",own:d,a:"Front",b:"Back",line:"",cards:d.cards.filter(function(c){ return c.f&&c.b; }).map(function(c){ return {i:String(c.i),f:c.f,fs:"",b:c.b,bs:""}; })};
+  return {id:d.id,name:d.name,line:d.line,a:d.a,b:d.b,lang:d.lang,one:d.one,foot:d.foot,cards:d.cards.map(function(c,i){ return {i:String(i),f:c[0],fs:c[1],b:c[2],bs:c[3]}; })};
+}
+var READY=(window.CC_DECKS||[]).map(norm);
+function decks(){ return READY.concat(own.map(norm)); }
+function deck(id){ return decks().filter(function(d){ return d.id===id; })[0]; }
+function st(id,i){ return (prog[id]||{})[i]; }
+function counts(d){ var r={due:0,seen:0,kept:0,all:d.cards.length}; d.cards.forEach(function(c){ var s=st(d.id,c.i); if(!s) return; r.seen++; if(s[0]>=KEPT) r.kept++; if(s[1]<=todayKey) r.due++; }); return r; }
+function kept(){ return decks().reduce(function(a,d){ return a+counts(d).kept; },0); }
+function inUse(){ return decks().filter(function(d){ return on.indexOf(d.id)>=0&&d.cards.length; }); }
+/* today's cards: what's due (oldest first, never more than 40 a day), then a few new ones, taken in turn from each drawer */
+function plan(extra){
+  var t=day(), rev=[], again=[], nw=[], ds=inUse(), left=Math.max(0,opt.n-t.nw)+(extra||0);
+  ds.forEach(function(d){ d.cards.forEach(function(c){ var s=st(d.id,c.i); if(s&&s[1]<=todayKey) (s[0]?rev:again).push({d:d.id,c:c.i,k:"r",u:s[1]}); }); });
+  rev.sort(function(a,b){ return a.u<b.u?-1:a.u>b.u?1:0; });
+  var fresh=ds.map(function(d){ return d.cards.filter(function(c){ return !st(d.id,c.i); }).map(function(c){ return {d:d.id,c:c.i,k:"n"}; }); }), any=true;
+  while(left>0&&any){ any=false; fresh.forEach(function(f){ if(left>0&&f.length){ nw.push(f.shift()); left--; any=true; } }); }
+  rev=rev.slice(0,Math.max(0,REVIEWS-(t.rv||0)));
+  return {rev:rev.length+again.length,nw:nw.length,q:rev.concat(nw,again),more:fresh.reduce(function(a,f){ return a+f.length; },0)};
+}
+function streak(){ return jget("bwCatStreak")||{n:0,best:0,last:""}; }
+
+/* ---------- sounds: wood, card and brass ---------- */
+(function(){
+  if(!window.Parlor||!Parlor.defSfx) return; var D=Parlor.defSfx;
+  D("ca-open",function(h){ var d=h.out(.2), t=h.t; h.burst(d,t,.34,"bandpass",420,.8,.16,.09,.2); h.burst(d,t+.03,.3,"bandpass",1500,.7,.045,.08,.2); h.osc(d,t+.33,"sine",128,82,.16,.003,.09,["lowpass",500]); h.burst(d,t+.33,.04,"bandpass",900,1.4,.12,.001,.03); });
+  D("ca-shut",function(h){ var d=h.out(.2), t=h.t; h.burst(d,t,.22,"bandpass",460,.8,.13,.05,.13); h.osc(d,t+.21,"sine",112,64,.24,.002,.12,["lowpass",420]); h.burst(d,t+.21,.05,"bandpass",700,1.2,.17,.001,.04); });
+  D("ca-flip",function(h){ var d=h.out(.12), t=h.t; h.burst(d,t,.12,"bandpass",2600,.7,.075,.03,.07); h.burst(d,t+.15,.03,"bandpass",3600,1.4,.10,.001,.022); });
+  D("ca-know",function(h){ var d=h.out(.28), t=h.t; h.burst(d,t,.09,"bandpass",2100,.8,.07,.02,.06); h.osc(d,t+.1,"sine",150,96,.12,.002,.07,["lowpass",500]); h.bell(d,t+.12,880,.06,.7,[[1,1,1],[2,.18,.6],[3,.08,.4]]); });
+  D("ca-miss",function(h){ var d=h.out(.14), t=h.t; h.burst(d,t,.16,"bandpass",1500,.8,.08,.03,.1); h.osc(d,t+.1,"sine",196,174,.05,.01,.14,["lowpass",700]); });
+  D("ca-done",function(h){ var d=h.out(.45); [1,1.25,1.5,2].forEach(function(m,i){ h.bell(d,h.t+i*.17,587.3*m,.09,2,[[1,1,1],[2,.16,.7],[3,.08,.45]]); }); });
+  D("ca-tap",function(h){ var d=h.out(.1), t=h.t; h.burst(d,t,.03,"bandpass",2400,2.2,.1,.001,.02); h.osc(d,t+.003,"sine",300,210,.04,.002,.05,["lowpass",900]); });
+})();
+function snd(n){ if(window.Parlor&&Parlor.sfx) Parlor.sfx(n,{}); }
+function say(t){ if(window.Parlor&&Parlor.toast) Parlor.toast(t); }
+
+/* ---------- the furniture ---------- */
+var XS='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4.2l8 7.8M12 4.2L4 12"/></svg>', PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', EAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
+/* how far a card has come: a ring that fills, then a green seal */
+function pip(s){ if(!s) return '<svg class="ca-pip" viewBox="0 0 22 22" role="img" aria-label="New"><circle cx="11" cy="11" r="8" fill="none" stroke="rgba(110,85,60,.4)" stroke-width="1.6"/></svg>';
+  if(s[0]>=KEPT) return '<i class="ca-seal ca-pip" role="img" aria-label="Kept"></i>';
+  var f=Math.max(.12,s[0]/KEPT), a=f*2*Math.PI, x=11+8*Math.sin(a), y=11-8*Math.cos(a);
+  return '<svg class="ca-pip" viewBox="0 0 22 22" role="img" aria-label="Learning"><circle cx="11" cy="11" r="8" fill="none" stroke="rgba(110,85,60,.28)" stroke-width="3"/><path d="M11 3A8 8 0 '+(f>.5?1:0)+' 1 '+x.toFixed(2)+' '+y.toFixed(2)+'" fill="none" stroke="#4e7a58" stroke-width="3" stroke-linecap="round"/></svg>'; }
+var stage=document.createElement("div"); stage.className="ca v-home";
+stage.innerHTML='<div class="ca-home"><div class="ca-corn" aria-hidden="true"><b class="ca-plate">B<i>W</i></b></div><div class="ca-case"><div class="ca-well" data-bws="off"><div class="ca-grid"></div></div></div>'+
+   '<div class="ca-shelf"><div class="ca-note"><div class="ca-say"></div><div class="ca-wk" role="img"></div></div><button type="button" class="ca-go" data-a="go"></button></div></div>'+
+  '<div class="ca-open"><div class="ca-sheet"><div class="ca-top"></div><p class="ca-line"></p><div class="ca-acts"></div><div class="ca-in" data-bws="off"></div></div><div class="ca-lip"><span></span></div></div>'+
+  '<div class="ca-study"><div class="ca-prog"><span></span><div class="ca-bar"><i></i></div><button type="button" class="ca-btn" data-a="away">Put Away</button></div>'+
+   '<div class="ca-desk"><div class="ca-back3"></div><div class="ca-back2"></div><div class="ca-card"><div class="ca-face f"></div><div class="ca-face b"></div></div></div><div class="ca-lip"><span></span></div><div class="ca-ans"></div></div>';
+var GRID=$(".ca-grid",stage), SAY=$(".ca-say",stage), WK=$(".ca-wk",stage), GO=$(".ca-home .ca-go",stage), TOP=$(".ca-top",stage), LINE=$(".ca-line",stage), ACTS=$(".ca-acts",stage), IN=$(".ca-in",stage), CARD=$(".ca-card",stage), FF=$(".ca-face.f",stage), FB=$(".ca-face.b",stage), ANS=$(".ca-ans",stage);
+var view="home", cur=null, ses=null, busy=false, sure=false;
+function show(v){ view=v; stage.className="ca v-"+v; fit(); }
+function n(x,w){ return x+" "+w+(x===1?"":"s"); }
+
+/* ---------- the cabinet ---------- */
+function paintHome(){
+  var p=plan(), t=day(), rec=jget("bwCat:"+todayKey);
+  GRID.innerHTML=decks().map(function(d){ var c=counts(d), u=on.indexOf(d.id)>=0, due=u?p.q.filter(function(x){ return x.d===d.id; }).length:0;
+    return '<button type="button" class="ca-dr'+(due?" due":"")+'" data-d="'+esc(d.id)+'" aria-label="'+esc(d.name)+'. '+n(d.cards.length,"card")+(due?", "+due+" for today":"")+'"><span><b>'+esc(d.name)+'</b></span><small>'+(u&&c.all?c.kept+" of "+c.all+" kept":n(c.all,"card"))+'</small>'+(due?'<em aria-hidden="true">'+due+' today</em>':'')+'</button>'; }).join("")+
+    '<button type="button" class="ca-dr new" data-a="make" aria-label="Make your own drawer"><span>'+PLUS+'<b>Make Your Own</b></span></button>'; blanks();
+  var a,b,g;
+  if(!inUse().length){ a="Pick a drawer to begin."; b="Choose one of ours, or make your own."; g="Open a Drawer"; }
+  else if(p.q.length){ a=n(p.q.length,"card")+(rec?" more":"")+" for today"; b=[p.rev?p.rev+" to review":"",p.nw?p.nw+" new":""].filter(Boolean).join(" \u00b7 "); g=t.x?"Keep Going":"Study Today\u2019s Cards"; }
+  else if(rec){ a="All filed away for today."; b=p.more?"Want a little more? There are new cards waiting.":"Nothing else is due until another day."; g=p.more?"Five More New Cards":"Practice a Few"; }
+  else { a="Nothing is due today."; b="Practice a few to keep your streak."; g="Practice a Few"; }
+  SAY.innerHTML="<strong>"+a+"</strong><small>"+b+"</small>"; GO.textContent=g;
+  var h="", lab=[]; for(var i=6;i>=0;i--){ var d=addDays(today,-i), r=jget("bwCat:"+ymd(d)); h+='<span class="'+(i?"":"t")+'">'+DAYS[d.getDay()].charAt(0)+'<i class="'+(r?"d":"")+'"></i></span>'; if(r) lab.push(DAYS[d.getDay()]); }
+  WK.innerHTML=h; WK.setAttribute("aria-label","Days studied in the last week: "+(lab.join(", ")||"none yet"));
+  if(window.Parlor&&Parlor.status&&view==="home") Parlor.status("Today\u2019s Cards",inUse().length?p.q.length?n(p.q.length,"card")+" to go":rec?"All filed away":"Nothing due":"Pick a drawer");
+  if(window.Parlor&&Parlor.score) Parlor.score([kept()]);
+  if(window.Parlor&&Parlor.info) Parlor.info("No. "+dayNo(today)+" \u00b7 "+n(kept(),"Card")+" Kept");
+}
+/* unlabeled drawers fill the rest of the cabinet */
+var COLS=4, ROWS=2; function blanks(){ var k=GRID.querySelectorAll(".ca-dr:not(.blank)").length, want=Math.max(Math.ceil(k/COLS),ROWS)*COLS-k, have=GRID.querySelectorAll(".blank"); if(have.length===want) return; [].forEach.call(have,function(x){ x.remove(); }); for(var i=0;i<want;i++){ var s=document.createElement("div"); s.className="ca-dr blank"; s.setAttribute("aria-hidden","true"); GRID.appendChild(s); } }
+function home(){ if(cur&&cur.own) tidy(cur.own); cur=null; ses=null; sure=false; show("home"); paintHome(); }
+function go(){
+  var p=plan();
+  if(!inUse().length){ var f=GRID.querySelector(".ca-dr"); if(f){ say("Tap any drawer to look inside."); f.focus({preventScroll:true}); } return; }
+  if(p.q.length) study(p.q,"day"); else if(jget("bwCat:"+todayKey)&&p.more) study(plan(5).q,"day"); else practice(null);
+}
+
+/* ---------- one drawer ---------- */
+function openDrawer(id){ cur=deck(id); if(!cur) return; sure=false; snd("ca-open"); show("open"); paintOpen(); IN.scrollTop=0; }
+function labels(d){ [].forEach.call(stage.querySelectorAll(".ca-lip span"),function(s){ s.textContent=d?d.name:"Today\u2019s Cards"; }); }
+function paintOpen(){
+  var d=cur, o=d.own, c=counts(d), u=on.indexOf(d.id)>=0; labels(d);
+  TOP.innerHTML=(o?'<input type="text" maxlength="40" aria-label="The drawer\u2019s name" placeholder="Name this drawer" value="'+esc(o.name)+'" autocomplete="off">':'<h2>'+esc(d.name)+'</h2>')+'<button type="button" class="ca-btn" data-a="close">Close</button>';
+  LINE.textContent=(o?(d.cards.length?"":"Write a question on the front and its answer on the back. "):d.line+" ")+(d.cards.length?n(c.all,"card")+(c.seen?": "+c.kept+" kept, "+(c.seen-c.kept)+" learning.":"."):"");
+  acts();
+  var set='<h3 class="ca-h">New Cards a Day, All Drawers</h3><div class="ca-seg">'+[3,5,10,20].map(function(x){ return '<button type="button" class="ca-btn'+(opt.n===x?" on":"")+'" data-n="'+x+'" aria-pressed="'+(opt.n===x)+'">'+x+'</button>'; }).join("")+'</div>'+
+    (d.one?"":'<h3 class="ca-h">Show First</h3><div class="ca-seg">'+[["",d.a],["1",d.b]].map(function(x){ var z=!!opt.flip[d.id]===!!x[0]; return '<button type="button" class="ca-btn'+(z?" on":"")+'" data-f="'+x[0]+'" aria-pressed="'+z+'">'+esc(x[1])+'</button>'; }).join("")+'</div>');
+  if(o){
+    IN.innerHTML='<div class="ca-list">'+o.cards.map(ownRow).join("")+'</div>'+
+      '<div class="ca-row ca-own add"><textarea rows="1" maxlength="'+LEN+'" id="caF" placeholder="Front" aria-label="Front of a new card" enterkeyhint="next"></textarea><textarea rows="1" maxlength="'+LEN+'" id="caB" placeholder="Back" aria-label="Back of a new card" enterkeyhint="done"></textarea><span></span></div>'+
+      '<div class="ca-seg" style="margin-top:9px"><button type="button" class="ca-btn on" data-a="add">Add This Card</button><button type="button" class="ca-btn" data-a="paste">Paste a List</button>'+(o.cards.length?'<button type="button" class="ca-btn" data-a="file">Save a Copy</button>':'')+'</div>'+
+      set+'<h3 class="ca-h">This Drawer</h3><button type="button" class="ca-btn bad" data-a="del">Remove This Drawer</button><p class="ca-foot">Your cards stay on this device. Save a Copy keeps them safe, and Paste a List brings them back on another one.</p>';
+  } else IN.innerHTML=(d.cards[1].fs&&d.cards[0].fs===d.cards[1].fs?d.cards.map(function(x){ return {i:x.i,f:x.f,b:x.b,bs:x.bs}; }):d.cards).map(function(x){ return '<div class="ca-row"><p>'+esc(x.f)+(x.fs?'<small>'+esc(x.fs)+'</small>':'')+'</p><p>'+esc(x.b)+(x.bs?'<small>'+esc(x.bs)+'</small>':'')+'</p>'+pip(st(d.id,x.i))+'</div>'; }).join("")+(d.foot?'<p class="ca-foot">'+esc(d.foot)+'</p>':'')+set;
+  growAll();
+  if(window.Parlor&&Parlor.status) Parlor.status(d.name,n(c.all,"card"));
+}
+function acts(){ var d=cur, u=on.indexOf(d.id)>=0, q=u?plan().q.length:0;
+  ACTS.style.display=d.cards.length?"":"none";
+  ACTS.innerHTML=(!u?'<button type="button" class="ca-go" data-a="start">Start Learning These</button>':q?'<button type="button" class="ca-go" data-a="start">Study Today\u2019s Cards</button>':'')+
+    '<button type="button" class="ca-btn" data-a="practice">Flip Through</button>'+(u?'<button type="button" class="ca-btn" data-a="rest">Take a Break from These</button>':''); }
+function ownRow(c){ return '<div class="ca-row ca-own" data-i="'+c.i+'"><textarea rows="1" maxlength="'+LEN+'" data-s="f" aria-label="Front">'+esc(c.f)+'</textarea><textarea rows="1" maxlength="'+LEN+'" data-s="b" aria-label="Back">'+esc(c.b)+'</textarea><button type="button" class="ca-x" data-a="x" aria-label="Remove this card">'+XS+'</button></div>'; }
+function grow(t){ if(!t.isConnected) return; t.style.height="auto"; t.style.height=Math.max(42,t.scrollHeight+3)+"px"; }
+function growAll(){ [].forEach.call(IN.querySelectorAll("textarea"),grow); }
+function saveOwn(){ keep("bwCatDecks",own); }
+function refresh(){ cur=deck(cur.id); acts(); }
+function make(){
+  if(own.length>=lim().d){ if(member()) say("That\u2019s "+CLUB.d+" drawers, a full cabinet."); else clubAsk("Your three drawers are full.","House Guests and Visitors can keep 3 drawers of their own, with 50 cards in each. Club Members can keep "+CLUB.d+" drawers, with up to "+CLUB.c+" cards in each."); return; }
+  var id="m"+Date.now().toString(36); own.push({id:id,name:"",nx:1,cards:[]}); saveOwn(); openDrawer(id); var i=$("input",TOP); if(i) i.focus();
+}
+function tidy(o){ if(!o.cards.length&&!o.name.trim()){ own=own.filter(function(x){ return x!==o; }); on=on.filter(function(x){ return x!==o.id; }); saveOwn(); keep("bwCatOn",on); } }
+function addCard(o,f,b){ f=f.replace(/\s+/g," ").trim().slice(0,LEN); b=b.replace(/\s+/g," ").trim().slice(0,LEN); if(!f||!b) return 0; if(o.cards.length>=lim().c) return -1; o.cards.push({i:o.nx++,f:f,b:b}); return 1; }
+function full(){ if(member()) say("This drawer is full: "+CLUB.c+" cards."); else clubAsk("This drawer is full.","A free drawer holds 50 cards. Club Members can keep up to "+CLUB.c+" in each drawer."); }
+function addTyped(){ var F=$("#caF"), B=$("#caB"); if(!F) return; if(!F.value.trim()||!B.value.trim()){ (F.value.trim()?B:F).focus(); say("A card needs a front and a back."); return; }
+  var r=addCard(cur.own,F.value,B.value); if(r<0){ full(); return; } saveOwn(); snd("ca-flip"); $(".ca-list",IN).insertAdjacentHTML("beforeend",ownRow(cur.own.cards[cur.own.cards.length-1])); F.value=B.value=""; growAll(); refresh(); LINE.textContent=n(cur.cards.length,"card")+"."; F.focus(); F.scrollIntoView({block:"nearest"}); }
+/* a pasted list: one card a line, front and back split by a tab, " = ", " | ", " - " or a colon */
+function parse(t){ return t.split(/\r?\n/).map(function(l){ l=l.trim(); var m=l.match(/^(.+?)\t+(.+)$/)||l.match(/^(.+?)\s+[|=\u2013\u2014-]\s+(.+)$/)||l.match(/^(.+?)\s*[=|]\s*(.+)$/)||l.match(/^(.+?):\s+(.+)$/); return m?[m[1],m[2]]:l?null:0; }).filter(function(x){ return x!==0; }); }
+function paste(){
+  var v=veil("caPaste"), b=v.firstChild; b.classList.add("ca-modal");
+  b.innerHTML='<h2>Paste a List</h2><p class="ca-note2">One card on each line, with the front, a dash, then the back. A list copied from a spreadsheet works too.</p><textarea aria-label="Your list" data-bws="off" placeholder="bonjour - hello&#10;merci - thank you"></textarea><div class="pk-row"></div>';
+  var T=$("textarea",b), row=$(".pk-row",b), o=cur.own;
+  btnIn(row,"Add These Cards",function(){ var a=parse(T.value), ok=0, bad=0, fl=false; a.forEach(function(x){ if(!x){ bad++; return; } var r=addCard(o,x[0],x[1]); if(r>0) ok++; else if(r<0) fl=true; else bad++; });
+    if(!a.length){ T.focus(); return; } if(ok){ saveOwn(); cur=deck(o.id); paintOpen(); } if(!ok&&!fl){ say("No cards found. Put a dash with a space on each side between the front and the back."); return; }
+    v.classList.remove("on"); snd("ca-flip"); say(n(ok,"card")+" added."+(bad?" "+n(bad,"line")+" had no front and back, so "+(bad===1?"it was":"they were")+" left out.":"")); if(fl) setTimeout(full,900); });
+  btnIn(row,"Never Mind",function(){ v.classList.remove("on"); }); v.classList.add("on"); setTimeout(function(){ T.focus(); },60);
+}
+function saveFile(){ var o=cur.own, t=o.cards.map(function(c){ return c.f+"\t"+c.b; }).join("\r\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/plain;charset=utf-8"})); a.download=((o.name||"My Drawer").replace(/[^\w \-]+/g,"").trim()||"My Drawer")+".txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); }
+function clubAsk(h,t){ var v=veil("caClub"), b=v.firstChild; b.innerHTML='<h2>'+h+'</h2><p class="ca-note2">'+t+'</p><div class="pk-row"></div>'; var r=$(".pk-row",b); btnIn(r,"Join the Club",null,"member.html"); btnIn(r,"Not Now",function(){ v.classList.remove("on"); }); v.classList.add("on"); }
+
+/* ---------- studying: one card at a time ---------- */
+function study(q,mode){ if(!q.length) return; if(cur&&cur.own) tidy(cur.own); ses={q:q.slice(),mode:mode,total:q.length,done:0,ok:0,seen:{},from:mode==="flip"&&cur?cur.id:null}; snd("ca-open"); show("study"); deal(true); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+/* practice never changes when a card comes back. From the cabinet: ten cards you've met. From a drawer: all of it, in order */
+function practice(d){ var q=[]; if(d) q=d.cards.map(function(c){ return {d:d.id,c:c.i,k:"p"}; }); else { inUse().forEach(function(x){ x.cards.forEach(function(c){ var s=st(x.id,c.i); if(s) q.push({d:x.id,c:c.i,k:"p",s:s[0]}); }); }); q=shuffle(q).sort(function(a,b){ return a.s-b.s; }).slice(0,10); shuffle(q); } study(q,d?"flip":"few"); }
+function size(t){ var l=t.length, w=Math.max.apply(null,t.split(/\s+/).map(function(x){ return x.length; })), W=CARD.clientWidth||340, H=CARD.clientHeight||300; var b=Math.min(W*.13,H*.17,64); b*=l>110?.5:l>70?.58:l>40?.7:l>22?.84:1; return Math.max(18,Math.min(b,(W-50)/(w*.6))); }
+var VO=null; function voices(){ try{ var v=speechSynthesis.getVoices().filter(function(x){ return /^es/i.test(x.lang); }); VO=v.filter(function(x){ return /es[-_](MX|US|419)/i.test(x.lang); })[0]||v[0]||null; }catch(e){} }
+if(window.speechSynthesis){ voices(); try{ speechSynthesis.addEventListener("voiceschanged",voices); }catch(e){} }
+function hear(){ var x=ses&&ses.q[0], d=x&&deck(x.d), c=d&&d.cards.filter(function(k){ return k.i===x.c; })[0]; if(!c||!VO) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(c.b.replace(/\s*\((a man|a woman)\)/g,"").replace(/\.\.\./g,"")); u.voice=VO; u.lang=VO.lang; u.rate=.85; speechSynthesis.speak(u); }catch(e){} }
+function deal(first){
+  var x=ses.q[0], d=x&&deck(x.d), c=d&&d.cards.filter(function(k){ return k.i===x.c; })[0]; if(!x){ over(); return; } if(!c){ ses.q.shift(); deal(first); return; }
+  var r=!!opt.flip[d.id]&&!d.one, es=d.lang&&VO?'<button type="button" class="ca-btn ca-hear" data-a="hear">'+EAR+'Hear It</button>':'', tag=x.k==="p"?"Practice":x.k==="n"?"New":st(x.d,x.c)&&!st(x.d,x.c)[0]?"Once More":"Review";
+  var A=r?{t:c.b,s:"",h:es}:{t:c.f,s:c.fs,h:""}, B=r?{t:c.f,s:[c.fs,c.bs].filter(Boolean).join(". "),h:""}:{t:c.b,s:c.bs,h:es};
+  function hd(){ return '<div class="ca-hd"><span>'+esc(d.name)+'</span><b>'+tag+'</b></div>'; }
+  CARD.className="ca-card now"; FF.innerHTML=hd()+'<div class="ca-mid" data-bws="off"><h3>'+esc(A.t)+'</h3>'+(A.s?'<p>'+esc(A.s)+'</p>':'')+A.h+'</div><p class="ca-hint">Say your answer, then tap the card.</p>';
+  FB.innerHTML=hd()+'<div class="ca-mid" data-bws="off"><p class="q">'+esc(A.t)+'</p><h3>'+esc(B.t)+'</h3>'+(B.s?'<p>'+esc(B.s)+'</p>':'')+B.h+'</div>';
+  FF.inert=false; FB.inert=true; ses.up=false; ses.card=c; ses.dk=d; ses.t=[A.t,B.t]; labels(d); type();
+  $(".ca-back2",stage).style.display=ses.q.length>1?"":"none"; $(".ca-back3",stage).style.display=ses.q.length>2?"":"none";
+  void CARD.offsetWidth; requestAnimationFrame(function(){ CARD.classList.remove("now"); }); prog2(); answers();
+}
+function type(){ if(!ses||!ses.t) return; [FF,FB].forEach(function(f,i){ var m=$(".ca-mid",f), h=$("h3",f), z=size(ses.t[i]); h.style.setProperty("--fs",z+"px"); while(z>17&&m.scrollHeight>m.clientHeight+1){ z-=1.5; h.style.setProperty("--fs",z+"px"); } }); }
+function prog2(){ var k=Math.min(ses.total,ses.done+1), fl=ses.mode==="flip"; $(".ca-prog span",stage).textContent=k+" of "+ses.total; $(".ca-bar i",stage).style.width=100*ses.done/ses.total+"%"; if(window.Parlor&&Parlor.status) Parlor.status(fl?"Flip Through":ses.mode==="few"?"Practice":"Today\u2019s Cards",k+" of "+ses.total); }
+function days(x){ return x===1?"tomorrow":"in "+x+" days"; }
+function nextStep(){ var x=ses.q[0], s=st(x.d,x.c); return !s?2:Math.min(6,s[0]+1); }
+function answers(){
+  if(!ses.up) ANS.innerHTML='<button type="button" class="ca-go" data-a="flip">Show the Answer</button>';
+  else if(ses.mode!=="day") ANS.innerHTML='<button type="button" class="ca-go" data-a="next">'+(ses.q.length>1?"Next Card":"Finish")+'</button>';
+  else ANS.innerHTML='<button type="button" class="ca-btn" data-a="miss">Not Yet<small>Again today</small></button><button type="button" class="ca-go" data-a="know">I Knew It<small>Back '+days(WAIT[nextStep()])+'</small></button>';
+}
+function flip(){ if(!ses||busy) return; if(ses.up){ CARD.classList.toggle("flip"); FF.inert=!FF.inert; FB.inert=!FB.inert; snd("ca-flip"); return; } ses.up=true; FF.inert=true; FB.inert=false; CARD.classList.remove("now"); CARD.classList.add("flip"); snd("ca-flip"); answers(); }
+function mark(ok){
+  if(!ses||busy||!ses.up) return; var x=ses.q[0], key=x.d+"/"+x.c, day1=ses.mode==="day"; busy=true; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  if(day1){ setToday(); var s=st(x.d,x.c), t=day(), p=prog[x.d]||(prog[x.d]={}), b=ok?nextStep():0;
+    p[x.c]=[b,ymd(addDays(today,WAIT[b]))]; keep("bwCatProg",prog);
+    t.s=t.s||{}; if(!s) t.nw++; else if(s[0]&&!t.s[key]) t.rv=(t.rv||0)+1; if(!t.s[key]){ t.s[key]=1; t.x++; if(ok) t.ok++; } if(ok) t.done++; saveDay(t); }
+  if(!ses.seen[key]){ ses.seen[key]=1; if(ok) ses.ok++; }
+  CARD.classList.remove("now"); CARD.classList.add("flip"); void CARD.offsetWidth; CARD.classList.add(ok?"know":"miss"); snd(ok?"ca-know":"ca-miss");
+  ses.q.shift(); if(!ok&&day1){ x.k="r"; ses.q.splice(Math.min(ses.q.length,6),0,x); } else ses.done++;
+  var me=ses; setTimeout(function(){ busy=false; if(ses!==me) return; if(!ses.q.length) over(); else deal(); },310);
+}
+function away(){ if(!ses) return; var f=ses.from; snd("ca-shut"); busy=false; if(f){ ses=null; cur=deck(f); show("open"); paintOpen(); } else home(); }
+/* the day counts when today's cards are all filed (or, on a day with nothing due, after a short practice) */
+function over(){
+  var m=ses.mode, f=ses.from, c={n:Object.keys(ses.seen).length,ok:ses.ok}; if(m==="flip"){ ses=null; snd("ca-shut"); cur=deck(f); show("open"); paintOpen(); say("That\u2019s the whole drawer."); return; }
+  home(); setToday(); var r=jget("bwCat:"+todayKey), sk=streak(), t=day(), srv=null; if(m==="day") c={n:t.x,ok:t.ok}; c.k=kept();
+  snd("ca-done"); if(!r||m==="day") store("bwCat:"+todayKey,JSON.stringify({n:c.n,ok:c.ok}));
+  if(!r){ var y=ymd(addDays(today,-1)); sk.n=sk.last===y?sk.n+1:sk.last===todayKey?sk.n:1; sk.last=todayKey; sk.best=Math.max(sk.best||0,sk.n); keep("bwCatStreak",sk); srv=window.Parlor&&Parlor.dailyFinish?Parlor.dailyFinish(todayKey,{n:c.n,kept:c.k}):null; }
+  paintHome(); setTimeout(function(){ withServer(srv,function(sv){ if(sv&&sv.ok) sk={n:sv.n,best:sv.best,last:sv.last}; result(c,sk,sv,!r); }); },700);
+}
+function withServer(srv,go2){ if(!srv){ go2(null); return; } var t=setTimeout(function(){ t=0; go2(null); },1500); srv.then(function(sv){ if(t){ clearTimeout(t); go2(sv); } },function(){ if(t){ clearTimeout(t); go2(null); } }); }
+function veil(id){ var v=$("#"+id); if(!v){ v=document.createElement("div"); v.className="pk-veil"; v.id=id; v.innerHTML='<div class="pk-modal"></div>'; document.body.appendChild(v); v.addEventListener("click",function(e){ if(e.target===v&&id!=="caPaste") v.classList.remove("on"); }); } return v; }
+function btnIn(row,label,fn,href){ var x=document.createElement(href?"a":"button"); if(href) x.href=href; else x.type="button"; x.className="pk-btn"; x.textContent=label; if(fn) x.onclick=fn; row.appendChild(x); return x; }
+function result(c,sk,sv,first){
+  var v=veil("caEnd"), b=v.firstChild;
+  b.innerHTML='<p class="pk-kick">The Card Catalog \u00b7 No. '+dayNo(today)+'</p><h2>All Filed Away</h2><div class="ca-orn" aria-hidden="true"></div><div class="ca-facts"><div><b>'+c.n+'</b><small>'+(c.n===1?"Card":"Cards")+'</small></div><div><b>'+c.k+'</b><small>Kept</small></div><div><b>'+(sk.n||1)+'</b><small>Streak</small></div></div>'+
+    '<p class="ca-note2">'+(c.ok===c.n?"You knew every one the first time.":"You knew "+c.ok+" of "+c.n+" the first time.")+' Each card comes back when it\u2019s time to see it again.</p><div class="pk-row" style="flex-wrap:wrap"></div>';
+  var row=$(".pk-row",b); if(first&&window.Parlor&&Parlor.dailyNote) b.insertBefore(Parlor.dailyNote(sk.n||1,sv),row);
+  btnIn(row,"Share Result",function(){ share(c,sk); }); btnIn(row,"Close",function(){ v.classList.remove("on"); }); btnIn(row,"The Reading Room",null,"reading.html"); btnIn(row,"Back to Learn",null,"learn.html"); v.classList.add("on");
+}
+function share(c,sk){ var txt="BrainWhim \u00b7 The Card Catalog No. "+dayNo(today)+"\n"+n(c.n,"card")+" studied \u00b7 "+c.k+" kept"+(sk&&sk.n>1?" \u00b7 "+sk.n+"-day streak":"")+"\nbrainwhim.com/cardcatalog.html"; if(window.BWShare){ BWShare.go(txt); return; } try{ navigator.clipboard.writeText(txt).then(function(){ say("Result copied: paste it to a friend."); }); }catch(e){} }
+
+/* ---------- taps and keys ---------- */
+stage.addEventListener("click",function(e){
+  var t=e.target.closest("button"), a; if(!t){ if(e.target.closest(".ca-card")&&!(window.getSelection&&String(getSelection()))) flip(); return; } if(!t.isConnected) return;
+  if((a=t.getAttribute("data-d"))){ openDrawer(a); return; }
+  if(t.hasAttribute("data-n")){ opt.n=+t.getAttribute("data-n"); keep("bwCatOpt",opt); snd("ca-tap"); var y=IN.scrollTop; paintOpen(); IN.scrollTop=y; return; }
+  if(t.hasAttribute("data-f")){ if(t.getAttribute("data-f")) opt.flip[cur.id]=1; else delete opt.flip[cur.id]; keep("bwCatOpt",opt); snd("ca-tap"); var y2=IN.scrollTop; paintOpen(); IN.scrollTop=y2; return; }
+  a=t.getAttribute("data-a"); if(a!=="del") sure=false;
+  if(a==="go") go(); else if(a==="make") make(); else if(a==="close"){ snd("ca-shut"); home(); }
+  else if(a==="start"){ if(on.indexOf(cur.id)<0){ on.push(cur.id); keep("bwCatOn",on); } var q=plan().q, id=cur.id; q=q.filter(function(x){ return x.d===id; }).concat(q.filter(function(x){ return x.d!==id; })); if(!q.length){ say("It\u2019s in your daily cards. New ones start tomorrow."); paintOpen(); } else study(q,"day"); }
+  else if(a==="rest"){ on=on.filter(function(x){ return x!==cur.id; }); keep("bwCatOn",on); snd("ca-tap"); paintOpen(); say("Resting. Your place is kept for when you come back."); }
+  else if(a==="practice") practice(cur); else if(a==="flip") flip(); else if(a==="next"||a==="know") mark(true); else if(a==="miss") mark(false); else if(a==="away") away(); else if(a==="hear") hear();
+  else if(a==="add") addTyped(); else if(a==="paste") paste(); else if(a==="file") saveFile();
+  else if(a==="x"){ var r=t.closest(".ca-row"), i=r.getAttribute("data-i"), o=cur.own; o.cards=o.cards.filter(function(c){ return String(c.i)!==i; }); if(prog[o.id]){ delete prog[o.id][i]; keep("bwCatProg",prog); } saveOwn(); r.remove(); refresh(); snd("ca-miss"); LINE.textContent=cur.cards.length?n(cur.cards.length,"card")+".":""; }
+  else if(a==="del"){ if(!sure&&cur.own.cards.length){ sure=true; t.textContent="Tap Again to Remove It for Good"; return; } var id2=cur.id; own=own.filter(function(x){ return x.id!==id2; }); on=on.filter(function(x){ return x!==id2; }); delete prog[id2]; delete opt.flip[id2]; saveOwn(); keep("bwCatOn",on); keep("bwCatProg",prog); keep("bwCatOpt",opt); cur=null; snd("ca-shut"); home(); }
+});
+stage.addEventListener("input",function(e){ var t=e.target; if(t.tagName==="INPUT"){ cur.own.name=t.value; saveOwn(); cur.name=t.value||"My Drawer"; labels(cur); return; }
+  if(t.tagName!=="TEXTAREA") return; if(/[\r\n]/.test(t.value)) t.value=t.value.replace(/[\r\n]+/g," "); grow(t); var r=t.closest("[data-i]"); if(!r) return; var c=cur.own.cards.filter(function(x){ return String(x.i)===r.getAttribute("data-i"); })[0]; if(c){ c[t.getAttribute("data-s")]=t.value; saveOwn(); refresh(); } });
+stage.addEventListener("keydown",function(e){ var t=e.target; if(e.key!=="Enter"||e.isComposing) return; if(t.id==="caF"){ e.preventDefault(); $("#caB").focus(); } else if(t.id==="caB"){ e.preventDefault(); addTyped(); } else if(t.tagName==="TEXTAREA"){ e.preventDefault(); t.blur(); } else if(t.tagName==="INPUT"){ e.preventDefault(); var f=$("#caF"); if(f) f.focus(); } });
+document.addEventListener("keydown",function(e){ if(view!=="study"||!ses||e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector(".pk-veil.on")||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))) return; var b=e.target.closest&&e.target.closest("button,a"); if(b&&!stage.contains(b)) return;
+  if(e.key===" "||e.key==="Enter"){ if(b&&b.getAttribute("data-a")!=="flip") return; e.preventDefault(); if(!ses.up) flip(); else if(ses.mode!=="day") mark(true); } else if(ses.up&&ses.mode==="day"&&(e.key==="1"||e.key==="ArrowLeft")) mark(false); else if(ses.up&&(e.key==="2"||e.key==="ArrowRight")) mark(true); });
+function newDay(){ if(ymd(new Date())!==todayKey&&!ses){ setToday(); if(view==="home") paintHome(); } }
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) newDay(); }); setInterval(newDay,60000);
+/* another tab changed the cards: take its copy, so neither tab writes over the other */
+window.addEventListener("storage",function(e){ if(!/^bwCat(Decks|On|Prog|Opt)$/.test(e.key||"")||ses) return; own=jget("bwCatDecks")||[]; on=jget("bwCatOn")||[]; prog=jget("bwCatProg")||{}; opt=jget("bwCatOpt")||opt; opt.flip=opt.flip||{}; if(view==="open"&&cur&&deck(cur.id)){ cur=deck(cur.id); paintOpen(); } else { cur=null; show("home"); paintHome(); } });
+
+/* ---------- fitting the room to the screen ---------- */
+function newLabels(){ [].forEach.call(document.querySelectorAll(".pk-menu .pk-btn, .pk-bar .pk-btn.primary, .pk-card .pk-btn"),function(b){ if(b.textContent==="New Game") b.textContent="Today\u2019s Cards"; }); }
+new MutationObserver(function(){ setTimeout(fit,30); setTimeout(fit,420); }).observe(document.body,{attributes:true,attributeFilter:["class","data-set"]});
+function fit(){
+  newLabels();
+  var se=document.querySelector(".pk-stage"), seated=document.body.classList.contains("seated"), top=se&&seated?se.getBoundingClientRect().top+window.scrollY:185, H=window.innerHeight, Wd=window.innerWidth, vv=window.visualViewport, ae=document.activeElement, typing=ae&&stage.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName);
+  var pw=(stage.parentNode&&stage.parentNode.clientWidth)||Wd, land=H<=560&&Wd>H, up=!land&&(Wd<900||H>Wd), h, w, c;
+  if(land){ var cs=se&&getComputedStyle(se); pw-=cs?parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight):0; h=Math.max(240,H-Math.min(top,40)-26); w=Math.min(pw-14,720); c=4; }
+  else if(up){ h=Math.max(360,Math.min(1080,H-(seated?top:56)-(64+(H<600?20:30)))); w=Math.min(pw-6,740); c=2; if(typing&&vv&&vv.height<H-80) h=Math.max(230,vv.height-20); }
+  else { h=Math.max(430,Math.min(690,H-top-46)); w=Math.min(pw-14,view==="home"?1000:760); c=4; }
+  if(!land&&view==="home"&&!up){ var rows=Math.ceil((decks().length+1)/c), dw=(w-22-18-8*(c-1))/c, one=dw/1.5+19, base=9+20+34+84; ROWS=Math.max(rows,Math.min(3,Math.floor((h-base)/one))); if(ROWS*one+base<h) h=ROWS*one+base; } else ROWS=1;
+  COLS=c; if(view==="home") blanks();
+  var S=stage.style; S.setProperty("--ca-w",Math.round(w)+"px"); S.setProperty("--ca-h",Math.round(h)+"px"); S.setProperty("--ca-c",c); S.setProperty("--ca-lip",(h<520?52:h>800?96:70)+"px");
+  $(".ca-open .ca-lip",stage).style.display=typing&&vv&&vv.height<H-80?"none":"";
+  if(view==="study") type(); if(view==="open") growAll();
+}
+window.addEventListener("resize",function(){ requestAnimationFrame(fit); }); if(window.visualViewport) visualViewport.addEventListener("resize",function(){ requestAnimationFrame(fit); });
+stage.addEventListener("focusin",function(){ setTimeout(fit,300); }); stage.addEventListener("focusout",function(){ setTimeout(fit,200); });
+
+/* ---------- the room ---------- */
+Parlor.init({ seatHead:"Your Library Table", setWord:"Cabinet", scoreLabel:"About the Card Catalog", rulesLabel:"How It Works",
+  game:"catalog", cat:"learn", solo:true, free:true, archive:false, daily:{key:"bwCat:",streak:"bwCatStreak"}, title:"The Card Catalog", bg:"pw/learn-catalog.jpg?v=1120a", home:"learn.html", stage:stage, land:true,
+  soloLabel:"Today's Cards", dealLabel:"Today's Cards", tagline:"Learn It Once. Keep It.", invite:"A sunny wall of little drawers, full of things worth knowing. Study a few cards a day, and each one comes back just before you\u2019d forget it.",
+  players:[{name:"You",color:"#a35a1e"}], setsLabel:"Cabinets",
+  sets:[ {id:"oak",name:"Honey Oak",need:0,dots:["#c99258","#dca63c"]}, {id:"sage",name:"Painted Sage",club:true,dots:["#8ea080","#dca63c"]}, {id:"white",name:"Linen White",club:true,dots:["#f0ece4","#a8b2be"]} ],
+  rules:{
+    play:"<ol><li><b>Pull open a drawer</b> and look through it. Tap <b>Start Learning These</b> to add it to your daily cards. You can use as many drawers as you like.</li><li><b>Read the card</b> and say the answer, out loud or to yourself. Then tap the card to turn it over.</li><li><b>I Knew It</b> files the card away. It waits longer each time you know it: 1 day, then 3, 7, 14, 30 and 90. A new card you already know starts at 3 days.</li><li><b>Not Yet</b> brings it back again today, until you know it.</li><li><b>Each day</b> you\u2019ll see the cards that are due, plus a few new ones. You choose how many new ones, inside any drawer.</li><li><b>A card is kept</b> (it gets a green seal) once it can wait 30 days or more. If you miss it later, it simply starts over.</li><li><b>Make your own:</b> type your cards, or paste a list.</li><li><b>Flip Through</b> is just for looking. It never changes when a card comes back.</li></ol>",
+    score:"<ul><li><b>Why it works:</b> remembering something just as it starts to fade helps it last. Learning scientists call this spaced practice.</li><li><b>Your streak</b> counts the days in a row you finish your cards. If nothing is due, practicing a few counts too.</li><li><b>Never a pile:</b> after a break, you\u2019ll see at most 40 reviews a day.</li><li><b>Private:</b> the cards you write stay on this device. Only your daily counts (for your streak) are saved to your account.</li><li><b>Your own drawers:</b> everyone can keep 3, with 50 cards in each. Club Members can keep 24, with up to 500 in each.</li><li><b>Club Members</b> also get the Painted Sage and Linen White cabinets and a weekly Streak Shield.</li><li><b>First aid cards</b> are a reminder, not a substitute for a class. In an emergency, call 911.</li></ul>"
+  },
+  onNew:function(){ if(!ses){ setToday(); if(view==="home") paintHome(); } }
+});
+document.body.classList.add("ca-room");
+function boot(){ paintHome(); fit(); }
+document.addEventListener("DOMContentLoaded",boot); if(document.readyState!=="loading") boot();
+window.CAO={get:function(){ return {view:view,own:own,on:on,prog:prog,opt:opt,ses:ses,day:day(),streak:streak(),plan:plan()}; }, open:openDrawer, home:home, study:study, plan:plan, flip:flip, mark:mark, parse:parse, result:function(){ result({n:12,ok:10,k:23},{n:4},null,true); }};   /* for testing */
+})();
+</script>
+</body>
+</html>
