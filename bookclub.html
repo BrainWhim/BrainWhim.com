@@ -67,6 +67,26 @@ button.bc-count{appearance:none;background:none;border-left:0;border-right:0;bor
 @media (hover:hover){button.bc-count:hover .bc-mb u{border-bottom-width:2px}}
 button.bc-count:focus-visible{outline:2px solid #e8bd52;outline-offset:4px;border-radius:4px}
 
+/* Jan 1 (Judy): Past Shelves. The sign's two doors, the way back above the sign, the buttons under the last shelf */
+.bc-doors{display:flex;justify-content:center;gap:8px 26px;flex-wrap:wrap;margin:3px auto -5px}
+.bc-door{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 6px;border:0;background:none;cursor:pointer;
+  font:700 11px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--eng);text-shadow:0 1px 0 var(--engL),0 -1px 0 var(--engD);-webkit-tap-highlight-color:transparent}
+.bc-door u{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.bc-door i{display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+@media (hover:hover){.bc-door:hover u{border-bottom-width:2px}}
+.bc-door:focus-visible{outline:2px solid #e8bd52;outline-offset:1px;border-radius:4px}
+.bc-way{display:flex;width:min(100%,560px);margin:6px auto 0}
+.bc-end{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
+.bc-way .bc-btn,.bc-end .bc-btn{background:#fbf6ea;box-shadow:0 2px 0 rgba(40,30,15,.35),0 8px 16px rgba(0,0,0,.3)}
+.bc-way .bc-btn{margin-bottom:8px}
+.bc-fan{display:flex;flex:none}
+.bc-fan .bc-book+.bc-book{margin-left:-24px}
+.bc-li .bc-fan .bc-book{--bc-bw:44px;isolation:isolate}
+.bc-fan .bc-cv .t{visibility:hidden}
+body.bc-old .pk-hint{display:none!important}
+.bc-li .tg{display:inline-block;margin:0 0 4px;padding:3px 8px 2px;border-radius:999px;font:700 10px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3c5a45;background:rgba(79,112,86,.14);border:1px solid rgba(79,112,86,.3)}
+.bc-li[aria-current="true"]{background:#fff;border-color:#5f8a65}
+
 /* ribbon bookmarks: the room's own marks (sage = read, gold = want to read) */
 .bc-rb{display:inline-block;flex:none;width:9px;height:15px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .bc-sl{display:inline-block;flex:none;width:17px;height:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
@@ -311,6 +331,7 @@ photoOn("bc/sign.webp?v=1123a","bc-signph"); photoOn("bc/tag-plate.webp?v=1123a"
 function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 var todayKey=ymd(new Date());
 var MONTH=BC_MONTHS.filter(function(m){ return m.from<=todayKey; })[0]||BC_MONTHS[BC_MONTHS.length-1];
+var NOW=MONTH, SHOWN=BC_MONTHS.filter(function(m){ return m.from<=todayKey; });   /* NOW: this month's shelf; MONTH: the one on the wall; SHOWN: every month that has started, newest first */
 var SH={}; BC_SHELVES.forEach(function(s){ SH[s.id]=s.name; });
 var BOOKS=MONTH.picks;
 
@@ -368,10 +389,14 @@ function render(){
   var ITEMS=[{prop:"plant"}].concat(BOOKS,[{prop:"latte"}]), L=layout(), n=BOOKS.length, N=ITEMS.length, rows=Math.ceil(N/L.cols), base=Math.floor(N/rows), extra=N%rows, i=0, html="";
   CASE.style.setProperty("--bc-bw",L.bw+"px"); CASE.style.setProperty("--bc-gap",L.gap+"px");
   var c=counts();
+  var old=MONTH!==NOW;
+  document.body.classList.toggle("bc-old",old);   /* the kit's "Tap Menu" tip steps aside for the way back */
+  if(old) html+='<div class="bc-way"><button type="button" class="bc-btn" data-go="now">\u2190 This Month\u2019s Shelf</button></div>';
   html+='<div class="bc-sign"><i class="sc s1"></i><i class="sc s2"></i><i class="sc s3"></i><i class="sc s4"></i>'+
-    '<p class="bc-kick">The Book Club</p><h2 class="bc-title">'+esc(MONTH.name)+'</h2>'+
+    '<p class="bc-kick">'+(old?"From Our Past Shelves":"The Book Club")+'</p><h2 class="bc-title">'+esc(MONTH.name)+'</h2>'+
     '<p class="bc-sub"><span>'+esc(MONTH.sub)+'</span><span class="dt"> · </span><span>'+n+' Books, One for Every Shelf</span></p>'+
-    '<button type="button" class="bc-count" aria-label="My Books: '+c.w+' want to read, '+c.n+' reading now, '+c.r+' read"><span><i class="bc-rb w"></i><span class="lb">Want to Read</span> <b>'+c.w+'</b></span><span><i class="bc-rb n"></i><span class="lb">Reading</span> <b>'+c.n+'</b></span><span><i class="bc-sl">'+SEAL+'</i><span class="lb">Read</span> <b>'+c.r+'</b></span><span class="bc-mb"><u>My Books</u><i></i></span></button></div>';
+    '<button type="button" class="bc-count" aria-label="My Books: '+c.w+' want to read, '+c.n+' reading now, '+c.r+' read"><span><i class="bc-rb w"></i><span class="lb">Want to Read</span> <b>'+c.w+'</b></span><span><i class="bc-rb n"></i><span class="lb">Reading</span> <b>'+c.n+'</b></span><span><i class="bc-sl">'+SEAL+'</i><span class="lb">Read</span> <b>'+c.r+'</b></span></button>'+
+    '<div class="bc-doors"><button type="button" class="bc-door" data-go="mine"><u>My Books</u><i></i></button>'+(SHOWN.length>1?'<button type="button" class="bc-door" data-go="past"><u>Past Shelves</u><i></i></button>':"")+'</div></div>';
   for(var r=0;r<rows;r++){
     var k=base+(r<extra?1:0), part=ITEMS.slice(i,i+k); i+=k;
     /* Nov 24 (Judy): the plant sits between books near the middle of its shelf, so the row doesn't look lopsided under the sign */
@@ -379,8 +404,9 @@ function render(){
     html+='<div class="bc-row"><div class="bc-books">'+part.map(function(b){ return b.prop?'<i class="bc-prop '+b.prop+'" aria-hidden="true">'+(b.prop==="latte"?'<span class="bc-steam"><i></i><i></i><i></i></span>':'')+'</i>':cover(b); }).join("")+'</div><div class="bc-plank"></div>'+
       '<div class="bc-tags">'+part.map(function(b){ return b.prop?'<span class="bc-tag" style="visibility:hidden;width:calc(var(--bc-bw,112px)*'+(b.prop==="plant"?.95:.9)+')"><b>.</b></span>':'<span class="bc-tag"><b>'+esc(SH[b.sh[0]])+'</b></span>'; }).join("")+'</div></div>';
   }
+  if(SHOWN.length>1) html+='<div class="bc-end">'+(old?'<button type="button" class="bc-btn" data-go="now">\u2190 This Month\u2019s Shelf</button>':"")+'<button type="button" class="bc-btn" data-go="past">Browse Past Shelves</button></div>';
   CASE.innerHTML=html;
-  if(seatedNow()&&window.Parlor&&Parlor.status) Parlor.status(MONTH.name, n+" Books \u00b7 Read "+counts(BOOKS).r);
+  if(seatedNow()&&window.Parlor&&Parlor.status) Parlor.status(window.innerWidth<400?MONTH.name.replace(/^The /,""):MONTH.name, n+" Books \u00b7 Read "+counts(BOOKS).r);
   words();
 }
 
@@ -398,9 +424,12 @@ function props(L){
 /* the kit says "New Game" in its menu and phone bar: here the menu says This Month's Shelf and the bar has no such button */
 function words(){
   [].forEach.call(document.querySelectorAll("button"),function(x){ if(x.textContent!=="New Game") return;
-    var br=x.closest(".pk-bar"); if(br){ x.remove(); br.classList.add("pk-bar-2"); } else x.textContent="This Month\u2019s Shelf"; });
+    var br=x.closest(".pk-bar"); if(br){ x.remove(); br.classList.add("pk-bar-2"); } else { x.textContent="This Month\u2019s Shelf";
+      if(SHOWN.length>1&&x.closest(".pk-menu")&&!document.getElementById("bcPastBtn")){ var p=x.cloneNode(false); p.id="bcPastBtn"; p.textContent="Past Shelves"; p.onclick=function(){ if(Parlor.sheet) Parlor.sheet(null); past(); }; x.parentNode.insertBefore(p,x.nextSibling); } } });
 }
 CASE.addEventListener("click",function(e){
+  var go=e.target&&e.target.closest?e.target.closest("[data-go]"):null;
+  if(go){ go=go.getAttribute("data-go"); if(go==="past") past(); else if(go==="now") wall(NOW); else mine(); return; }
   if(e.target&&e.target.closest&&e.target.closest(".bc-count")){ mine(); return; }
   var x=e.target&&e.target.closest?e.target.closest(".bc-book"):null; if(!x||!CASE.contains(x)) return;
   x.classList.add("pick"); open(x.getAttribute("data-id")); setTimeout(function(){ x.classList.remove("pick"); },400);
@@ -417,7 +446,7 @@ function open(id,nav,from){
   NAV=nav||BOOKS; FROM=from||"";
   cur=NAV.map(function(b){ return b.id; }).indexOf(id); if(cur<0) return;
   var b=NAV[cur], m=mark(b.id);
-  veil.innerHTML='<div class="bc-card"><div class="bc-cin">'+
+  veil.innerHTML='<div class="bc-card"><div class="bc-cin" data-bws="off">'+
     '<div class="bc-top">'+cover(b,"").replace('<button type="button"','<div aria-hidden="true"').replace(/<\/button>$/,"</div>")+
     '<div><div class="bc-sh">'+b.sh.map(function(s){ return '<span>'+esc(SH[s])+'</span>'; }).join("")+'</div>'+
     '<h2>'+esc(b.t)+'</h2><p class="bc-by">'+esc(b.by)+' · '+b.yr+'</p></div></div>'+
@@ -461,7 +490,7 @@ function mine(tab){
   tab=tab||MINE_TAB||(c.n?"n":c.w?"w":c.r?"r":"w"); MINE_TAB=tab; NAV=null; FROM="";
   var list=mineList(tab);
   function T(k,ic){ return '<button type="button" class="bc-tab" role="tab" data-t="'+k+'" aria-selected="'+(k===tab)+'"><span class="tn">'+ic+c[k]+'</span>'+MW[k]+'</button>'; }
-  veil.innerHTML='<div class="bc-card"><div class="bc-cin">'+
+  veil.innerHTML='<div class="bc-card"><div class="bc-cin" data-bws="off">'+
     '<p class="bc-mk">The Book Club</p><h2>My Books</h2><p class="bc-by">Kept on this device. Tap a book to open it.</p>'+
     '<div class="bc-tabs" role="tablist">'+T("w",'<i class="bc-rb w"></i>')+T("n",'<i class="bc-rb n"></i>')+T("r",'<i class="bc-sl">'+SEAL+'</i>')+'</div>'+
     '<div class="bc-list" role="tabpanel">'+(list.length?list.map(function(b){
@@ -472,6 +501,21 @@ function mine(tab){
     '</div><div class="bc-foot"><button type="button" class="bc-btn" data-a="close" style="flex:1">Back to the Shelf</button></div></div>';
   [].forEach.call(veil.querySelectorAll(".bc-tab"),function(x){ x.onclick=function(){ var k=x.getAttribute("data-t"); if(k===MINE_TAB) return; snd("bc-pull"); mine(k); }; });
   [].forEach.call(veil.querySelectorAll(".bc-li"),function(x){ x.onclick=function(){ snd("bc-pull"); open(x.getAttribute("data-id"),list,tab); }; });
+  veil.querySelector('[data-a="close"]').onclick=close;
+  if(!veil.classList.contains("on")){ veil.classList.add("on"); snd("bc-pull"); }
+}
+/* ---------- Past Shelves (Jan 1, Judy): every month that has started; tap one and it goes up on the wall ---------- */
+function wall(m){ MONTH=m; BOOKS=m.picks; NAV=null; FROM=""; if(veil.classList.contains("on")) close(); else snd("bc-set"); render(); SCROLL.scrollTop=0; }
+function past(){
+  NAV=null; FROM="";
+  veil.innerHTML='<div class="bc-card"><div class="bc-cin" data-bws="off">'+
+    '<p class="bc-mk">The Book Club</p><h2>Past Shelves</h2><p class="bc-by">Every month\u2019s picks are kept here. Tap a shelf to see its books.</p>'+
+    '<div class="bc-list">'+SHOWN.map(function(m,i){ var r=counts(m.picks).r;
+      return '<button type="button" class="bc-li" data-m="'+i+'"'+(m===MONTH?' aria-current="true"':"")+'><span class="bc-fan" aria-hidden="true">'+m.picks.slice(0,3).map(function(b){ return cover(b,"").replace('<button type="button"','<span').replace(/<\/button>$/,"</span>"); }).join("")+'</span>'+
+        '<span class="tx">'+(m===NOW?'<span class="tg">This Month</span>':"")+'<span class="tt">'+esc(m.name)+'</span><span class="ta">'+esc(m.sub)+'</span><span class="td">'+m.picks.length+' Books'+(r?' \u00b7 Read '+r:"")+'</span></span><i class="ch" aria-hidden="true"></i></button>';
+    }).join("")+'</div>'+
+    '</div><div class="bc-foot"><button type="button" class="bc-btn" data-a="close" style="flex:1">Back to the Shelf</button></div></div>';
+  [].forEach.call(veil.querySelectorAll(".bc-li"),function(x){ x.onclick=function(){ wall(SHOWN[+x.getAttribute("data-m")]); }; });
   veil.querySelector('[data-a="close"]').onclick=close;
   if(!veil.classList.contains("on")){ veil.classList.add("on"); snd("bc-pull"); }
 }
@@ -511,14 +555,14 @@ Parlor.init({ scoreLabel:"About the Book Club", rulesLabel:"How It Works", seatH
     {id:"ash",name:"Ebonized Ash",club:true,dots:["#2c2926","#6a645b"]}
   ],
   rules:{
-    play:"<ol><li><b>Browse the shelves:</b> each month we choose one book for every shelf, from Fiction to Do It Yourself.</li><li><b>Tap a book</b> to read what it’s about and why we picked it. Use <b>Previous</b> and <b>Next</b> to walk along the shelves.</li><li><b>Want to Read</b>, <b>Reading Now</b> or <b>I’ve Read It</b> tucks a ribbon or a seal into the book, so you can see at a glance what’s next, what you’re reading and what you’ve read.</li><li><b>Make your own reading list:</b> every book you mark goes into <b>My Books</b>, sorted into Want to Read, Reading Now and Read. Tap the counts on the sign to open it, and tap a book there to open its card.</li></ol>",
-    score:"<ul><li><b>A new shelf every month:</b> one pick for each of our 14 shelves. Past months stay on their shelves.</li><li><b>Your marks and My Books stay on this device.</b> Nobody else sees them.</li><li><b>Coming soon:</b> comments under every book, and then your own recommendations for the shelves.</li><li><b>The covers</b> are our own designs, made for the Book Club.</li><li><b>Our Bookshop.org store:</b> see the whole shelf in one place at <a href='https://bookshop.org/shop/brainwhim' target='_blank' rel='noopener sponsored'>the BrainWhim Book Club on Bookshop.org</a>. Every sale on Bookshop.org helps support independent bookstores. BrainWhim also earns a small commission on books bought there, at no extra cost to you.</li></ul>"
+    play:"<ol><li><b>Browse the shelves:</b> each month we choose one book for every shelf, from Fiction to Do It Yourself.</li><li><b>Tap a book</b> to read what it’s about and why we picked it. Use <b>Previous</b> and <b>Next</b> to walk along the shelves.</li><li><b>Want to Read</b>, <b>Reading Now</b> or <b>I’ve Read It</b> tucks a ribbon or a seal into the book, so you can see at a glance what’s next, what you’re reading and what you’ve read.</li><li><b>Make your own reading list:</b> every book you mark goes into <b>My Books</b>, sorted into Want to Read, Reading Now and Read. Tap the counts on the sign to open it, and tap a book there to open its card.</li><li><b>Past Shelves</b> on the sign keeps every earlier month. Tap one to put its books back on the wall.</li></ol>",
+    score:"<ul><li><b>A new shelf every month:</b> one pick for each of our 14 shelves. Earlier months are always open in <b>Past Shelves</b>.</li><li><b>Your marks and My Books stay on this device.</b> Nobody else sees them.</li><li><b>Coming soon:</b> comments under every book, and then your own recommendations for the shelves.</li><li><b>The covers</b> are our own designs, made for the Book Club.</li><li><b>Our Bookshop.org store:</b> see the whole shelf in one place at <a href='https://bookshop.org/shop/brainwhim' target='_blank' rel='noopener sponsored'>the BrainWhim Book Club on Bookshop.org</a>. Every sale on Bookshop.org helps support independent bookstores. BrainWhim also earns a small commission on books bought there, at no extra cost to you.</li></ul>"
   },
-  onNew:function(){ close(); render(); SCROLL.scrollTop=0; }
+  onNew:function(){ close(); MONTH=NOW; BOOKS=NOW.picks; render(); SCROLL.scrollTop=0; }
 });
 document.addEventListener("DOMContentLoaded",function(){ render(); fit(); });
 if(document.readyState!=="loading"){ render(); fit(); }
-window.BCO={get:function(){ return {month:MONTH.id,books:BOOKS.length,all:ALL.length,counts:counts(),cur:cur,from:FROM}; },open:open,close:close,render:render,mark:setMark,mine:mine,list:mineList};   /* for testing */
+window.BCO={get:function(){ return {month:MONTH.id,books:BOOKS.length,all:ALL.length,counts:counts(),cur:cur,from:FROM}; },open:open,close:close,render:render,mark:setMark,mine:mine,list:mineList,past:past,wall:function(i){ wall(SHOWN[i]); }};   /* for testing */
 })();
 </script>
 </body>
